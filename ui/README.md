@@ -1,16 +1,11 @@
-# OpenVertical UI
+# OpenVertical workbench
 
-React 19 + Vite + Tailwind CSS + shadcn/ui workbench for OpenVertical.
+Inspect engineering studies, compare candidates, and replay saved simulations.
 
-- **Simulation wall:** `gpucanvas` WebGPU infinite canvas with live run cards, mutation arrows, Pareto glow and bot cursors.
-- **3D inspector:** Three.js / React Three Fiber orbit viewer for `model_colored.glb`, PCB SVG preview and manifest diff.
-- **Analytics:** Bklit UI scatter, line, gauge and radar charts (installed from the official Bklit shadcn registry into `src/components/charts`).
-- **BYOS/BYOK:** provider switcher for Claude, ChatGPT/OpenAI, Antigravity AGY, DeepSeek, OpenCode, OpenRouter, Fireworks Nexus, Ollama and LM Studio.
-
-See the [root README](../README.md) for architecture, full quickstart and BYOS/BYOK configuration.
+See the [root README](../README.md) for full setup. With the local service running:
 
 ```bash
-npm install
-npm run dev     # http://localhost:5173 (proxies /api and /artifacts to :8000)
+npm ci
+npm run dev
 npm run build
 ```

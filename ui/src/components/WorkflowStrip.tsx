@@ -6,8 +6,8 @@ const steps = [
   ["aero_emag", "Aero, magnetics and RF", "Estimate pressure drop, coil force and trace response."],
   ["manifest", "Coupled inputs", "Pass the board geometry and loads to the next solvers."],
   ["cad", "Build both candidates", "Generate and validate the baseline and 14-fin geometry."],
-  ["warp_physics", "Warp and STRING", "Run Warp thermal and structural models alongside the CPU vibrating-string exercises."],
-  ["string_world", "Verify STRING", "Check the four-chain cases and the A4 harp solution."],
+  ["warp_physics", "Thermal and structural analysis", "Estimate stress and temperature across the design."],
+  ["string_world", "Check vibration models", "Check the four-chain cases and the A4 harp solution."],
   ["candidate_checks", "Check both candidates", "Evaluate geometry and GCI. The CUDA geometry checks share one GPU slot."],
 ] as const;
 
@@ -43,7 +43,7 @@ export function WorkflowStrip({ runs, missionStatus, verificationSummary, onOpen
             );
           })}
         </ol>
-        {missionStatus?.status === "FAILED" && <p role="status" className="mt-4 flex gap-2 text-xs text-fail"><X className="size-4" />{missionStatus.message}</p>}
+        {missionStatus?.status === "FAILED" && <p role="status" className="mt-4 flex gap-2 text-xs text-fail"><X className="size-4" />{"The study did not finish. Check the local service log for details."}</p>}
       </div>
     </section>
   );

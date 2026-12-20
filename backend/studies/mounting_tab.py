@@ -206,7 +206,7 @@ def aerodynamics(cad, out):
         ax.add_patch(Polygon(SECTION,fc="#17181c",ec="white",lw=1.2))
         ax.set(xlabel="x (mm)",ylabel="y (mm)")
         fig.colorbar(artist,ax=ax,label="air speed (m/s)")
-        write_plot(fig,ax,out/"airflow.png","OpenFOAM · velocity around the CAD section")
+        write_plot(fig,ax,out/"airflow.png","Airflow around the CAD section")
         plt.close(fig)
         return {"cells":len(u),"peak_m_s":float(speed.max()),"inlet_m_s":inlet,"continuity_global":mass,
                 "iterations":int(last.name),"converged":"solution converged" in log.lower()}

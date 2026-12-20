@@ -1,12 +1,10 @@
 {
   "generated_at": "2026-12-21",
-  "engine": "STRING World",
   "simulations": [
     {
       "id": "bread-tear",
       "title": "Bread tear",
-      "subtitle": "MPM + Newton \u00b7 scripted grasp",
-      "engine": "Warp MPM + Newton bench",
+      "subtitle": "Two-handed pull",
       "frames": 86,
       "fps": 15,
       "duration_s": 5.73,
@@ -18,7 +16,7 @@
       "stats": [
         {
           "label": "Grid",
-          "value": "64\u00b3"
+          "value": "64³"
         },
         {
           "label": "Particles",
@@ -37,13 +35,12 @@
           "value": "V3 PASS"
         }
       ],
-      "description": "Two-handed MPM bread tear with Newton collider hands. Colors mark the final left fragment, right fragment, and crumbs."
+      "description": "Two hands grasp and pull the loaf apart. Colors distinguish the two main fragments and crumbs."
     },
     {
       "id": "fluid",
       "title": "Water dam break",
-      "subtitle": "MPM \u00b7 open-box collapse",
-      "engine": "Warp MPM",
+      "subtitle": "Open-box collapse",
       "frames": 61,
       "fps": 12,
       "duration_s": 5.08,
@@ -55,7 +52,7 @@
       "stats": [
         {
           "label": "Grid",
-          "value": "100\u00b3"
+          "value": "100³"
         },
         {
           "label": "Particles",
@@ -70,13 +67,12 @@
           "value": "30"
         }
       ],
-      "description": "Water column collapsing inside an open box under gravity with FLIP transfer."
+      "description": "A water column collapses and sloshes in an open box."
     },
     {
       "id": "pour",
       "title": "Water pour",
-      "subtitle": "MPM \u00b7 test tube into container",
-      "engine": "Warp MPM",
+      "subtitle": "Test tube into a container",
       "frames": 61,
       "fps": 12,
       "duration_s": 5.08,
@@ -88,7 +84,7 @@
       "stats": [
         {
           "label": "Grid",
-          "value": "80\u00b3"
+          "value": "80³"
         },
         {
           "label": "Particles",
@@ -103,16 +99,15 @@
           "value": "30"
         }
       ],
-      "description": "A tilted test tube pours water into a container holding a pool. The plot shows particle positions in the x-z plane."
+      "description": "A tilted test tube pours water into a pool. The plot shows particle positions in the x-z plane."
     },
     {
       "id": "filament",
       "title": "Filament contact",
-      "subtitle": "FEM \u00b7 moving pads pull a cable",
-      "engine": "STRING World FEM contact (CPU)",
+      "subtitle": "Moving pads pull a cable",
       "frames": 60,
       "fps": 12,
-      "duration_s": 5.0,
+      "duration_s": 5,
       "width": 960,
       "height": 560,
       "frame_pattern": "filament/frame_{index:03d}.jpg",
@@ -136,7 +131,7 @@
           "value": "Yes"
         }
       ],
-      "description": "CPU FEM filament contact extension. The moving red guides mark the opposed pad faces as they pull the cable 2 mm."
+      "description": "The red guides mark two pads as they pull the cable 2 mm."
     }
   ]
 }

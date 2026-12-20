@@ -13,11 +13,13 @@
 - **Private proof, per builder:** Enter the registered Nexus Account ID and a note explaining a specific real Nexus task. Upload Analytics → Usage showing build-week dates, tokens and models, plus Savings showing the latest seven days of savings and spend. Keep the account ID visible, hide email, keys and billing details, and do not put the screenshots on GitHub.
 - **Profiles and confirmation:** Provide LinkedIn, X and Discord profiles or mark them absent. Each builder confirms readiness; one submits the entry. Keep the submitted links available through judging.
 
+Material AI assistance: Codex/T3 Code helped implement and test OpenVertical, draft documentation, and produce the separate launch trailer with the Cinetic Studio and Cinematic Shot workflows. See the [third-party notices](THIRD_PARTY_NOTICES.md) for external components.
+
 ## Record the demo in your own voice
 
 1. **0:00–0:35 — Problem.** Explain who compares mechanical, electrical and simulation results today and why it is hard to tell which design passed.
 2. **0:35–1:25 — Design and Nexus.** Show the workbench and explain how the gateway runs isolated solvers. Name the coding agent, actual Nexus model option and one concrete contribution you can verify.
-3. **1:25–3:15 — Live input and result.** Enter a mission or run the reference comparison on screen. Show the real outcome. If a solver takes time, identify any previously saved evidence as such. Open the verification report, then scrub the STRING bread-tear replay to show the two fragments. Explain that this particular replay is a saved run.
+3. **1:25–3:15 — Live input and result.** Enter a mission or run the reference comparison on screen. Show the real outcome. If a solver takes time, identify any previously saved evidence as such. Open the verification report, then scrub the bread-tear replay to show the two fragments. Explain that this particular replay is a saved run.
 4. **3:15–4:00 — Favorite Nexus feature.** Say “My favorite feature about Fireworks Nexus is…” and give an example from your own build. Close with one meaningful limitation and the public repo.
 
 **Still to verify:** Actual Nexus usage, team registration, build-period eligibility and the human-recorded demo. The provider route and trailer do not establish eligibility.

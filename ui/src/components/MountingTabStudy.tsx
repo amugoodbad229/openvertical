@@ -63,8 +63,8 @@ export function MountingTabStudy() {
       values: [["Load / reaction", report.fea.load_n + " / " + report.fea.reaction_n.toFixed(2) + " N"], ["Loaded-face deflection", report.fea.tip_mm.toFixed(3) + " mm"], ["Mesh change in deflection", report.fea.mesh_change_pct.toFixed(1) + "%"], ["Tetrahedra", report.fea.tetrahedra.toLocaleString()]],
     },
     Airflow: {
-      file: "airflow.png", alt: "OpenFOAM velocity field as air flows around the mounting-tab section",
-      setup: "OpenFOAM solves laminar flow around the 2D STEP section in a channel. No-slip walls and tab; fixed inlet speed and outlet pressure. This does not capture 3D end effects.",
+      file: "airflow.png", alt: "Air velocity field as air flows around the mounting-tab section",
+      setup: "Laminar flow is simulated around the 2D STEP section in a channel. No-slip walls and tab; fixed inlet speed and outlet pressure. This does not capture 3D end effects.",
       values: [["Inlet speed", report.airflow.inlet_m_s.toFixed(3) + " m/s"], ["Peak speed", report.airflow.peak_m_s.toFixed(3) + " m/s"], ["Fluid cells", report.airflow.cells.toLocaleString()], ["Solver convergence", report.airflow.converged ? "Residual target met" : "Iteration limit reached"]],
     },
     "Magnetic field": {

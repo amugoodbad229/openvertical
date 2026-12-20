@@ -9,6 +9,23 @@ interface MissionSidebarProps {
   onAccepted: (response: MissionResponse) => void;
 }
 
+const missionStages: Record<string, string> = {
+  queued: "Waiting for the first results.",
+  ecad: "Checking the circuit board.",
+  aero_emag: "Estimating aerodynamic, magnetic, and electrical behavior.",
+  manifest: "Preparing inputs for the checks.",
+  cad: "Building candidate geometry.",
+  warp_physics: "Checking temperature and structural loads.",
+  string_world: "Checking vibration models.",
+  candidate_checks: "Evaluating both candidates.",
+};
+
+function describeMission(mission: MissionStatus): string {
+  if (mission.status === "FAILED") return "The study did not finish. Check the local service log for details.";
+  if (mission.status === "COMPLETED") return "The study is ready to review.";
+  return missionStages[mission.stage] ?? "Running the engineering checks.";
+}
+
 export function MissionSidebar({ provider, missionStatus, onAccepted }: MissionSidebarProps) {
   const preset = PRESET_MISSIONS[0];
   const [goal, setGoal] = useState(preset.goal);
@@ -27,7 +44,7 @@ export function MissionSidebar({ provider, missionStatus, onAccepted }: MissionS
         body: JSON.stringify({ goal: goal.trim(), fidelity: preset.fidelity, auth_provider: provider.id }),
       });
       const result: MissionResponse = await response.json();
-      if (!response.ok) throw new Error(result.message ?? "The server did not start the study.");
+      if (!response.ok) throw new Error("The study could not start. Check that the local service is running.");
       onAccepted(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start the study.");
@@ -60,7 +77,7 @@ export function MissionSidebar({ provider, missionStatus, onAccepted }: MissionS
             <p className={missionStatus.status === "FAILED" ? "text-fail" : "text-ink"}>
               {running ? "Study running" : missionStatus.status === "COMPLETED" ? "Study finished" : "Study stopped"}
             </p>
-            <p className="break-words leading-relaxed text-ink-3">{missionStatus.message}</p>
+            <p className="break-words leading-relaxed text-ink-3">{describeMission(missionStatus)}</p>
             {running && <progress className="h-1.5 w-full accent-(--color-copper)" value={missionStatus.progress} max={100} aria-label="Study progress" />}
           </div>
         )}

@@ -45,7 +45,7 @@ function readStoredProvider(): AuthProviderId {
 }
 
 export default function App() {
-  const [view, setView] = useState<"Workbench" | "CAD Study" | "STRING" | "Data" | "Workflow">("Workbench");
+  const [view, setView] = useState<"Workbench" | "CAD Study" | "Simulations" | "Data" | "Workflow">("Workbench");
   const [system, setSystem] = useState<GpuSystemInfo | null>(null);
   const [systemError, setSystemError] = useState<string | null>(null);
   const [runs, setRuns] = useState<RunRecord[]>([]);
@@ -270,7 +270,7 @@ export default function App() {
           wsConnected={wsConnected}
         />
 
-        <div className={"ov-grid min-h-0 flex-1" + (view === "STRING" || view === "CAD Study" ? " ov-grid-string" : "")}>
+        <div className={"ov-grid min-h-0 flex-1" + (view === "Simulations" || view === "CAD Study" ? " ov-grid-string" : "")}>
           <MissionSidebar provider={provider} missionStatus={missionStatus}
             onAccepted={(response) => setMissionStatus((previous) => {
               if (previous?.mission_id === response.mission_id || !response.mission_id) return previous;
@@ -284,7 +284,7 @@ export default function App() {
             })} />
           <main className="ov-center flex min-h-0 min-w-0 flex-col">
             <nav className="ov-pane-header justify-start gap-1 p-1.5 overflow-x-auto" aria-label="Study views">
-              {([["Workbench", Layers], ["CAD Study", Layers], ["STRING", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
+              {([["Workbench", Layers], ["CAD Study", Layers], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
                 <button key={label} type="button" aria-pressed={view === label} onClick={() => setView(label)}
                   className={"flex h-7 shrink-0 items-center gap-1.5 rounded px-2.5 text-[11px] " +
                     (view === label ? "bg-surface-3 text-ink" : "text-ink-3 hover:bg-surface-2")}>
@@ -295,14 +295,14 @@ export default function App() {
             {view === "Workbench" && <SimulationCanvas runs={missionStatus?.status === "RUNNING" ? runs.filter((run) => missionStatus.runs[run.run_id] === run.status) : runs} activeRunId={activeRunId}
               onInspectRun={handleInspectRun} wsConnected={wsConnected} missionStatus={missionStatus} />}
             {view === "CAD Study" && <MountingTabStudy />}
-            {view === "STRING" && <StringLab onOpenVerification={() => setVerificationOpen(true)} />}
+            {view === "Simulations" && <StringLab onOpenVerification={() => setVerificationOpen(true)} />}
             {view === "Data" && <div className="min-h-0 flex-1 overflow-y-auto">
               <TradeoffDock runs={runs} activeRunId={activeRunId} onInspectRun={handleInspectRun} />
             </div>}
             {view === "Workflow" && <WorkflowStrip runs={runs} missionStatus={missionStatus}
               onOpenVerification={() => setVerificationOpen(true)} verificationSummary={verificationReport?.summary ?? null} />}
           </main>
-          {view !== "STRING" && view !== "CAD Study" && <RunQueue runs={runs} mission={missionStatus} selected={activeRunId} onInspect={handleInspectRun} />}
+          {view !== "Simulations" && view !== "CAD Study" && <RunQueue runs={runs} mission={missionStatus} selected={activeRunId} onInspect={handleInspectRun} />}
         </div>
       </div>
 

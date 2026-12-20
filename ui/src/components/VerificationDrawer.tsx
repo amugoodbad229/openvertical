@@ -21,7 +21,7 @@ type CoverageStatus = "VERIFIED" | "UNVERIFIED" | "FAILED" | "NOT WIRED";
 
 interface CoverageRow {
   domain: string;
-  engine: string;
+  checkKey: string;
   status: CoverageStatus;
   detail: string;
 }
@@ -59,13 +59,13 @@ function checkEvidence(check: VerificationCheck): string {
       const counts = asRec(barati.counts);
       const stackup = asRec(barati.tolerance_stackup);
       return (
-        "AgentCAD check-spec " +
+        "Feature checks " +
         (spec.passed ? "pass" : "fail") +
         " · STEP " +
         fmt(m.run_002_step_volume_mm3, 0) +
         " mm³ · 14 to 18 fins " +
         delta(fin.duct_mass_g, base.duct_mass_g) +
-        " g · BaratiLab " +
+        " g · Mechanical review " +
         String(barati.verdict ?? "—").replace(/_/g, " ") +
         " (" +
         fmtInt(counts.pass) +
@@ -165,8 +165,7 @@ function checkEvidence(check: VerificationCheck): string {
     case "kelvin_pcb_drc": {
       const k = asRec(m.kelvin_pcb_audit);
       return (
-        "Kelvin " + String(k.version ?? "—") + " · KiCad " + String(k.kicad_version ?? "—") +
-        " · " + fmtInt(k.violations) + " violations · " + fmtInt(k.unconnected_items) +
+        fmtInt(k.violations) + " violations · " + fmtInt(k.unconnected_items) +
         " unconnected · SVG " + fmtInt(k.svg_bytes) + " B"
       );
     }
@@ -222,19 +221,19 @@ function buildCoverage(report: VerificationReport | null): CoverageRow[] {
   const fdtd = asRec(report?.checks.find((item) => item.key === "fdtd_electromagnetics")?.measurements?.fdtd_electromagnetics);
   const contact = asRec(report?.checks.find((item) => item.key === "mujoco_contact")?.measurements?.mujoco_contact);
   return [
-    { domain: "Vibrating strings", engine: "STRING · String_Agent", status: state("string_solver"), detail: "Four-chain film cases and A4 harp. Both use the upstream verifier." },
-    { domain: "Embodied physics", engine: "STRING World MPM + FEM", status: state("string_world_mpm"), detail: "Bread tear, dam break, water pour and CPU filament contact ran on RTX 3060 6 GB. Reference snowball/high-res runs were not attempted." },
-    { domain: "Parallel evaluation", engine: "OpenVertical", status: state("parallel_candidates"), detail: "Two candidate evaluation windows; Runout CUDA checks share one GPU slot." },
-    { domain: "Parametric CAD", engine: "AgentCAD + build123d", status: state("cad_parametric_brep"), detail: "B-Rep geometry, check-spec and BaratiLab audits." },
-    { domain: "Geometry and DFA", engine: "Runout", status: state("gpu_geometry_dfa"), detail: "Clearance, wall thickness and swept withdrawal." },
-    { domain: "ECAD audit", engine: "KiCad Happy + native checks", status: state("ecad_cross_domain_coupling"), detail: "Board audit, mounting holes and loss estimates." },
-    { domain: "PCB routing and DRC", engine: "Kelvin", status: state("kelvin_pcb_drc"), detail: "Both reference boards checked. Variant: " + fmtInt(kelvinAudit.violations) + " violations, " + fmtInt(kelvinAudit.unconnected_items) + " unconnected. DRC does not constitute fabrication sign-off." },
-    { domain: "Structural and thermal", engine: "NVIDIA Warp", status: state("thermal_structural_fea"), detail: "Structural, modal and fin thermal models." },
-    { domain: "Mesh convergence", engine: "OpenVertical GCI", status: state("mesh_independence_gci"), detail: "Three grids and a 1.5% fine-grid GCI limit." },
-    { domain: "Aero, magnetic and RF", engine: "NeuralFoil · Magpylib · scikit-rf", status: state("aero_emag"), detail: "Blade polar, coil force and microstrip estimates; CFD and FDTD are verified separately." },
-    { domain: "CFD and heat transfer", engine: "OpenFOAM 2506", status: state("openfoam_cfd_heat"), detail: "Laminar channel flow + transient conduction · peak velocity " + fmt(openfoam.velocity_ratio, 2) + "× inlet · mean T " + fmt(openfoam.mean_temperature_k, 1) + " K" },
-    { domain: "FDTD electromagnetics", engine: "OpenVertical Yee FDTD", status: state("fdtd_electromagnetics"), detail: "Vacuum pulse speed " + fmt(asRec(fdtd.vacuum_pulse).speed_ratio, 3) + "× c · PEC reflection " + fmt(asRec(fdtd.pec_reflection).reflection_ratio, 2) },
-    { domain: "Multi-body contact", engine: "MuJoCo 4.2", status: state("mujoco_contact"), detail: "Sphere-plane contact · " + fmtInt(contact.contact_steps) + " contact steps · peak " + fmt(contact.max_contact_force_n, 1) + " N · settled " + fmt(contact.final_center_z_m, 3) + " m" },
+    { domain: "Vibrating strings", checkKey: "string_solver", status: state("string_solver"), detail: "Four-chain film cases and A4 harp. Compare the results with reference cases." },
+    { domain: "Embodied physics", checkKey: "string_world_mpm", status: state("string_world_mpm"), detail: "Bread tear, dam break, water pour, and filament contact. Reference snowball/high-res runs were not attempted." },
+    { domain: "Parallel evaluation", checkKey: "parallel_candidates", status: state("parallel_candidates"), detail: "Two candidate evaluation windows; Geometry checks share one GPU slot." },
+    { domain: "Parametric CAD", checkKey: "cad_parametric_brep", status: state("cad_parametric_brep"), detail: "Solid geometry, feature checks, and manufacturability review." },
+    { domain: "Geometry and DFA", checkKey: "gpu_geometry_dfa", status: state("gpu_geometry_dfa"), detail: "Clearance, wall thickness and swept withdrawal." },
+    { domain: "ECAD audit", checkKey: "ecad_cross_domain_coupling", status: state("ecad_cross_domain_coupling"), detail: "Board audit, mounting holes and loss estimates." },
+    { domain: "PCB routing and DRC", checkKey: "kelvin_pcb_drc", status: state("kelvin_pcb_drc"), detail: "Both reference boards checked. Variant: " + fmtInt(kelvinAudit.violations) + " violations, " + fmtInt(kelvinAudit.unconnected_items) + " unconnected. DRC does not constitute fabrication sign-off." },
+    { domain: "Structural and thermal", checkKey: "thermal_structural_fea", status: state("thermal_structural_fea"), detail: "Structural, modal and fin thermal models." },
+    { domain: "Mesh convergence", checkKey: "mesh_independence_gci", status: state("mesh_independence_gci"), detail: "Three grids and a 1.5% fine-grid GCI limit." },
+    { domain: "Aero, magnetic and RF", checkKey: "aero_emag", status: state("aero_emag"), detail: "Blade polar, coil force and microstrip estimates; CFD and FDTD are verified separately." },
+    { domain: "CFD and heat transfer", checkKey: "openfoam_cfd_heat", status: state("openfoam_cfd_heat"), detail: "Laminar channel flow + transient conduction · peak velocity " + fmt(openfoam.velocity_ratio, 2) + "× inlet · mean T " + fmt(openfoam.mean_temperature_k, 1) + " K" },
+    { domain: "FDTD electromagnetics", checkKey: "fdtd_electromagnetics", status: state("fdtd_electromagnetics"), detail: "Vacuum pulse speed " + fmt(asRec(fdtd.vacuum_pulse).speed_ratio, 3) + "× c · PEC reflection " + fmt(asRec(fdtd.pec_reflection).reflection_ratio, 2) },
+    { domain: "Multi-body contact", checkKey: "mujoco_contact", status: state("mujoco_contact"), detail: "Sphere-plane contact · " + fmtInt(contact.contact_steps) + " contact steps · peak " + fmt(contact.max_contact_force_n, 1) + " N · settled " + fmt(contact.final_center_z_m, 3) + " m" },
   ];
 }
 
@@ -372,7 +371,7 @@ export function VerificationDrawer({
                         {check.status === "PASS" ? "Pass" : "Fail"}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[11.5px] font-medium text-ink">{check.name}</div>
+                        <div className="text-[11.5px] font-medium text-ink">{coverage.find((row) => row.checkKey === check.key)?.domain ?? "Engineering check"}</div>
                         <p className="mt-1 text-[10.5px] leading-relaxed text-ink-3">{checkEvidence(check)}</p>
                       </div>
                       <div className="text-right font-mono text-[9.5px] leading-relaxed text-ink-4">
@@ -394,20 +393,20 @@ export function VerificationDrawer({
                   <span className="text-[10px] text-ink-4">Evidence from the last report</span>
                 </div>
                 <div className="overflow-x-auto rounded-lg border border-line bg-surface-0">
-                  <div className="min-w-[820px]">
-                    <div className="grid grid-cols-[150px_210px_118px_minmax(0,1fr)] gap-3 border-b border-line bg-surface-1/70 px-3.5 py-2 text-[10px] text-ink-4">
+                  <div className="min-w-[600px]">
+                    <div className="grid grid-cols-[155px_118px_minmax(0,1fr)] gap-3 border-b border-line bg-surface-1/70 px-3.5 py-2 text-[10px] text-ink-4">
                       <span>Domain</span>
-                      <span>Engine</span>
+
                       <span>Status</span>
                       <span>Scope</span>
                     </div>
                     {coverage.map((row) => (
                       <div
                         key={row.domain}
-                        className="grid grid-cols-[150px_210px_118px_minmax(0,1fr)] items-start gap-3 border-b border-line px-3.5 py-2.5 text-[10.5px] last:border-b-0"
+                        className="grid grid-cols-[155px_118px_minmax(0,1fr)] items-start gap-3 border-b border-line px-3.5 py-2.5 text-[10.5px] last:border-b-0"
                       >
                         <span className="font-medium text-ink-2">{row.domain}</span>
-                        <span className="font-mono text-[9.5px] text-ink-3">{row.engine}</span>
+
                         <span className="flex items-center gap-1.5 text-ink-3">
                           <span className={"size-1.5 rounded-full " + statusColor(row.status)} />
                           {statusLabel(row.status)}

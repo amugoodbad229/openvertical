@@ -632,7 +632,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
 
               {tab === "checks" && (
                 <>
-                  <Section title="Runout checks" aside={runout?.device ?? "GPU"}>
+                  <Section title="Clearance and disassembly" aside={runout?.device ?? "GPU"}>
                     <div className="overflow-hidden rounded-lg border border-line bg-surface-0">
                       <StatRow
                         label="Static clearance and clash volume"
@@ -655,7 +655,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
                     </div>
                   </Section>
 
-                  <Section title="ECAD audit" aside={audit?.ecad_engine ?? (audit?.kicad_happy?.engine || "kicad-happy")}>
+                  <Section title="PCB design checks">
                     <div className="overflow-hidden rounded-lg border border-line bg-surface-0">
                       <StatRow
                         label="DRC errors"
@@ -730,7 +730,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
                   ) : (
                     <>
                       {agentcad && (
-                        <Section title="AgentCAD build" aside={agentcad.engine + (agentcad.version ? " " + agentcad.version : "")}>
+                        <Section title="CAD validation">
                           <div className="overflow-hidden rounded-lg border border-line bg-surface-0">
                             <StatRow
                               label="Check-spec probes"
@@ -766,7 +766,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
                       )}
 
                       {cadSkills && (
-                        <Section title="BaratiLab mechanical review" aside={cadSkills.verdict.replace(/_/g, " ")}>
+                        <Section title="Mechanical design review" aside={cadSkills.verdict.replace(/_/g, " ")}>
                           <div className="overflow-hidden rounded-lg border border-line bg-surface-0">
                             <StatRow
                               label="Rule results"
@@ -853,7 +853,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
               {tab === "physics" && (
                 <>
                   {aero && emag && rf && (
-                    <Section title="Aero, magnetics and RF" aside="NeuralFoil · Magpylib · scikit-rf">
+                    <Section title="Aero, magnetics and RF">
                       <div className="overflow-hidden rounded-lg border border-line bg-surface-0">
                         <StatRow
                           label="Lift and drag"
@@ -953,7 +953,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
 
                   {stringWorld && (
                     <Section
-                      title="STRING solver"
+                      title="Vibration checks"
                       aside={
                         <span className="flex flex-wrap gap-3">
                           {([
@@ -1010,7 +1010,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
                         />
                       </div>
                       {stringWorld.scope_note && (
-                        <p className="mt-2 text-[10px] leading-relaxed text-ink-4">{stringWorld.scope_note}</p>
+                        <p className="mt-2 text-[10px] leading-relaxed text-ink-4">These checks cover the reference cases shown here.</p>
                       )}
                     </Section>
                   )}

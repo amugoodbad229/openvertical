@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download, ExternalLink, Loader2, Pause, Play, Repeat, ShieldCheck, SkipBack, SkipForward, Waves } from "@/lib/keyline";
+import { Download, Loader2, Pause, Play, Repeat, ShieldCheck, SkipBack, SkipForward, Waves } from "@/lib/keyline";
 import { API_BASE } from "@/lib/studio";
 
 interface StringStat {
@@ -11,7 +11,6 @@ interface StringSimulation {
   id: string;
   title: string;
   subtitle: string;
-  engine: string;
   frames: number;
   fps: number;
   duration_s: number;
@@ -19,14 +18,12 @@ interface StringSimulation {
   height: number;
   frame_pattern: string;
   source_frames: number;
-  gif_url?: string;
   stats: StringStat[];
   description: string;
 }
 
 interface StringManifest {
   generated_at: string;
-  engine: string;
   simulations: StringSimulation[];
 }
 
@@ -159,7 +156,7 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
   if (loading && !manifest) {
     return (
       <section className="flex min-h-0 flex-1 items-center justify-center p-6 text-xs text-ink-3">
-        <Loader2 className="mr-2 size-4 animate-spin text-copper" /> Loading STRING simulations
+        <Loader2 className="mr-2 size-4 animate-spin text-copper" /> Loading Simulations
       </section>
     );
   }
@@ -168,7 +165,7 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
     return (
       <section className="flex min-h-0 flex-1 items-center justify-center p-6 text-xs text-ink-3">
         <div className="rounded-lg border border-warn/30 bg-warn/5 px-4 py-3 text-warn">
-          STRING simulations unavailable{error ? " (" + error + ")" : ""}.
+          Simulations unavailable{error ? " (" + error + ")" : ""}.
         </div>
       </section>
     );
@@ -183,23 +180,15 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
       <div className="mx-auto flex max-w-[1240px] flex-col gap-4">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="ov-kicker">STRING WORLD / INTERACTIVE RUNS</div>
+            <div className="ov-kicker">RECORDED RUNS</div>
             <h2 className="mt-1 flex items-center gap-2 text-[18px] font-semibold tracking-[-0.015em]">
               <Waves className="size-4.5 text-copper" /> Engineering simulations
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ink-3">
-              {manifest.simulations.length} recorded STRING World runs. Select a run, scrub the timeline, or press Space to play.
+              {manifest.simulations.length} saved runs. Choose a simulation, then play or scrub the timeline.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={API_BASE + "/artifacts/engineering_evidence/string_upstream_audit.png"}
-              target="_blank"
-              rel="noreferrer"
-              className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[11px] text-ink-2 hover:bg-surface-2"
-            >
-              STRING audit <ExternalLink className="size-3" />
-            </a>
             <button
               type="button"
               onClick={onOpenVerification}
@@ -230,7 +219,7 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
                 </span>
                 <span className="mt-1 block truncate text-[10px] text-ink-3">{sim.subtitle}</span>
                 <span className="mt-2 flex items-center justify-between gap-2 text-[9.5px] text-ink-4">
-                  <span className="truncate">{sim.engine}</span>
+                  <span>Replay</span>
                   <span className="font-mono">{sim.duration_s.toFixed(1)}s</span>
                 </span>
               </button>
@@ -345,16 +334,13 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
           <p className="max-w-3xl">{selected.description}</p>
           <div className="flex shrink-0 items-center gap-3 text-ink-4">
             <span className="hidden sm:inline">Space play/pause · ←/→ step · Home/End jump</span>
-            {selected.gif_url && (
-              <a
-                href={API_BASE + selected.gif_url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1 text-copper hover:text-copper-2"
-              >
-                <Download className="size-3" /> GIF
-              </a>
-            )}
+            <a
+              href={API_BASE + "/artifacts/string_world_ui/" + selected.id + "/replay.gif"}
+              download={selected.id + ".gif"}
+              className="flex items-center gap-1 text-copper hover:text-copper-2"
+            >
+              <Download className="size-3" /> Download replay
+            </a>
           </div>
         </div>
       </div>
