@@ -1,0 +1,62 @@
+{
+  "inlet_m_s": 0.05,
+  "density_kg_m3": 1.2,
+  "open_area_pct": 64.00000000000001,
+  "cell_opening_mm": 8,
+  "pitch_mm": 10,
+  "cases": [
+    {
+      "depth_mm": 40,
+      "chord_pct": 100,
+      "fine": {
+        "mesh_mm": 0.5,
+        "cells": 52480,
+        "pressure_drop_pa": 0.029696532839999998,
+        "peak_speed_m_s": 0.16053790000028229,
+        "continuity_global": 1.274009e-08,
+        "iterations": 187,
+        "converged": true
+      },
+      "coarse": {
+        "mesh_mm": 1,
+        "cells": 6560,
+        "pressure_drop_pa": 0.02813533584,
+        "peak_speed_m_s": 0.15244590006884573,
+        "continuity_global": 5.525415e-08,
+        "iterations": 77,
+        "converged": true
+      },
+      "mesh_change_pct": 5.257169274310465,
+      "file": "grille-40.step",
+      "cad_volume_mm3": 12960.000000000004,
+      "sha256": "52ef5c00bc1dc2b60e65f3efbc00efefab81335a9865d805c68dfb47570b4b7a"
+    },
+    {
+      "depth_mm": 20,
+      "chord_pct": 50,
+      "fine": {
+        "mesh_mm": 0.5,
+        "cells": 58240,
+        "pressure_drop_pa": 0.017265865800000002,
+        "peak_speed_m_s": 0.15688180031368884,
+        "continuity_global": 7.660056e-09,
+        "iterations": 243,
+        "converged": true
+      },
+      "coarse": {
+        "mesh_mm": 1,
+        "cells": 7280,
+        "pressure_drop_pa": 0.0162184392,
+        "peak_speed_m_s": 0.14893861015788976,
+        "continuity_global": 2.183373e-08,
+        "iterations": 97,
+        "converged": true
+      },
+      "mesh_change_pct": 6.066458596012032,
+      "file": "grille-20.step",
+      "cad_volume_mm3": 6480.000000000002,
+      "sha256": "9f45df1514b8e1b9a77924f67907c1094b896cf2c4da7ac7f43e5c0eca3c16a7"
+    }
+  ],
+  "pressure_drop_reduction_pct": 41.858984370244066
+}

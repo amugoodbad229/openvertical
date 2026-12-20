@@ -67,3 +67,4 @@ runs/string_world_filament/*
 runs/mounting-tab-*/
 runs/mounting_tab/cfd.log
 runs/mounting_tab/magnetics.json
+!runs/grille_study/*.step

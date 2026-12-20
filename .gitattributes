@@ -2,3 +2,4 @@ scripts/verify-string-linux.sh text eol=lf
 runs/mounting_tab/mounting_tab.step binary
 runs/mounting_tab/mounting_tab.stl binary
 runs/mounting_tab/mounting_tab.glb binary
+runs/grille_study/*.step binary

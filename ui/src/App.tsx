@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DetailInspectorModal } from "@/components/DetailInspectorModal";
+import { GrilleStudy } from "@/components/GrilleStudy";
 import { MountingTabStudy } from "@/components/MountingTabStudy";
 import { MissionSidebar } from "@/components/MissionSidebar";
 import { RunQueue } from "@/components/RunQueue";
@@ -45,7 +46,7 @@ function readStoredProvider(): AuthProviderId {
 }
 
 export default function App() {
-  const [view, setView] = useState<"Workbench" | "CAD Study" | "Simulations" | "Data" | "Workflow">("Workbench");
+  const [view, setView] = useState<"Workbench" | "CAD Study" | "Grille Study" | "Simulations" | "Data" | "Workflow">("Workbench");
   const [system, setSystem] = useState<GpuSystemInfo | null>(null);
   const [systemError, setSystemError] = useState<string | null>(null);
   const [runs, setRuns] = useState<RunRecord[]>([]);
@@ -258,7 +259,7 @@ export default function App() {
     <div className="ov-shell flex flex-col bg-ground text-ink">
       <div className="relative z-10 flex h-full min-h-0 flex-col">
         <TopNavBar
-          studyLabel={view === "CAD Study" ? "Mounting tab" : undefined}
+          studyLabel={view === "Grille Study" ? "Ventilation grille" : view === "CAD Study" ? "Mounting tab" : undefined}
           system={system}
           systemError={systemError}
           provider={provider}
@@ -270,7 +271,7 @@ export default function App() {
           wsConnected={wsConnected}
         />
 
-        <div className={"ov-grid min-h-0 flex-1" + (view === "Simulations" || view === "CAD Study" ? " ov-grid-string" : "")}>
+        <div className={"ov-grid min-h-0 flex-1" + (view === "Simulations" || view === "CAD Study" || view === "Grille Study" ? " ov-grid-string" : "")}>
           <MissionSidebar provider={provider} missionStatus={missionStatus}
             onAccepted={(response) => setMissionStatus((previous) => {
               if (previous?.mission_id === response.mission_id || !response.mission_id) return previous;
@@ -284,7 +285,7 @@ export default function App() {
             })} />
           <main className="ov-center flex min-h-0 min-w-0 flex-col">
             <nav className="ov-pane-header justify-start gap-1 p-1.5 overflow-x-auto" aria-label="Study views">
-              {([["Workbench", Layers], ["CAD Study", Layers], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
+              {([["Workbench", Layers], ["CAD Study", Layers], ["Grille Study", Layers], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
                 <button key={label} type="button" aria-pressed={view === label} onClick={() => setView(label)}
                   className={"flex h-7 shrink-0 items-center gap-1.5 rounded px-2.5 text-[11px] " +
                     (view === label ? "bg-surface-3 text-ink" : "text-ink-3 hover:bg-surface-2")}>
@@ -295,6 +296,7 @@ export default function App() {
             {view === "Workbench" && <SimulationCanvas runs={missionStatus?.status === "RUNNING" ? runs.filter((run) => missionStatus.runs[run.run_id] === run.status) : runs} activeRunId={activeRunId}
               onInspectRun={handleInspectRun} wsConnected={wsConnected} missionStatus={missionStatus} />}
             {view === "CAD Study" && <MountingTabStudy />}
+            {view === "Grille Study" && <GrilleStudy />}
             {view === "Simulations" && <StringLab onOpenVerification={() => setVerificationOpen(true)} />}
             {view === "Data" && <div className="min-h-0 flex-1 overflow-y-auto">
               <TradeoffDock runs={runs} activeRunId={activeRunId} onInspectRun={handleInspectRun} />
@@ -302,7 +304,7 @@ export default function App() {
             {view === "Workflow" && <WorkflowStrip runs={runs} missionStatus={missionStatus}
               onOpenVerification={() => setVerificationOpen(true)} verificationSummary={verificationReport?.summary ?? null} />}
           </main>
-          {view !== "Simulations" && view !== "CAD Study" && <RunQueue runs={runs} mission={missionStatus} selected={activeRunId} onInspect={handleInspectRun} />}
+          {view !== "Simulations" && view !== "CAD Study" && view !== "Grille Study" && <RunQueue runs={runs} mission={missionStatus} selected={activeRunId} onInspect={handleInspectRun} />}
         </div>
       </div>
 

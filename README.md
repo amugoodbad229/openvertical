@@ -28,6 +28,8 @@ Open **CAD Study → Mounting tab** to orbit the solid, download its STEP or STL
 - **Airflow:** Inspect the velocity field around the actual CAD section, not an isolated airfoil estimate.
 - **Magnetic field:** Inspect the flux density and probe result for a separate, uniformly magnetized material case on the same geometry.
 
+Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/README.md): same openings, half the depth, with pressure drop and mesh checks for both designs.
+
 ## What was verified
 
 The December 20, 2026 local run passed **13 engineering checks and 498 assertions**. Open **Verification** in the app to review the checks.
