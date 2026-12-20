@@ -1,0 +1,15 @@
+[project]
+name = "openvertical"
+version = "0.1.0"
+description = "OpenVertical — GPU-native BYOS/BYOK autonomous multi-physics engineering studio"
+readme = "README.md"
+authors = [
+    { name = "amugoodbad229", email = "ayman.khan1971@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+    "backend",
+]

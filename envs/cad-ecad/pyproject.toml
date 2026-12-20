@@ -1,0 +1,12 @@
+[project]
+name = "cad-ecad"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "agentcad[mcp]>=0.8.5",
+    "cadquery>=2.7.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "trimesh>=5.2.5",
+]

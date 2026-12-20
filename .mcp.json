@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "agentcad": {
+      "command": "uvx",
+      "args": ["--from", "agentcad[mcp]", "python", "-m", "agentcad.mcp"]
+    },
+    "kelvin": {
+      "command": "kelvin",
+      "args": ["mcp"]
+    },
+    "openvertical-physics": {
+      "command": "uv",
+      "args": ["run", "--project", "backend", "python", "-m", "backend.mcp_bridge"],
+      "env": {
+        "PYTHONPATH": "."
+      }
+    }
+  }
+}

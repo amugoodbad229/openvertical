@@ -1,0 +1,5324 @@
+{
+  "report_version": "1.0",
+  "suite": "backend/tests/test_engineering_analyses.py",
+  "project": "OpenVertical",
+  "generated_at": "2026-12-20T14:32:47.587671+00:00",
+  "duration_s": 116.326,
+  "command": "PYTHONPATH=. uv run --project backend python backend/tests/test_engineering_analyses.py",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.8 (main, Oct  3 2026, 01:05:10) [MSC v.1944 64 bit (AMD64)]",
+    "python_executable": "D:\\Projects\\openvertical\\.venv\\Scripts\\python.exe",
+    "repo_root": "D:\\Projects\\openvertical",
+    "git_head": "1467a33",
+    "git_porcelain": [
+      " M AGENTS.md",
+      " M README.md",
+      " M backend/gpu_dispatcher.py",
+      " M backend/orchestrator.py",
+      " M backend/providers.py",
+      " M backend/run_vertical_slice.py",
+      " M backend/server.py",
+      " M envs/cad-ecad/pyproject.toml",
+      " M envs/cad-ecad/uv.lock",
+      " M openvertical_blueprint.md",
+      " D rakazo/bots.json",
+      " M runs/ledger.json",
+      " M ui/package-lock.json",
+      " M ui/package.json",
+      " M ui/public/favicon.svg",
+      " M ui/src/App.tsx",
+      " M ui/src/components/DetailInspectorModal.tsx",
+      " M ui/src/components/MissionSidebar.tsx",
+      " M ui/src/components/SimulationCanvas.tsx",
+      " M ui/src/components/SubscriptionModal.tsx",
+      " M ui/src/components/TopNavBar.tsx",
+      " M ui/src/components/TradeoffDock.tsx",
+      " M ui/src/components/ui/dialog.tsx",
+      " M ui/src/index.css",
+      " M ui/src/lib/studio.ts",
+      " M ui/src/types/simulation.ts",
+      "?? .gitattributes",
+      "?? .taste-skill/",
+      "?? backend/cad_skills.py",
+      "?? backend/kelvin_board.py",
+      "?? backend/tests/",
+      "?? backend/workers/contact_worker.py",
+      "?? backend/workers/fdtd_worker.py",
+      "?? backend/workers/openfoam_worker.py",
+      "?? backend/workers/string_worker.py",
+      "?? config/",
+      "?? envs/contact-sim/",
+      "?? envs/string-world/",
+      "?? runs/analysis_overview.png",
+      "?? runs/engineering_evidence/",
+      "?? runs/engineering_tasks/",
+      "?? runs/screenshots/",
+      "?? runs/string_world/",
+      "?? runs/string_world_filament/",
+      "?? runs/string_world_mpm/",
+      "?? runs/verification_report.json",
+      "?? runs/vertical_ref/",
+      "?? scripts/",
+      "?? ui/KEYLINE-LICENSE.txt",
+      "?? ui/src/components/BotAvatar.tsx",
+      "?? ui/src/components/BrandMark.tsx",
+      "?? ui/src/components/RunQueue.tsx",
+      "?? ui/src/components/ShaderBackdrop.tsx",
+      "?? ui/src/components/VerificationDrawer.tsx",
+      "?? ui/src/components/WorkflowStrip.tsx",
+      "?? ui/src/lib/keyline.tsx"
+    ],
+    "gpu": {
+      "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "vram_total_gb": 6.0,
+      "vram_free_gb": 5.9,
+      "discretization_levels": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "dof_schedule": [
+        500000,
+        1500000,
+        3000000
+      ],
+      "precision": "fp16_mixed"
+    },
+    "h_refinement_plan": {
+      "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "vram_free_gb": 5.9,
+      "precision": "fp16_mixed",
+      "dof_schedule": [
+        500000,
+        1500000,
+        3000000
+      ],
+      "levels": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "cells_per_fin": [
+        8,
+        16,
+        32
+      ]
+    },
+    "tools": {
+      "uv": "C:\\Users\\Ayman\\.local\\bin\\uv.EXE",
+      "nvidia-smi": "C:\\WINDOWS\\system32\\nvidia-smi.EXE",
+      "kelvin": "C:\\Users\\Ayman\\.local\\bin\\kelvin.CMD",
+      "docker": "C:\\Users\\Ayman\\bin\\docker.CMD",
+      "cargo": "C:\\Users\\Ayman\\.cargo\\bin\\cargo.EXE",
+      "rustc": "C:\\Users\\Ayman\\.cargo\\bin\\rustc.EXE",
+      "t3code": null,
+      "git": "C:\\Program Files\\Git\\cmd\\git.EXE"
+    },
+    "tools_available": {
+      "uv": true,
+      "nvidia-smi": true,
+      "kelvin": true,
+      "docker": true,
+      "cargo": true,
+      "rustc": true,
+      "t3code": false,
+      "git": true
+    },
+    "isolated_envs": {
+      "cad-ecad": {
+        "path": "D:\\Projects\\openvertical\\envs\\cad-ecad",
+        "present": true,
+        "pyproject": true
+      },
+      "gpu-sim": {
+        "path": "D:\\Projects\\openvertical\\envs\\gpu-sim",
+        "present": true,
+        "pyproject": true
+      },
+      "aero-emag": {
+        "path": "D:\\Projects\\openvertical\\envs\\aero-emag",
+        "present": true,
+        "pyproject": true
+      },
+      "string-world": {
+        "path": "D:\\Projects\\openvertical\\envs\\string-world",
+        "present": true,
+        "pyproject": true
+      },
+      "contact-sim": {
+        "path": "D:\\Projects\\openvertical\\envs\\contact-sim",
+        "present": true,
+        "pyproject": true
+      },
+      "backend": {
+        "path": "D:\\Projects\\openvertical\\backend",
+        "present": true,
+        "pyproject": true
+      }
+    },
+    "skills": {
+      "cad-mechanical": true,
+      "ecad-pcb": true
+    },
+    "kicad_happy_analyzer": "D:\\Projects\\openvertical\\skills\\ecad-pcb\\skills\\kicad\\scripts\\analyze_pcb.py",
+    "kicad_happy_analyzer_present": true
+  },
+  "pipeline": {
+    "regenerated": true,
+    "duration_s": 57.858,
+    "run_ids": [
+      "run_001",
+      "run_002"
+    ],
+    "runs": {
+      "run_001": {
+        "status": "FAIL",
+        "is_pareto_optimal": false,
+        "metrics": {
+          "min_clearance_mm": 0.02,
+          "min_wall_mm": 1.0,
+          "disassembly_passed": true,
+          "max_junction_temp_c": 96.94,
+          "pressure_drop_pa": 114.78,
+          "drc_errors": 0,
+          "von_mises_sf": 90.94,
+          "first_natural_freq_hz": 24183.8,
+          "lorentz_pull_n": 21.7,
+          "total_mass_g": 40.64,
+          "gci_fine_percent": 0.112
+        },
+        "failed_constraints": [
+          {
+            "metric": "min_clearance_mm",
+            "op": ">=",
+            "target": 0.05,
+            "unit": "mm",
+            "value": 0.02,
+            "passed": false
+          },
+          {
+            "metric": "min_wall_mm",
+            "op": ">=",
+            "target": 1.2,
+            "unit": "mm",
+            "value": 1.0,
+            "passed": false
+          },
+          {
+            "metric": "max_junction_temp_c",
+            "op": "<",
+            "target": 55.0,
+            "unit": "C",
+            "value": 96.94,
+            "passed": false
+          }
+        ],
+        "mesh_independence": {
+          "discretization_levels": [
+            "coarse",
+            "medium",
+            "fine"
+          ],
+          "dof_counts": [
+            90,
+            170,
+            330
+          ],
+          "qoi_name": "max_junction_temp_c",
+          "qoi_values": [
+            96.8904,
+            96.891,
+            96.9394
+          ],
+          "observed_order_p": 2.0,
+          "gci_fine_percent": 0.112,
+          "converged": true
+        }
+      },
+      "run_002": {
+        "status": "PASS",
+        "is_pareto_optimal": true,
+        "metrics": {
+          "min_clearance_mm": 0.12,
+          "min_wall_mm": 1.4995,
+          "disassembly_passed": true,
+          "max_junction_temp_c": 52.92,
+          "pressure_drop_pa": 114.78,
+          "drc_errors": 0,
+          "von_mises_sf": 188.62,
+          "first_natural_freq_hz": 28016.5,
+          "lorentz_pull_n": 19.53,
+          "total_mass_g": 64.07,
+          "gci_fine_percent": 0.082
+        },
+        "failed_constraints": [],
+        "mesh_independence": {
+          "discretization_levels": [
+            "coarse",
+            "medium",
+            "fine"
+          ],
+          "dof_counts": [
+            126,
+            238,
+            462
+          ],
+          "qoi_name": "max_junction_temp_c",
+          "qoi_values": [
+            52.9324,
+            52.9357,
+            52.9164
+          ],
+          "observed_order_p": 2.0,
+          "gci_fine_percent": 0.082,
+          "converged": true
+        }
+      }
+    },
+    "error": null,
+    "candidate_overlap_s": 21.198,
+    "ledger": {
+      "synced": true,
+      "run_ids": [
+        "run_001",
+        "run_002"
+      ],
+      "statuses": {
+        "run_001": "FAIL",
+        "run_002": "PASS"
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": 1,
+      "key": "cad_parametric_brep",
+      "name": "CAD & Parametric B-Rep (build123d / agentcad)",
+      "status": "PASS",
+      "duration_s": 9.995,
+      "assertions_total": 86,
+      "assertions_passed": 86,
+      "assertions": [
+        {
+          "name": "run_001: assembly_manifest.json validates as AssemblyManifest",
+          "passed": true
+        },
+        {
+          "name": "run_001: fin_count and duct_wall_mm are positive",
+          "passed": true,
+          "detail": {
+            "fin_count": 10.0,
+            "duct_wall_mm": 1.0
+          }
+        },
+        {
+          "name": "run_002: assembly_manifest.json validates as AssemblyManifest",
+          "passed": true
+        },
+        {
+          "name": "run_002: fin_count and duct_wall_mm are positive",
+          "passed": true,
+          "detail": {
+            "fin_count": 14.0,
+            "duct_wall_mm": 1.8
+          }
+        },
+        {
+          "name": "AssemblyManifest rejects invalid fidelity literal",
+          "passed": true
+        },
+        {
+          "name": "run_002 part.step exists (>10 KB)",
+          "passed": true,
+          "detail": 270420
+        },
+        {
+          "name": "run_002 part.stl exists (>10 KB)",
+          "passed": true,
+          "detail": 215284
+        },
+        {
+          "name": "run_002 pcb.stl exists (>1 KB)",
+          "passed": true,
+          "detail": 51884
+        },
+        {
+          "name": "run_002 part.step has ISO-10303-21 STEP header",
+          "passed": true,
+          "detail": "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(("
+        },
+        {
+          "name": "agentcad inspect returns success",
+          "passed": true,
+          "detail": "The shape passed every deliverable validation layer."
+        },
+        {
+          "name": "agentcad validates STEP B-Rep as valid",
+          "passed": true
+        },
+        {
+          "name": "agentcad STEP contains a single solid with a single closed shell",
+          "passed": true,
+          "detail": {
+            "solid_count": 1,
+            "shell_count": 1
+          }
+        },
+        {
+          "name": "agentcad validation layer 'file_parse' passes",
+          "passed": true,
+          "detail": "pass"
+        },
+        {
+          "name": "agentcad validation layer 'kernel_load' passes",
+          "passed": true,
+          "detail": "pass"
+        },
+        {
+          "name": "agentcad validation layer 'brep_check' passes",
+          "passed": true,
+          "detail": "pass"
+        },
+        {
+          "name": "agentcad validation layer 'shell_closure' passes",
+          "passed": true,
+          "detail": "pass"
+        },
+        {
+          "name": "agentcad validation layer 'mesh_manifold' passes",
+          "passed": true,
+          "detail": "pass"
+        },
+        {
+          "name": "agentcad validation layer 'structure' passes",
+          "passed": true,
+          "detail": "pass"
+        },
+        {
+          "name": "STEP shell closure: 1 closed shell, 0 open shells, 0 free edges",
+          "passed": true,
+          "detail": {
+            "closed_shell_count": 1,
+            "open_shell_count": 0,
+            "free_edge_count": 0
+          }
+        },
+        {
+          "name": "agentcad mesh manifold layer passes with >1000 triangles",
+          "passed": true,
+          "detail": {
+            "status": "pass",
+            "triangle_count": 1104,
+            "vertex_count": 544
+          }
+        },
+        {
+          "name": "STEP B-Rep volume positive (mm^3)",
+          "passed": true,
+          "detail": {
+            "value": 19775.2408,
+            "min": 1000.0
+          }
+        },
+        {
+          "name": "run_002 agentcad_report.json exists",
+          "passed": true,
+          "detail": "D:\\Projects\\openvertical\\runs\\run_002\\agentcad_report.json"
+        },
+        {
+          "name": "run_002 built through agentcad run (status success, valid B-Rep, delivery ready)",
+          "passed": true,
+          "detail": {
+            "status": "success",
+            "is_valid": true
+          }
+        },
+        {
+          "name": "run_002 agentcad mesh validation reports watertight + manifold STL",
+          "passed": true,
+          "detail": "Written mesh is a closed, consistently wound manifold surface."
+        },
+        {
+          "name": "run_002 agentcad check-spec passes all ECAD-hole / boss / keepout / material probes",
+          "passed": true,
+          "detail": {
+            "passed": true,
+            "features": [
+              "ecad_mounting_holes",
+              "fin_material_probe",
+              "inner_channel_keepout",
+              "mounting_bosses",
+              "top_wall_probe"
+            ]
+          }
+        },
+        {
+          "name": "run_002 audit.json records agentcad engine + check-spec pass",
+          "passed": true,
+          "detail": "agentcad 0.8.5 (build123d runtime) + check-spec"
+        },
+        {
+          "name": "BaratiLab mechanical-engineering-skills pack ingested (6 skills present)",
+          "passed": true,
+          "detail": [
+            "agentscad-fdm-dfam",
+            "design-review-package",
+            "dfm-review",
+            "material-selection",
+            "parametric-part-cad",
+            "tolerance-stackup"
+          ]
+        },
+        {
+          "name": "BaratiLab DFM audit evaluates CNC, FDM, DFA, tolerance, DFAM and mass rules",
+          "passed": true,
+          "detail": [
+            "cnc_boss_hole_wall",
+            "cnc_fin_aspect_ratio",
+            "cnc_fin_gap",
+            "cnc_hole_depth",
+            "cnc_internal_corners",
+            "cnc_setups",
+            "cnc_wall_thickness",
+            "dfa_disassembly",
+            "dfam_fdm_overhangs",
+            "fdm_min_hole",
+            "fdm_min_wall",
+            "mass_budget",
+            "tolerance_clearance"
+          ]
+        },
+        {
+          "name": "run_002 BaratiLab verdict: manufacturable_with_notes, 0 failures, wall/DFA pass",
+          "passed": true,
+          "detail": {
+            "verdict": "manufacturable_with_notes",
+            "counts": {
+              "pass": 8,
+              "warn": 5,
+              "fail": 0
+            }
+          }
+        },
+        {
+          "name": "BaratiLab tolerance stackup executes: nominal 0.12 mm, worst-case 0.02 mm, 45 ppm MC reject",
+          "passed": true,
+          "detail": {
+            "nominal_mm": 0.12,
+            "worst_case_min_mm": 0.02,
+            "mc_reject_ppm": 45.0
+          }
+        },
+        {
+          "name": "BaratiLab AgentsCAD dfam.py analyze runs on run_002 STEP (overhang blackboard)",
+          "passed": true,
+          "detail": {
+            "actionable": 2,
+            "area_mm2": 3555.0
+          }
+        },
+        {
+          "name": "BaratiLab design-review FMEA runs: 7 failure modes ranked, 0 high-AP for run_002",
+          "passed": true,
+          "detail": {
+            "n_modes": 7,
+            "n_high_ap": 0,
+            "n_flagged": 0
+          }
+        },
+        {
+          "name": "run_002 artifact 'cad_skill_audit.json' exists",
+          "passed": true,
+          "detail": "cad_skill_audit.json"
+        },
+        {
+          "name": "run_002 artifact 'dfam_bb.json' exists",
+          "passed": true,
+          "detail": "dfam_bb.json"
+        },
+        {
+          "name": "run_002 artifact 'tolerance_stackup.json' exists",
+          "passed": true,
+          "detail": "tolerance_stackup.json"
+        },
+        {
+          "name": "run_002 artifact 'fmea_ranked.md' exists",
+          "passed": true,
+          "detail": "fmea_ranked.md"
+        },
+        {
+          "name": "run_002 artifact 'agentcad_spec.json' exists",
+          "passed": true,
+          "detail": "agentcad_spec.json"
+        },
+        {
+          "name": "run_002 artifact 'agentcad_report.json' exists",
+          "passed": true,
+          "detail": "agentcad_report.json"
+        },
+        {
+          "name": "run_001 BaratiLab verdict: not_manufacturable_as_drawn (FDM wall + tolerance fail)",
+          "passed": true,
+          "detail": {
+            "verdict": "not_manufacturable_as_drawn",
+            "counts": {
+              "pass": 7,
+              "warn": 4,
+              "fail": 2
+            }
+          }
+        },
+        {
+          "name": "part.stl loads as triangle mesh",
+          "passed": true,
+          "detail": {
+            "vertices": 2144,
+            "faces": 4304
+          }
+        },
+        {
+          "name": "part.stl is watertight",
+          "passed": true
+        },
+        {
+          "name": "part.stl has consistent winding",
+          "passed": true
+        },
+        {
+          "name": "part.stl vertices are all finite",
+          "passed": true
+        },
+        {
+          "name": "part.stl volume positive (mm^3)",
+          "passed": true,
+          "detail": {
+            "value": 19775.170149087764,
+            "min": 1000.0
+          }
+        },
+        {
+          "name": "part.stl volume agrees with STEP B-Rep volume within 1%",
+          "passed": true,
+          "detail": {
+            "stl_mm3": 19775.17,
+            "step_mm3": 19775.241
+          }
+        },
+        {
+          "name": "part.stl X span equals duct_length_mm",
+          "passed": true,
+          "detail": {
+            "span_x": 46.0,
+            "expected": 46.0
+          }
+        },
+        {
+          "name": "part.stl Y span equals W_o = pcb + 2*clearance + 2*wall",
+          "passed": true,
+          "detail": {
+            "span_y": 41.84,
+            "expected": 41.84
+          }
+        },
+        {
+          "name": "part.stl top Z equals H_o/2 + fin_height_mm",
+          "passed": true,
+          "detail": {
+            "top_z": 19.3,
+            "expected": 19.3
+          }
+        },
+        {
+          "name": "part.stl bottom Z equals -H_o/2 - 2.5 mm mounting bosses",
+          "passed": true,
+          "detail": {
+            "bottom_z": -9.3,
+            "expected": -9.3
+          }
+        },
+        {
+          "name": "pcb.stl is watertight with positive volume",
+          "passed": true,
+          "detail": {
+            "watertight": true,
+            "volume_mm3": 2259.014
+          }
+        },
+        {
+          "name": "pcb.stl envelope matches 38 x 38 x 1.6 mm",
+          "passed": true,
+          "detail": [
+            38.0,
+            38.0,
+            1.6000001430511475
+          ]
+        },
+        {
+          "name": "CAD mutant 'baseline': valid single manifold solid",
+          "passed": true,
+          "detail": {
+            "duct_valid": true,
+            "duct_solids": 1
+          }
+        },
+        {
+          "name": "CAD mutant 'baseline': positive STEP volume",
+          "passed": true,
+          "detail": {
+            "value": 19775.24080010296,
+            "min": 1000.0
+          }
+        },
+        {
+          "name": "CAD mutant 'baseline': STEP and STL files emitted",
+          "passed": true,
+          "detail": {
+            "step_bytes": 270420,
+            "stl_bytes": 114484
+          }
+        },
+        {
+          "name": "CAD mutant 'baseline': STL watertight with positive volume",
+          "passed": true,
+          "detail": {
+            "watertight": true,
+            "volume_mm3": 19774.964
+          }
+        },
+        {
+          "name": "CAD mutant 'baseline': STL volume matches STEP volume within 1%",
+          "passed": true,
+          "detail": {
+            "stl_mm3": 19774.964,
+            "step_mm3": 19775.241
+          }
+        },
+        {
+          "name": "CAD mutant 'fin_count_18': valid single manifold solid",
+          "passed": true,
+          "detail": {
+            "duct_valid": true,
+            "duct_solids": 1
+          }
+        },
+        {
+          "name": "CAD mutant 'fin_count_18': positive STEP volume",
+          "passed": true,
+          "detail": {
+            "value": 22925.24080010297,
+            "min": 1000.0
+          }
+        },
+        {
+          "name": "CAD mutant 'fin_count_18': STEP and STL files emitted",
+          "passed": true,
+          "detail": {
+            "step_bytes": 337128,
+            "stl_bytes": 117684
+          }
+        },
+        {
+          "name": "CAD mutant 'fin_count_18': STL watertight with positive volume",
+          "passed": true,
+          "detail": {
+            "watertight": true,
+            "volume_mm3": 22924.966
+          }
+        },
+        {
+          "name": "CAD mutant 'fin_count_18': STL volume matches STEP volume within 1%",
+          "passed": true,
+          "detail": {
+            "stl_mm3": 22924.966,
+            "step_mm3": 22925.241
+          }
+        },
+        {
+          "name": "CAD mutant 'wall_2p4': valid single manifold solid",
+          "passed": true,
+          "detail": {
+            "duct_valid": true,
+            "duct_solids": 1
+          }
+        },
+        {
+          "name": "CAD mutant 'wall_2p4': positive STEP volume",
+          "passed": true,
+          "detail": {
+            "value": 22879.978713457644,
+            "min": 1000.0
+          }
+        },
+        {
+          "name": "CAD mutant 'wall_2p4': STEP and STL files emitted",
+          "passed": true,
+          "detail": {
+            "step_bytes": 275352,
+            "stl_bytes": 114484
+          }
+        },
+        {
+          "name": "CAD mutant 'wall_2p4': STL watertight with positive volume",
+          "passed": true,
+          "detail": {
+            "watertight": true,
+            "volume_mm3": 22879.739
+          }
+        },
+        {
+          "name": "CAD mutant 'wall_2p4': STL volume matches STEP volume within 1%",
+          "passed": true,
+          "detail": {
+            "stl_mm3": 22879.739,
+            "step_mm3": 22879.979
+          }
+        },
+        {
+          "name": "CAD mutant 'combined': valid single manifold solid",
+          "passed": true,
+          "detail": {
+            "duct_valid": true,
+            "duct_solids": 1
+          }
+        },
+        {
+          "name": "CAD mutant 'combined': positive STEP volume",
+          "passed": true,
+          "detail": {
+            "value": 26029.978713457655,
+            "min": 1000.0
+          }
+        },
+        {
+          "name": "CAD mutant 'combined': STEP and STL files emitted",
+          "passed": true,
+          "detail": {
+            "step_bytes": 337132,
+            "stl_bytes": 117684
+          }
+        },
+        {
+          "name": "CAD mutant 'combined': STL watertight with positive volume",
+          "passed": true,
+          "detail": {
+            "watertight": true,
+            "volume_mm3": 26029.741
+          }
+        },
+        {
+          "name": "CAD mutant 'combined': STL volume matches STEP volume within 1%",
+          "passed": true,
+          "detail": {
+            "stl_mm3": 26029.741,
+            "step_mm3": 26029.979
+          }
+        },
+        {
+          "name": "temp baseline reproduces run_002 STEP volume within 0.1%",
+          "passed": true,
+          "detail": {
+            "temp_mm3": 19775.24080010296,
+            "run_002_mm3": 19775.2408
+          }
+        },
+        {
+          "name": "temp baseline bounds match run_002 STL bounds within 0.01 mm",
+          "passed": true,
+          "detail": {
+            "temp": [
+              [
+                -23.0,
+                -20.920000076293945,
+                -9.300000190734863
+              ],
+              [
+                23.0,
+                20.920000076293945,
+                19.299999237060547
+              ]
+            ],
+            "run_002": [
+              [
+                -23.0,
+                -20.920000076293945,
+                -9.300000190734863
+              ],
+              [
+                23.0,
+                20.920000076293945,
+                19.299999237060547
+              ]
+            ]
+          }
+        },
+        {
+          "name": "fin_count 14->18 adds the analytic fin volume (+3150 mm^3) within 1%",
+          "passed": true,
+          "detail": {
+            "delta_mm3": 3150.0,
+            "expected_mm3": 3150.0
+          }
+        },
+        {
+          "name": "fin_count 14->18 increases duct mass by >10%",
+          "passed": true,
+          "detail": {
+            "mass_g": 61.898,
+            "base_mass_g": 53.393
+          }
+        },
+        {
+          "name": "fin_count 14->18 preserves outer X/Y/Z envelope",
+          "passed": true,
+          "detail": {
+            "span_mm": [
+              46.0,
+              41.84000015258789,
+              28.59999942779541
+            ],
+            "base_span_mm": [
+              46.0,
+              41.84000015258789,
+              28.59999942779541
+            ]
+          }
+        },
+        {
+          "name": "fin_count mutation emits 14 -> 18 fin Y positions in CAD summary",
+          "passed": true,
+          "detail": {
+            "baseline_fins": 14,
+            "mutated_fins": 18
+          }
+        },
+        {
+          "name": "fin pitch tightens when fin_count increases (mean spacing decreases)",
+          "passed": true,
+          "detail": {
+            "base_pitch_mm": 2.98,
+            "mutated_pitch_mm": 2.2788
+          }
+        },
+        {
+          "name": "duct_wall_mm 1.8->2.4 adds analytic hollow-wall volume minus mounting holes within 0.5%",
+          "passed": true,
+          "detail": {
+            "delta_mm3": 3104.738,
+            "expected_mm3": 3104.738
+          }
+        },
+        {
+          "name": "duct_wall_mm 1.8->2.4 increases duct mass by >10%",
+          "passed": true,
+          "detail": {
+            "mass_g": 61.776,
+            "base_mass_g": 53.393
+          }
+        },
+        {
+          "name": "duct_wall_mm 1.8->2.4 grows Y and Z bounding spans by 2*dt = 1.2 mm (X unchanged)",
+          "passed": true,
+          "detail": {
+            "delta_span_mm": [
+              0.0,
+              1.2,
+              1.2
+            ],
+            "expected_yz": 1.1999999999999997
+          }
+        },
+        {
+          "name": "duct_wall_mm 1.8->2.4 shifts top Z +0.6 mm and boss bottom Z -0.6 mm",
+          "passed": true,
+          "detail": {
+            "top_z_delta": 0.6,
+            "bottom_z_delta": -0.6
+          }
+        },
+        {
+          "name": "wall mutation outer dims equal [L, W_o+2*dt, H_o+2*dt]",
+          "passed": true,
+          "detail": [
+            46.0,
+            43.04,
+            14.8
+          ]
+        },
+        {
+          "name": "combined fin_count+wall mutation volume delta is additive within 1 mm^3",
+          "passed": true,
+          "detail": {
+            "combined_delta_mm3": 6254.738,
+            "sum_parts_mm3": 6254.738
+          }
+        },
+        {
+          "name": "combined mutation increases duct mass by >25%",
+          "passed": true,
+          "detail": {
+            "mass_g": 70.281,
+            "base_mass_g": 53.393
+          }
+        },
+        {
+          "name": "combined mutation grows Y and Z spans by 1.2 mm each",
+          "passed": true,
+          "detail": {
+            "delta_span_mm": [
+              0.0,
+              1.2,
+              1.2
+            ]
+          }
+        }
+      ],
+      "measurements": {
+        "agentcad_inspect": {
+          "status": "success",
+          "is_valid": true,
+          "solid_count": 1,
+          "shell_count": 1,
+          "format_detected": "step",
+          "size_bytes": 270420,
+          "validation_message": "The shape passed every deliverable validation layer."
+        },
+        "agentcad_build": {
+          "engine": "agentcad 0.8.5 (build123d runtime) + check-spec",
+          "version": 1,
+          "label": "run_002",
+          "metrics": {
+            "bounding_box": {
+              "x": [
+                -23.0,
+                23.0
+              ],
+              "y": [
+                -20.92,
+                20.92
+              ],
+              "z": [
+                -9.3,
+                19.3
+              ]
+            },
+            "dimensions": {
+              "x": 46.0,
+              "y": 41.84,
+              "z": 28.6
+            },
+            "volume": 19775.2408,
+            "surface_area": 25448.9566,
+            "center_of_mass": {
+              "x": -0.0,
+              "y": 0.0,
+              "z": 7.2011
+            },
+            "face_count": 92,
+            "edge_count": 216,
+            "is_valid": true,
+            "reliable": true
+          },
+          "check_spec": {
+            "status": "success",
+            "passed": true,
+            "supported_passed": null,
+            "matched_features": [
+              {
+                "name": "ecad_mounting_holes",
+                "type": "positioned_cylinders",
+                "passed": true
+              },
+              {
+                "name": "mounting_bosses",
+                "type": "cylinder",
+                "passed": true
+              },
+              {
+                "name": "inner_channel_keepout",
+                "type": "keepout",
+                "passed": true
+              },
+              {
+                "name": "fin_material_probe",
+                "type": "material",
+                "passed": true
+              },
+              {
+                "name": "top_wall_probe",
+                "type": "material",
+                "passed": true
+              }
+            ],
+            "missing_features": [],
+            "unsupported_requirements": null
+          }
+        },
+        "baratilab_audit": {
+          "verdict": "manufacturable_with_notes",
+          "counts": {
+            "pass": 8,
+            "warn": 5,
+            "fail": 0
+          },
+          "checks": [
+            {
+              "id": "cnc_wall_thickness",
+              "status": "pass",
+              "measured": "1.500 mm (Runout 200k rays)"
+            },
+            {
+              "id": "cnc_fin_aspect_ratio",
+              "status": "warn",
+              "measured": "8.33x (12.5 mm / 1.5 mm)"
+            },
+            {
+              "id": "cnc_fin_gap",
+              "status": "warn",
+              "measured": "1.480 mm gap (14 fins, pitch 2.980 mm)"
+            },
+            {
+              "id": "cnc_internal_corners",
+              "status": "warn",
+              "measured": "R0 sharp corners, channel 38.24 x 10.0 mm"
+            },
+            {
+              "id": "cnc_boss_hole_wall",
+              "status": "pass",
+              "measured": "1.50 mm wall (OD 6.4 / hole 3.4 mm)"
+            },
+            {
+              "id": "cnc_hole_depth",
+              "status": "pass",
+              "measured": "4.50 mm deep / 3.4 mm diameter"
+            },
+            {
+              "id": "cnc_setups",
+              "status": "pass",
+              "measured": "2 directions: X (duct bore) + Z (fins, bosses, holes)"
+            },
+            {
+              "id": "fdm_min_wall",
+              "status": "pass",
+              "measured": "1.500 mm measured"
+            },
+            {
+              "id": "fdm_min_hole",
+              "status": "pass",
+              "measured": "3.4 mm"
+            },
+            {
+              "id": "dfa_disassembly",
+              "status": "pass",
+              "measured": "2 parts, overlap 0.0000 mm3, swept PASS"
+            },
+            {
+              "id": "tolerance_clearance",
+              "status": "warn",
+              "measured": "nominal 0.120 mm, worst-case min 0.020 mm, RSS min 0.049 mm, MC reject 45.0 ppm"
+            },
+            {
+              "id": "dfam_fdm_overhangs",
+              "status": "warn",
+              "measured": "2 actionable overhangs / 3555 mm2"
+            },
+            {
+              "id": "mass_budget",
+              "status": "pass",
+              "measured": "64.07 g total (53.39 g duct)"
+            }
+          ],
+          "dfam_fdm": {
+            "status": "ok",
+            "engine": "skills/cad-mechanical/skills/agentscad-fdm-dfam/scripts/dfam.py",
+            "build_direction": "+Z",
+            "overhang_threshold_deg": 45.0,
+            "actionable_overhangs": 2,
+            "actionable_area_mm2": 3555.0,
+            "overhangs": [
+              {
+                "face_id": 3,
+                "kind": "downward_planar",
+                "overhang_deg": 90.0,
+                "area_mm2": 1795.96,
+                "actionable": true
+              },
+              {
+                "face_id": 8,
+                "kind": "downward_planar",
+                "overhang_deg": 90.0,
+                "area_mm2": 1759.04,
+                "actionable": true
+              }
+            ],
+            "note": "Default +Z print orientation. Reorient on its side or add supports for FDM; primary process remains CNC Al 6061.",
+            "blackboard": "runs\\run_002\\dfam_bb.json"
+          },
+          "tolerance_stackup": {
+            "status": "ok",
+            "engine": "skills/cad-mechanical/skills/tolerance-stackup/scripts/stackup.py",
+            "loop": "PCB edge to duct inner wall (half-width stackup, +/-0.05 mm per side, Cpk 1.33)",
+            "nominal_gap_mm": 0.12,
+            "worst_case_min_mm": 0.02,
+            "rss_min_mm": 0.0493,
+            "monte_carlo_p0_135_mm": 0.0664,
+            "mc_reject_ppm": 45.0,
+            "lsl_mm": 0.05,
+            "worst_case_ok": false,
+            "rss_ok": false,
+            "files": [
+              "runs\\run_002\\tolerance_chain.csv",
+              "runs\\run_002\\tolerance_stackup.json",
+              "runs\\run_002\\tolerance_stackup_contrib.png",
+              "runs\\run_002\\tolerance_stackup_hist.png"
+            ]
+          },
+          "fmea": {
+            "status": "ok",
+            "engine": "skills/cad-mechanical/skills/design-review-package/scripts/review_tables.py fmea",
+            "n_modes": 7,
+            "n_high_ap": 0,
+            "n_flagged": 0,
+            "top5": [
+              {
+                "item": "Duct + mounting bosses",
+                "failure_mode": "Yield or fatigue cracking at fin roots",
+                "RPN": 36,
+                "AP": "M"
+              },
+              {
+                "item": "Cooling duct / MOSFET junction",
+                "failure_mode": "Thermal over-temperature",
+                "RPN": 48,
+                "AP": "L"
+              },
+              {
+                "item": "Duct shell",
+                "failure_mode": "Thin wall below manufacturable limit",
+                "RPN": 28,
+                "AP": "L"
+              },
+              {
+                "item": "ECAD loss model",
+                "failure_mode": "Underestimated conduction/switching loss",
+                "RPN": 24,
+                "AP": "L"
+              },
+              {
+                "item": "Duct assembly",
+                "failure_mode": "Low fundamental frequency",
+                "RPN": 15,
+                "AP": "L"
+              }
+            ],
+            "files": [
+              "runs\\run_002\\fmea.csv",
+              "runs\\run_002\\fmea_ranked.csv",
+              "runs\\run_002\\fmea_ranked.md"
+            ]
+          },
+          "run_001_verdict": "not_manufacturable_as_drawn"
+        },
+        "run_002_step_volume_mm3": 19775.241,
+        "run_002_stl_volume_mm3": 19775.17,
+        "parametric_variants": {
+          "baseline": {
+            "fin_count": 14.0,
+            "duct_wall_mm": 1.8,
+            "step_volume_mm3": 19775.241,
+            "stl_volume_mm3": 19774.964,
+            "duct_mass_g": 53.393,
+            "span_mm": [
+              46.0,
+              41.84,
+              28.6
+            ],
+            "outer_dims_mm": [
+              46.0,
+              41.84,
+              13.6
+            ]
+          },
+          "fin_count_18": {
+            "fin_count": 18.0,
+            "duct_wall_mm": 1.8,
+            "step_volume_mm3": 22925.241,
+            "stl_volume_mm3": 22924.966,
+            "duct_mass_g": 61.898,
+            "span_mm": [
+              46.0,
+              41.84,
+              28.6
+            ],
+            "outer_dims_mm": [
+              46.0,
+              41.84,
+              13.6
+            ]
+          },
+          "wall_2p4": {
+            "fin_count": 14.0,
+            "duct_wall_mm": 2.4,
+            "step_volume_mm3": 22879.979,
+            "stl_volume_mm3": 22879.739,
+            "duct_mass_g": 61.776,
+            "span_mm": [
+              46.0,
+              43.04,
+              29.8
+            ],
+            "outer_dims_mm": [
+              46.0,
+              43.04,
+              14.8
+            ]
+          },
+          "combined": {
+            "fin_count": 18.0,
+            "duct_wall_mm": 2.4,
+            "step_volume_mm3": 26029.979,
+            "stl_volume_mm3": 26029.741,
+            "duct_mass_g": 70.281,
+            "span_mm": [
+              46.0,
+              43.04,
+              29.8
+            ],
+            "outer_dims_mm": [
+              46.0,
+              43.04,
+              14.8
+            ]
+          }
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 2,
+      "key": "gpu_geometry_dfa",
+      "name": "GPU Geometry & DFA Verification (runout)",
+      "status": "PASS",
+      "duration_s": 10.539,
+      "assertions_total": 44,
+      "assertions_passed": 44,
+      "assertions": [
+        {
+          "name": "run_001 runout check exits 1 (violation detected)",
+          "passed": true,
+          "detail": 1
+        },
+        {
+          "name": "run_001 static clearance check fails",
+          "passed": true
+        },
+        {
+          "name": "run_001 check enforces 0.05 mm minimum clearance",
+          "passed": true,
+          "detail": 0.05
+        },
+        {
+          "name": "run_001 min clearance finite",
+          "passed": true,
+          "detail": {
+            "value": 0.01999998092651367
+          }
+        },
+        {
+          "name": "run_001 min clearance ~0.02 mm and below 0.05 mm gate",
+          "passed": true,
+          "detail": 0.01999998092651367
+        },
+        {
+          "name": "run_001 max overlap / clash volume is 0.0 mm^3 (clearance violation, not interpenetration)",
+          "passed": true,
+          "detail": 0.0
+        },
+        {
+          "name": "run_001 reports one failing (duct, pcb) pair with zero overlap",
+          "passed": true,
+          "detail": {
+            "part_a": "duct",
+            "part_b": "pcb",
+            "passed": false,
+            "min_distance_mm": 0.01999998092651367,
+            "max_penetration_mm": 0.0,
+            "signed_clearance_mm": 0.01999998092651367,
+            "overlap_mm3": 0.0,
+            "decided_by": "gpu_bvh(flush_clear)",
+            "point_a_mm": [
+              -15.13043212890625,
+              13.554380373693663,
+              -5.0
+            ],
+            "point_b_mm": [
+              -15.13043212890625,
+              13.554380373693663,
+              -4.980000019073486
+            ]
+          }
+        },
+        {
+          "name": "run_001 check lists problem diagnostics",
+          "passed": true,
+          "detail": [
+            "Pair (duct, pcb): clearance=0.0200 mm, overlap=0.0000 mm^3 (gpu_bvh(flush_clear))"
+          ]
+        },
+        {
+          "name": "run_001 runout wall exits 1 (thin wall detected)",
+          "passed": true,
+          "detail": 1
+        },
+        {
+          "name": "run_001 wall thickness check fails",
+          "passed": true
+        },
+        {
+          "name": "run_001 wall check enforces 1.2 mm minimum wall",
+          "passed": true,
+          "detail": 1.2
+        },
+        {
+          "name": "run_001 thinnest measured wall finite",
+          "passed": true,
+          "detail": {
+            "value": 0.999999999999988
+          }
+        },
+        {
+          "name": "run_001 thinnest wall ~1.0 mm and below 1.2 mm gate",
+          "passed": true,
+          "detail": 0.999999999999988
+        },
+        {
+          "name": "run_001 wall check reports violations over >20% of sampled area",
+          "passed": true,
+          "detail": {
+            "n_violations": 79280,
+            "violation_area_frac": 0.40051741554621945
+          }
+        },
+        {
+          "name": "run_001 wall check sampled 200000 inward-normal rays with >190000 valid hits",
+          "passed": true,
+          "detail": {
+            "n_rays": 200000,
+            "n_valid_hits": 199333
+          }
+        },
+        {
+          "name": "run_001 disassembly sweep exits 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_001 PCB withdraws continuously along +X for 60 mm",
+          "passed": true,
+          "detail": {
+            "passed": true,
+            "status": "pass",
+            "moving": [
+              "pcb"
+            ],
+            "placed": [
+              "duct"
+            ],
+            "outward": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "blocked_by": null,
+            "certified_travel_mm": 59.99999,
+            "min_gap_mm": 0.01869998092651367
+          }
+        },
+        {
+          "name": "run_002 runout check exits 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_002 static clearance check passes",
+          "passed": true
+        },
+        {
+          "name": "run_002 check enforces 0.05 mm minimum clearance",
+          "passed": true,
+          "detail": 0.05
+        },
+        {
+          "name": "run_002 min clearance finite",
+          "passed": true,
+          "detail": {
+            "value": 0.119999885559082
+          }
+        },
+        {
+          "name": "run_002 min clearance ~0.12 mm and above 0.05 mm gate",
+          "passed": true,
+          "detail": 0.119999885559082
+        },
+        {
+          "name": "run_002 max overlap / clash volume is 0.0 mm^3",
+          "passed": true,
+          "detail": 0.0
+        },
+        {
+          "name": "run_002 (duct, pcb) pair passes with zero penetration and zero overlap",
+          "passed": true,
+          "detail": {
+            "part_a": "duct",
+            "part_b": "pcb",
+            "passed": true,
+            "min_distance_mm": 0.119999885559082,
+            "max_penetration_mm": 0.0,
+            "signed_clearance_mm": 0.119999885559082,
+            "overlap_mm3": 0.0,
+            "decided_by": "gpu_bvh",
+            "point_a_mm": [
+              5.349905824234488,
+              -16.063032150268555,
+              -5.0
+            ],
+            "point_b_mm": [
+              5.349905824234487,
+              -16.063032150269233,
+              -4.880000114440918
+            ]
+          }
+        },
+        {
+          "name": "run_002 check reports no single-component violations",
+          "passed": true,
+          "detail": []
+        },
+        {
+          "name": "run_002 runout wall exits 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_002 wall thickness check passes",
+          "passed": true
+        },
+        {
+          "name": "run_002 thinnest measured wall finite",
+          "passed": true,
+          "detail": {
+            "value": 1.4995327018206352
+          }
+        },
+        {
+          "name": "run_002 thinnest wall >= 1.2 mm gate (fin-limited ~1.5 mm)",
+          "passed": true,
+          "detail": 1.4995327018206352
+        },
+        {
+          "name": "run_002 wall check reports zero violations across 200000 rays",
+          "passed": true,
+          "detail": {
+            "n_violations": 0,
+            "violation_area_frac": 0.0,
+            "n_rays": 200000,
+            "n_valid_hits": 199197,
+            "median_mm": 1.5,
+            "slenderness_ratio": 30.676223295530527
+          }
+        },
+        {
+          "name": "run_002 disassembly sweep exits 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_002 PCB withdraws continuously along +X for 60 mm with >=0.05 mm path clearance",
+          "passed": true,
+          "detail": {
+            "passed": true,
+            "status": "pass",
+            "moving": [
+              "pcb"
+            ],
+            "placed": [
+              "duct"
+            ],
+            "outward": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "blocked_by": null,
+            "certified_travel_mm": 59.99999,
+            "min_gap_mm": 0.11869988555908204
+          }
+        },
+        {
+          "name": "run_001: runout min clearance equals manifest duct_clearance_mm within 0.002 mm",
+          "passed": true,
+          "detail": {
+            "measured_mm": 0.02,
+            "manifest_mm": 0.02
+          }
+        },
+        {
+          "name": "run_001: saved runout_report.json exit codes match fresh runout execution",
+          "passed": true,
+          "detail": {
+            "saved": {
+              "check": 1,
+              "wall": 1,
+              "swept": 0
+            },
+            "fresh": {
+              "check": 1,
+              "wall": 1,
+              "swept": 0
+            }
+          }
+        },
+        {
+          "name": "run_001: saved runout summary matches fresh clearance/wall/travel",
+          "passed": true,
+          "detail": {
+            "static_passed": false,
+            "min_clearance_mm": 0.02,
+            "max_overlap_mm3": 0.0,
+            "wall_passed": false,
+            "min_wall_mm": 1.0,
+            "disassembly_passed": true,
+            "certified_travel_mm": 59.99999
+          }
+        },
+        {
+          "name": "run_001: metrics.json clearance/wall/disassembly match runout summary",
+          "passed": true,
+          "detail": {
+            "metrics": {
+              "min_clearance_mm": 0.02,
+              "min_wall_mm": 1.0,
+              "disassembly_passed": true
+            },
+            "runout": {
+              "static_passed": false,
+              "min_clearance_mm": 0.02,
+              "max_overlap_mm3": 0.0,
+              "wall_passed": false,
+              "min_wall_mm": 1.0,
+              "disassembly_passed": true,
+              "certified_travel_mm": 59.99999
+            }
+          }
+        },
+        {
+          "name": "run_001: runout reports its execution device",
+          "passed": true,
+          "detail": "cuda:0"
+        },
+        {
+          "name": "run_001: runout executes on CUDA when a GPU is present",
+          "passed": true,
+          "detail": "cuda:0"
+        },
+        {
+          "name": "run_002: runout min clearance equals manifest duct_clearance_mm within 0.002 mm",
+          "passed": true,
+          "detail": {
+            "measured_mm": 0.12,
+            "manifest_mm": 0.12
+          }
+        },
+        {
+          "name": "run_002: saved runout_report.json exit codes match fresh runout execution",
+          "passed": true,
+          "detail": {
+            "saved": {
+              "check": 0,
+              "wall": 0,
+              "swept": 0
+            },
+            "fresh": {
+              "check": 0,
+              "wall": 0,
+              "swept": 0
+            }
+          }
+        },
+        {
+          "name": "run_002: saved runout summary matches fresh clearance/wall/travel",
+          "passed": true,
+          "detail": {
+            "static_passed": true,
+            "min_clearance_mm": 0.12,
+            "max_overlap_mm3": 0.0,
+            "wall_passed": true,
+            "min_wall_mm": 1.4995,
+            "disassembly_passed": true,
+            "certified_travel_mm": 59.99999
+          }
+        },
+        {
+          "name": "run_002: metrics.json clearance/wall/disassembly match runout summary",
+          "passed": true,
+          "detail": {
+            "metrics": {
+              "min_clearance_mm": 0.12,
+              "min_wall_mm": 1.4995,
+              "disassembly_passed": true
+            },
+            "runout": {
+              "static_passed": true,
+              "min_clearance_mm": 0.12,
+              "max_overlap_mm3": 0.0,
+              "wall_passed": true,
+              "min_wall_mm": 1.4995,
+              "disassembly_passed": true,
+              "certified_travel_mm": 59.99999
+            }
+          }
+        },
+        {
+          "name": "run_002: runout reports its execution device",
+          "passed": true,
+          "detail": "cuda:0"
+        },
+        {
+          "name": "run_002: runout executes on CUDA when a GPU is present",
+          "passed": true,
+          "detail": "cuda:0"
+        }
+      ],
+      "measurements": {
+        "run_001_fresh_runout": {
+          "exit_codes": {
+            "check": 1,
+            "wall": 1,
+            "swept": 0
+          },
+          "device": "cuda:0",
+          "static_passed": false,
+          "min_clearance_mm": 0.01999998092651367,
+          "max_overlap_mm3": 0.0,
+          "wall_passed": false,
+          "thinnest_measured_mm": 0.999999999999988,
+          "n_violations": 79280,
+          "disassembly_passed": true,
+          "certified_travel_mm": 59.99999
+        },
+        "run_002_fresh_runout": {
+          "exit_codes": {
+            "check": 0,
+            "wall": 0,
+            "swept": 0
+          },
+          "device": "cuda:0",
+          "static_passed": true,
+          "min_clearance_mm": 0.119999885559082,
+          "max_overlap_mm3": 0.0,
+          "wall_passed": true,
+          "thinnest_measured_mm": 1.4995327018206352,
+          "n_violations": 0,
+          "disassembly_passed": true,
+          "certified_travel_mm": 59.99999
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 3,
+      "key": "ecad_cross_domain_coupling",
+      "name": "ECAD & Cross-Domain Coupling (kicad-happy + manifest)",
+      "status": "PASS",
+      "duration_s": 4.226,
+      "assertions_total": 86,
+      "assertions_passed": 86,
+      "assertions": [
+        {
+          "name": "skills/ecad-pcb repository is present",
+          "passed": true
+        },
+        {
+          "name": "skills/cad-mechanical repository is present",
+          "passed": true
+        },
+        {
+          "name": "skills/ecad-pcb kicad-happy analyzer script exists",
+          "passed": true,
+          "detail": "D:\\Projects\\openvertical\\skills\\ecad-pcb\\skills\\kicad\\scripts\\analyze_pcb.py"
+        },
+        {
+          "name": "skills/ecad-pcb analyzer executes cleanly on run_002 board.kicad_pcb",
+          "passed": true
+        },
+        {
+          "name": "kicad-happy analyzer detects 15 footprints on run_002",
+          "passed": true,
+          "detail": 15
+        },
+        {
+          "name": "kicad-happy analyzer detects 4 MH mounting holes",
+          "passed": true,
+          "detail": [
+            [
+              -15.25,
+              -15.25
+            ],
+            [
+              15.25,
+              -15.25
+            ],
+            [
+              -15.25,
+              15.25
+            ],
+            [
+              15.25,
+              15.25
+            ]
+          ]
+        },
+        {
+          "name": "kicad-happy analyzer DFM violation_count == 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "kicad-happy analyzer design_rule_compliance.compliant is true",
+          "passed": true,
+          "detail": {
+            "compliant": true,
+            "rules_checked": 3,
+            "rules_source": "board.kicad_pro",
+            "net_class_summary": [
+              {
+                "name": "Power",
+                "track_width_mm": 0.75,
+                "clearance_mm": 0.2,
+                "nets_matched": 5
+              }
+            ]
+          }
+        },
+        {
+          "name": "kicad-happy analyzer statistics footprint_count == 15",
+          "passed": true,
+          "detail": 15
+        },
+        {
+          "name": "run_001: board.svg exists (>5 KB)",
+          "passed": true,
+          "detail": 55560
+        },
+        {
+          "name": "run_001: board.svg parses as valid SVG XML with viewBox",
+          "passed": true,
+          "detail": {
+            "root": "{http://www.w3.org/2000/svg}svg",
+            "viewBox": "0 0 980 660"
+          }
+        },
+        {
+          "name": "run_001: board.svg contains rich vector primitives (>=100)",
+          "passed": true,
+          "detail": {
+            "vector_elements": 421,
+            "rect": 68,
+            "text": 46,
+            "circle": 64
+          }
+        },
+        {
+          "name": "run_001: board.svg contains no NaN tokens",
+          "passed": true
+        },
+        {
+          "name": "run_001: board.kicad_pcb exists",
+          "passed": true,
+          "detail": 47228
+        },
+        {
+          "name": "run_001: board.kicad_pcb has (kicad_pcb header",
+          "passed": true
+        },
+        {
+          "name": "run_001: board.kicad_pcb declares 15 footprints",
+          "passed": true,
+          "detail": 15
+        },
+        {
+          "name": "run_001: audit.json exists and parses",
+          "passed": true
+        },
+        {
+          "name": "run_001: DRC error count == 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_001: ERC error count == 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_001: DRC violations list is empty",
+          "passed": true,
+          "detail": []
+        },
+        {
+          "name": "run_001: all native DRC checks pass",
+          "passed": true,
+          "detail": {
+            "board_outline": true,
+            "mounting_hole_keepout": true,
+            "pad_to_pad_clearance": true,
+            "trace_to_trace_clearance": true,
+            "trace_to_pad_clearance": true,
+            "min_trace_width": true,
+            "ipc2221_ampacity": true
+          }
+        },
+        {
+          "name": "run_001: all IPC-2221 ampacity checks pass",
+          "passed": true,
+          "detail": {
+            "nets_checked": 16
+          }
+        },
+        {
+          "name": "run_001: audit kelvin_cli_available matches PATH probe",
+          "passed": true,
+          "detail": {
+            "audit": true,
+            "path": "C:\\Users\\Ayman\\.local\\bin\\kelvin.CMD"
+          }
+        },
+        {
+          "name": "run_001: manifest pcb_mounting_holes_mm equals audit mounting_holes_mm",
+          "passed": true,
+          "detail": {
+            "manifest": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ],
+            "audit": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ]
+          }
+        },
+        {
+          "name": "run_001: 4 mounting holes propagate from kicad-happy analyzer into manifest",
+          "passed": true,
+          "detail": {
+            "manifest": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ],
+            "analyzer": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ]
+          }
+        },
+        {
+          "name": "run_001: manifest ecad_to_thermal_heat_load_w equals audit ecad_thermal.heat_load_w",
+          "passed": true,
+          "detail": {
+            "manifest": 30.175,
+            "audit": 30.175
+          }
+        },
+        {
+          "name": "run_001: manifest parameters.heat_load_w equals coupled heat load",
+          "passed": true,
+          "detail": {
+            "params": 30.175,
+            "coupled": 30.175
+          }
+        },
+        {
+          "name": "run_001: heat load equals sum of ECAD loss components within 0.002 W",
+          "passed": true,
+          "detail": {
+            "components_sum": 30.1747,
+            "heat_load_w": 30.175
+          }
+        },
+        {
+          "name": "run_001: ECAD heat load is positive and finite",
+          "passed": true,
+          "detail": 30.175
+        },
+        {
+          "name": "run_001: MOSFET conduction loss matches I^2 * R_ds(trace_width) within 0.002 W",
+          "passed": true,
+          "detail": {
+            "audit": 20.16,
+            "analytic": 20.16
+          }
+        },
+        {
+          "name": "run_001: switching loss matches 1.586 * I * (turns/48) within 0.002 W",
+          "passed": true,
+          "detail": {
+            "audit": 7.4013,
+            "analytic": 7.4013
+          }
+        },
+        {
+          "name": "run_001: trace resistance and copper Joule loss are positive",
+          "passed": true,
+          "detail": {
+            "R_ohm": 0.083336,
+            "P_trace_w": 2.6134
+          }
+        },
+        {
+          "name": "run_002: board.svg exists (>5 KB)",
+          "passed": true,
+          "detail": 58100
+        },
+        {
+          "name": "run_002: board.svg parses as valid SVG XML with viewBox",
+          "passed": true,
+          "detail": {
+            "root": "{http://www.w3.org/2000/svg}svg",
+            "viewBox": "0 0 980 660"
+          }
+        },
+        {
+          "name": "run_002: board.svg contains rich vector primitives (>=100)",
+          "passed": true,
+          "detail": {
+            "vector_elements": 437,
+            "rect": 68,
+            "text": 46,
+            "circle": 64
+          }
+        },
+        {
+          "name": "run_002: board.svg contains no NaN tokens",
+          "passed": true
+        },
+        {
+          "name": "run_002: board.kicad_pcb exists",
+          "passed": true,
+          "detail": 48541
+        },
+        {
+          "name": "run_002: board.kicad_pcb has (kicad_pcb header",
+          "passed": true
+        },
+        {
+          "name": "run_002: board.kicad_pcb declares 15 footprints",
+          "passed": true,
+          "detail": 15
+        },
+        {
+          "name": "run_002: audit.json exists and parses",
+          "passed": true
+        },
+        {
+          "name": "run_002: DRC error count == 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_002: ERC error count == 0",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "run_002: DRC violations list is empty",
+          "passed": true,
+          "detail": []
+        },
+        {
+          "name": "run_002: all native DRC checks pass",
+          "passed": true,
+          "detail": {
+            "board_outline": true,
+            "mounting_hole_keepout": true,
+            "pad_to_pad_clearance": true,
+            "trace_to_trace_clearance": true,
+            "trace_to_pad_clearance": true,
+            "min_trace_width": true,
+            "ipc2221_ampacity": true
+          }
+        },
+        {
+          "name": "run_002: all IPC-2221 ampacity checks pass",
+          "passed": true,
+          "detail": {
+            "nets_checked": 16
+          }
+        },
+        {
+          "name": "run_002: audit kelvin_cli_available matches PATH probe",
+          "passed": true,
+          "detail": {
+            "audit": true,
+            "path": "C:\\Users\\Ayman\\.local\\bin\\kelvin.CMD"
+          }
+        },
+        {
+          "name": "run_002: kicad-happy analyzer available in audit",
+          "passed": true
+        },
+        {
+          "name": "run_002: kicad-happy DFM violation_count == 0",
+          "passed": true
+        },
+        {
+          "name": "run_002: kicad-happy design rule compliance true",
+          "passed": true
+        },
+        {
+          "name": "run_002: kicad-happy statistics footprint_count == 15",
+          "passed": true
+        },
+        {
+          "name": "run_002: manifest pcb_mounting_holes_mm equals audit mounting_holes_mm",
+          "passed": true,
+          "detail": {
+            "manifest": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ],
+            "audit": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ]
+          }
+        },
+        {
+          "name": "run_002: 4 mounting holes propagate from kicad-happy analyzer into manifest",
+          "passed": true,
+          "detail": {
+            "manifest": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ],
+            "analyzer": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ]
+          }
+        },
+        {
+          "name": "run_002: manifest ecad_to_thermal_heat_load_w equals audit ecad_thermal.heat_load_w",
+          "passed": true,
+          "detail": {
+            "manifest": 15.889,
+            "audit": 15.889
+          }
+        },
+        {
+          "name": "run_002: manifest parameters.heat_load_w equals coupled heat load",
+          "passed": true,
+          "detail": {
+            "params": 15.889,
+            "coupled": 15.889
+          }
+        },
+        {
+          "name": "run_002: heat load equals sum of ECAD loss components within 0.002 W",
+          "passed": true,
+          "detail": {
+            "components_sum": 15.8886,
+            "heat_load_w": 15.889
+          }
+        },
+        {
+          "name": "run_002: ECAD heat load is positive and finite",
+          "passed": true,
+          "detail": 15.889
+        },
+        {
+          "name": "run_002: MOSFET conduction loss matches I^2 * R_ds(trace_width) within 0.002 W",
+          "passed": true,
+          "detail": {
+            "audit": 7.938,
+            "analytic": 7.938
+          }
+        },
+        {
+          "name": "run_002: switching loss matches 1.586 * I * (turns/48) within 0.002 W",
+          "passed": true,
+          "detail": {
+            "audit": 6.6612,
+            "analytic": 6.6612
+          }
+        },
+        {
+          "name": "run_002: trace resistance and copper Joule loss are positive",
+          "passed": true,
+          "detail": {
+            "R_ohm": 0.073093,
+            "P_trace_w": 1.2894
+          }
+        },
+        {
+          "name": "ECAD heat load responds: run_001 (0.35 mm trace, 5.6 A) > run_002 (0.50 mm trace, 4.2 A) by >10 W",
+          "passed": true,
+          "detail": {
+            "run_001_w": 30.175,
+            "run_002_w": 15.889
+          }
+        },
+        {
+          "name": "trace Joule loss decreases with wider traces (run_002 < run_001)",
+          "passed": true,
+          "detail": {
+            "run_001_w": 2.6134,
+            "run_002_w": 1.2894
+          }
+        },
+        {
+          "name": "run_002: CAD mounting boss exists at ECAD hole (-15.25, -15.25)",
+          "passed": true,
+          "detail": 378
+        },
+        {
+          "name": "run_002: boss hole radius 1.7 mm at (-15.25, -15.25)",
+          "passed": true,
+          "detail": 1.7
+        },
+        {
+          "name": "run_002: boss outer radius 3.2 mm at (-15.25, -15.25)",
+          "passed": true,
+          "detail": 3.2
+        },
+        {
+          "name": "run_002: boss reaches z = -H_o/2 - 2.5 at (-15.25, -15.25)",
+          "passed": true,
+          "detail": -9.3
+        },
+        {
+          "name": "run_002: PCB hole radius 1.6 mm at (-15.25, -15.25)",
+          "passed": true,
+          "detail": 1.6
+        },
+        {
+          "name": "run_002: CAD mounting boss exists at ECAD hole (15.25, -15.25)",
+          "passed": true,
+          "detail": 378
+        },
+        {
+          "name": "run_002: boss hole radius 1.7 mm at (15.25, -15.25)",
+          "passed": true,
+          "detail": 1.7
+        },
+        {
+          "name": "run_002: boss outer radius 3.2 mm at (15.25, -15.25)",
+          "passed": true,
+          "detail": 3.2
+        },
+        {
+          "name": "run_002: boss reaches z = -H_o/2 - 2.5 at (15.25, -15.25)",
+          "passed": true,
+          "detail": -9.3
+        },
+        {
+          "name": "run_002: PCB hole radius 1.6 mm at (15.25, -15.25)",
+          "passed": true,
+          "detail": 1.6
+        },
+        {
+          "name": "run_002: CAD mounting boss exists at ECAD hole (-15.25, 15.25)",
+          "passed": true,
+          "detail": 378
+        },
+        {
+          "name": "run_002: boss hole radius 1.7 mm at (-15.25, 15.25)",
+          "passed": true,
+          "detail": 1.7
+        },
+        {
+          "name": "run_002: boss outer radius 3.2 mm at (-15.25, 15.25)",
+          "passed": true,
+          "detail": 3.2
+        },
+        {
+          "name": "run_002: boss reaches z = -H_o/2 - 2.5 at (-15.25, 15.25)",
+          "passed": true,
+          "detail": -9.3
+        },
+        {
+          "name": "run_002: PCB hole radius 1.6 mm at (-15.25, 15.25)",
+          "passed": true,
+          "detail": 1.6
+        },
+        {
+          "name": "run_002: CAD mounting boss exists at ECAD hole (15.25, 15.25)",
+          "passed": true,
+          "detail": 378
+        },
+        {
+          "name": "run_002: boss hole radius 1.7 mm at (15.25, 15.25)",
+          "passed": true,
+          "detail": 1.7
+        },
+        {
+          "name": "run_002: boss outer radius 3.2 mm at (15.25, 15.25)",
+          "passed": true,
+          "detail": 3.2
+        },
+        {
+          "name": "run_002: boss reaches z = -H_o/2 - 2.5 at (15.25, 15.25)",
+          "passed": true,
+          "detail": -9.3
+        },
+        {
+          "name": "run_002: PCB hole radius 1.6 mm at (15.25, 15.25)",
+          "passed": true,
+          "detail": 1.6
+        },
+        {
+          "name": "run_002: PCB STL volume matches 38x38x1.6 plate minus four M3 holes within 0.5%",
+          "passed": true,
+          "detail": {
+            "stl_mm3": 2259.014,
+            "analytic_mm3": 2258.928
+          }
+        },
+        {
+          "name": "hole-mutated CAD builds a valid single manifold solid",
+          "passed": true,
+          "detail": {
+            "valid": true,
+            "solids": 1
+          }
+        },
+        {
+          "name": "hole mutation: boss follows shifted ECAD hole (+5 mm X) with r=1.7/3.2 mm",
+          "passed": true,
+          "detail": {
+            "n_vertices": 189,
+            "r_min": 1.7,
+            "r_max": 3.2
+          }
+        },
+        {
+          "name": "hole mutation: original boss/hole ring is no longer present at the old ECAD coordinate",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "hole mutation: PCB hole follows shifted coordinate (radius 1.6 mm)",
+          "passed": true,
+          "detail": 1.6
+        }
+      ],
+      "measurements": {
+        "kelvin_cli": "C:\\Users\\Ayman\\.local\\bin\\kelvin.CMD",
+        "kicad_happy_direct_run": {
+          "schema_version": "1.4.0",
+          "kicad_version": "10.0",
+          "footprint_count": 15,
+          "mh_holes_mm": [
+            [
+              -15.25,
+              -15.25
+            ],
+            [
+              15.25,
+              -15.25
+            ],
+            [
+              -15.25,
+              15.25
+            ],
+            [
+              15.25,
+              15.25
+            ]
+          ],
+          "dfm_violation_count": 0,
+          "routing_complete": true,
+          "routed_nets": 16
+        },
+        "ecad_coupling": {
+          "run_001": {
+            "heat_load_w": 30.175,
+            "trace_joule_loss_w": 2.6134,
+            "mosfet_cond_loss_w": 20.16,
+            "switching_loss_w": 7.4013,
+            "mounting_holes_mm": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ],
+            "drc_errors": 0
+          },
+          "run_002": {
+            "heat_load_w": 15.889,
+            "trace_joule_loss_w": 1.2894,
+            "mosfet_cond_loss_w": 7.938,
+            "switching_loss_w": 6.6612,
+            "mounting_holes_mm": [
+              [
+                -15.25,
+                -15.25
+              ],
+              [
+                15.25,
+                -15.25
+              ],
+              [
+                -15.25,
+                15.25
+              ],
+              [
+                15.25,
+                15.25
+              ]
+            ],
+            "drc_errors": 0
+          }
+        },
+        "cad_hole_geometry": [
+          {
+            "x": -15.25,
+            "y": -15.25,
+            "boss_hole_radius_mm": 1.7,
+            "boss_outer_radius_mm": 3.2,
+            "boss_z_min_mm": -9.3,
+            "pcb_hole_radius_mm": 1.6
+          },
+          {
+            "x": 15.25,
+            "y": -15.25,
+            "boss_hole_radius_mm": 1.7,
+            "boss_outer_radius_mm": 3.2,
+            "boss_z_min_mm": -9.3,
+            "pcb_hole_radius_mm": 1.6
+          },
+          {
+            "x": -15.25,
+            "y": 15.25,
+            "boss_hole_radius_mm": 1.7,
+            "boss_outer_radius_mm": 3.2,
+            "boss_z_min_mm": -9.3,
+            "pcb_hole_radius_mm": 1.6
+          },
+          {
+            "x": 15.25,
+            "y": 15.25,
+            "boss_hole_radius_mm": 1.7,
+            "boss_outer_radius_mm": 3.2,
+            "boss_z_min_mm": -9.3,
+            "pcb_hole_radius_mm": 1.6
+          }
+        ],
+        "hole_mutation_probe": {
+          "original_center_mm": [
+            -15.25,
+            -15.25
+          ],
+          "shifted_center_mm": [
+            -10.25,
+            -15.25
+          ]
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 4,
+      "key": "thermal_structural_fea",
+      "name": "Thermal & Structural FEA (Warp + field_exporter)",
+      "status": "PASS",
+      "duration_s": 1.305,
+      "assertions_total": 87,
+      "assertions_passed": 87,
+      "assertions": [
+        {
+          "name": "run_002 peak MOSFET junction temperature finite (C)",
+          "passed": true,
+          "detail": {
+            "value": 52.92
+          }
+        },
+        {
+          "name": "run_002 max_junction_temp_c < 55 C",
+          "passed": true,
+          "detail": 52.92
+        },
+        {
+          "name": "run_002 von Mises safety factor finite",
+          "passed": true,
+          "detail": {
+            "value": 188.62
+          }
+        },
+        {
+          "name": "run_002 von_mises_sf >= 2.5",
+          "passed": true,
+          "detail": 188.62
+        },
+        {
+          "name": "run_001 peak MOSFET junction temperature finite (C)",
+          "passed": true,
+          "detail": {
+            "value": 96.94
+          }
+        },
+        {
+          "name": "run_001 intentionally fails thermal gate (Tj > 55 C)",
+          "passed": true,
+          "detail": 96.94
+        },
+        {
+          "name": "run_001 von Mises safety factor finite",
+          "passed": true,
+          "detail": {
+            "value": 90.94
+          }
+        },
+        {
+          "name": "run_001 safety factor is positive",
+          "passed": true,
+          "detail": 90.94
+        },
+        {
+          "name": "run_002 runs >30 C cooler than run_001",
+          "passed": true,
+          "detail": {
+            "run_001_c": 96.94,
+            "run_002_c": 52.92
+          }
+        },
+        {
+          "name": "run_002 safety factor improves over run_001 by >50",
+          "passed": true,
+          "detail": {
+            "run_001": 90.94,
+            "run_002": 188.62
+          }
+        },
+        {
+          "name": "run_002 fundamental frequency >= 220 Hz and improves over run_001",
+          "passed": true,
+          "detail": {
+            "run_001_hz": 24183.8,
+            "run_002_hz": 28016.5
+          }
+        },
+        {
+          "name": "run_002 total mass is within (0, 120] g",
+          "passed": true,
+          "detail": 64.07
+        },
+        {
+          "name": "run_001: audit structural SF matches metrics.json",
+          "passed": true,
+          "detail": {
+            "audit": 90.94,
+            "metrics": 90.94
+          }
+        },
+        {
+          "name": "run_001: audit structural frequency matches metrics.json",
+          "passed": true,
+          "detail": {
+            "audit": 24183.8,
+            "metrics": 24183.8
+          }
+        },
+        {
+          "name": "run_001: audit structural total mass matches metrics.json",
+          "passed": true,
+          "detail": {
+            "audit": 40.64,
+            "metrics": 40.64
+          }
+        },
+        {
+          "name": "run_001: audit contains 3 thermal h-refinement grids (coarse/medium/fine)",
+          "passed": true,
+          "detail": [
+            "coarse",
+            "medium",
+            "fine"
+          ]
+        },
+        {
+          "name": "run_001: thermal grids use VRAM-planned cells_per_fin",
+          "passed": true,
+          "detail": {
+            "grid_cells": [
+              8,
+              16,
+              32
+            ],
+            "planned": [
+              8,
+              16,
+              32
+            ]
+          }
+        },
+        {
+          "name": "run_001: fine thermal grid T_j matches metrics max_junction_temp_c",
+          "passed": true,
+          "detail": {
+            "fine_T_j": 96.9394,
+            "metrics": 96.94
+          }
+        },
+        {
+          "name": "run_001: grid DOF counts increase with refinement",
+          "passed": true,
+          "detail": [
+            90,
+            170,
+            330
+          ]
+        },
+        {
+          "name": "run_001: sigma_bending_max matches kt*F*L/I*z_eff within 0.5%",
+          "passed": true,
+          "detail": {
+            "audit": 3.03391,
+            "analytic": 3.03391
+          }
+        },
+        {
+          "name": "run_001: sigma_hoop matches p*W_i/(2t) within 1%",
+          "passed": true,
+          "detail": {
+            "audit": 0.002183,
+            "analytic": 0.002183
+          }
+        },
+        {
+          "name": "run_001: von Mises stress matches compression-side formula within 0.5%",
+          "passed": true,
+          "detail": {
+            "audit": 3.035,
+            "analytic": 3.035
+          }
+        },
+        {
+          "name": "run_001: safety factor equals 276 MPa / von Mises within 0.02",
+          "passed": true,
+          "detail": {
+            "audit": 90.94,
+            "yield_over_vm": 90.94
+          }
+        },
+        {
+          "name": "run_001: duct mass matches Al 6061 volume within 0.06 g",
+          "passed": true,
+          "detail": {
+            "audit": 29.97,
+            "analytic": 29.965
+          }
+        },
+        {
+          "name": "run_001: PCB mass matches FR4 volume + 6.5 g components within 0.06 g",
+          "passed": true,
+          "detail": {
+            "audit": 10.68,
+            "analytic": 10.679
+          }
+        },
+        {
+          "name": "run_001: total mass equals duct + PCB mass",
+          "passed": true,
+          "detail": {
+            "total": 40.64,
+            "sum": 40.65
+          }
+        },
+        {
+          "name": "run_001: first natural frequency matches clamped-clamped beam formula within 0.2%",
+          "passed": true,
+          "detail": {
+            "audit": 24183.8,
+            "analytic": 24185.1
+          }
+        },
+        {
+          "name": "run_001: Warp reports its execution device",
+          "passed": true,
+          "detail": "cuda:0"
+        },
+        {
+          "name": "run_001: Warp executes on CUDA when a GPU is present",
+          "passed": true,
+          "detail": "cuda:0"
+        },
+        {
+          "name": "run_002: audit structural SF matches metrics.json",
+          "passed": true,
+          "detail": {
+            "audit": 188.62,
+            "metrics": 188.62
+          }
+        },
+        {
+          "name": "run_002: audit structural frequency matches metrics.json",
+          "passed": true,
+          "detail": {
+            "audit": 28016.5,
+            "metrics": 28016.5
+          }
+        },
+        {
+          "name": "run_002: audit structural total mass matches metrics.json",
+          "passed": true,
+          "detail": {
+            "audit": 64.07,
+            "metrics": 64.07
+          }
+        },
+        {
+          "name": "run_002: audit contains 3 thermal h-refinement grids (coarse/medium/fine)",
+          "passed": true,
+          "detail": [
+            "coarse",
+            "medium",
+            "fine"
+          ]
+        },
+        {
+          "name": "run_002: thermal grids use VRAM-planned cells_per_fin",
+          "passed": true,
+          "detail": {
+            "grid_cells": [
+              8,
+              16,
+              32
+            ],
+            "planned": [
+              8,
+              16,
+              32
+            ]
+          }
+        },
+        {
+          "name": "run_002: fine thermal grid T_j matches metrics max_junction_temp_c",
+          "passed": true,
+          "detail": {
+            "fine_T_j": 52.9164,
+            "metrics": 52.92
+          }
+        },
+        {
+          "name": "run_002: grid DOF counts increase with refinement",
+          "passed": true,
+          "detail": [
+            126,
+            238,
+            462
+          ]
+        },
+        {
+          "name": "run_002: sigma_bending_max matches kt*F*L/I*z_eff within 0.5%",
+          "passed": true,
+          "detail": {
+            "audit": 1.46265,
+            "analytic": 1.46265
+          }
+        },
+        {
+          "name": "run_002: sigma_hoop matches p*W_i/(2t) within 1%",
+          "passed": true,
+          "detail": {
+            "audit": 0.001219,
+            "analytic": 0.001219
+          }
+        },
+        {
+          "name": "run_002: von Mises stress matches compression-side formula within 0.5%",
+          "passed": true,
+          "detail": {
+            "audit": 1.46326,
+            "analytic": 1.46326
+          }
+        },
+        {
+          "name": "run_002: safety factor equals 276 MPa / von Mises within 0.02",
+          "passed": true,
+          "detail": {
+            "audit": 188.62,
+            "yield_over_vm": 188.62
+          }
+        },
+        {
+          "name": "run_002: duct mass matches Al 6061 volume within 0.06 g",
+          "passed": true,
+          "detail": {
+            "audit": 53.39,
+            "analytic": 53.393
+          }
+        },
+        {
+          "name": "run_002: PCB mass matches FR4 volume + 6.5 g components within 0.06 g",
+          "passed": true,
+          "detail": {
+            "audit": 10.68,
+            "analytic": 10.679
+          }
+        },
+        {
+          "name": "run_002: total mass equals duct + PCB mass",
+          "passed": true,
+          "detail": {
+            "total": 64.07,
+            "sum": 64.07
+          }
+        },
+        {
+          "name": "run_002: first natural frequency matches clamped-clamped beam formula within 0.2%",
+          "passed": true,
+          "detail": {
+            "audit": 28016.5,
+            "analytic": 28017.0
+          }
+        },
+        {
+          "name": "run_002: Warp reports its execution device",
+          "passed": true,
+          "detail": "cuda:0"
+        },
+        {
+          "name": "run_002: Warp executes on CUDA when a GPU is present",
+          "passed": true,
+          "detail": "cuda:0"
+        },
+        {
+          "name": "Warp probe base reproduces run_002 T_j within 0.02 C",
+          "passed": true,
+          "detail": {
+            "probe": 52.91636657714844,
+            "run_002": 52.92
+          }
+        },
+        {
+          "name": "Warp probe base reproduces run_002 SF within 0.05",
+          "passed": true,
+          "detail": {
+            "probe": 188.62,
+            "run_002": 188.62
+          }
+        },
+        {
+          "name": "Warp probe base reproduces run_002 von Mises within 0.005 MPa",
+          "passed": true,
+          "detail": {
+            "probe": 1.46326,
+            "run_002": 1.46326
+          }
+        },
+        {
+          "name": "1.5x ECAD heat load raises peak junction temperature by >5 C",
+          "passed": true,
+          "detail": {
+            "base_c": 52.91636657714844,
+            "heat_1p5x_c": 66.87454223632812
+          }
+        },
+        {
+          "name": "1.5x heat load scales (T_j - T_ambient) by 1.5 (linear thermal network)",
+          "passed": true,
+          "detail": 1.5
+        },
+        {
+          "name": "heat load change does not alter structural safety factor",
+          "passed": true
+        },
+        {
+          "name": "fewer fins (14->10) raise T_j by >2 C",
+          "passed": true,
+          "detail": {
+            "fin10_c": 58.40369415283203,
+            "base_c": 52.91636657714844
+          }
+        },
+        {
+          "name": "more fins (14->20) lower T_j by >2 C",
+          "passed": true,
+          "detail": {
+            "fin20_c": 48.48493957519531,
+            "base_c": 52.91636657714844
+          }
+        },
+        {
+          "name": "fin-count thermal response is monotonic (fin10 > base > fin20)",
+          "passed": true,
+          "detail": [
+            58.40369415283203,
+            52.91636657714844,
+            48.48493957519531
+          ]
+        },
+        {
+          "name": "2x Lorentz force doubles von Mises stress within 5%",
+          "passed": true,
+          "detail": {
+            "base_mpa": 1.46326,
+            "force_2x_mpa": 2.92591,
+            "ratio": 1.9996
+          }
+        },
+        {
+          "name": "2x Lorentz force halves safety factor within 5%",
+          "passed": true,
+          "detail": {
+            "base_sf": 188.62,
+            "force_2x_sf": 94.33,
+            "ratio": 1.9996
+          }
+        },
+        {
+          "name": "wall 1.8->2.4 mm increases section area >20%",
+          "passed": true,
+          "detail": {
+            "base_mm2": 187.058,
+            "wall24_mm2": 255.823
+          }
+        },
+        {
+          "name": "wall 1.8->2.4 mm increases second moment of area >30%",
+          "passed": true,
+          "detail": {
+            "base_mm4": 5595.287,
+            "wall24_mm4": 8486.17
+          }
+        },
+        {
+          "name": "wall 1.8->2.4 mm raises safety factor >20%",
+          "passed": true,
+          "detail": {
+            "base_sf": 188.62,
+            "wall24_sf": 262.87
+          }
+        },
+        {
+          "name": "wall 1.8->2.4 mm raises fundamental frequency",
+          "passed": true,
+          "detail": {
+            "base_hz": 28016.5,
+            "wall24_hz": 34503.2
+          }
+        },
+        {
+          "name": "run_001: model_colored.glb has valid glTF 2.0 binary header",
+          "passed": true,
+          "detail": {
+            "magic": "glTF",
+            "version": 2,
+            "bytes": 1357588
+          }
+        },
+        {
+          "name": "run_001: model_colored.glb loads in trimesh as geometry",
+          "passed": true,
+          "detail": 1
+        },
+        {
+          "name": "run_001: GLB mesh has subdivided vertices/faces",
+          "passed": true,
+          "detail": {
+            "vertices": 33912,
+            "faces": 67840
+          }
+        },
+        {
+          "name": "run_001: GLB vertices are finite",
+          "passed": true
+        },
+        {
+          "name": "run_001: GLB carries per-vertex RGBA colors",
+          "passed": true,
+          "detail": {
+            "shape": [
+              33912,
+              4
+            ],
+            "dtype": "uint8"
+          }
+        },
+        {
+          "name": "run_001: GLB colors are fully opaque",
+          "passed": true
+        },
+        {
+          "name": "run_001: GLB vertex colors are non-uniform (>=3 distinct colors)",
+          "passed": true,
+          "detail": 5
+        },
+        {
+          "name": "run_001: GLB color channels vary (max std > 5)",
+          "passed": true,
+          "detail": [
+            11.68,
+            21.04,
+            20.24
+          ]
+        },
+        {
+          "name": "run_001: GLB bounds match part.stl within 0.02 mm",
+          "passed": true,
+          "detail": {
+            "glb": [
+              [
+                -23.0,
+                -20.020000457763672,
+                -8.5
+              ],
+              [
+                23.0,
+                20.020000457763672,
+                16.0
+              ]
+            ],
+            "stl": [
+              [
+                -23.0,
+                -20.020000457763672,
+                -8.5
+              ],
+              [
+                23.0,
+                20.020000457763672,
+                16.0
+              ]
+            ]
+          }
+        },
+        {
+          "name": "run_002: model_colored.glb has valid glTF 2.0 binary header",
+          "passed": true,
+          "detail": {
+            "magic": "glTF",
+            "version": 2,
+            "bytes": 1378096
+          }
+        },
+        {
+          "name": "run_002: model_colored.glb loads in trimesh as geometry",
+          "passed": true,
+          "detail": 1
+        },
+        {
+          "name": "run_002: GLB mesh has subdivided vertices/faces",
+          "passed": true,
+          "detail": {
+            "vertices": 34424,
+            "faces": 68864
+          }
+        },
+        {
+          "name": "run_002: GLB vertices are finite",
+          "passed": true
+        },
+        {
+          "name": "run_002: GLB carries per-vertex RGBA colors",
+          "passed": true,
+          "detail": {
+            "shape": [
+              34424,
+              4
+            ],
+            "dtype": "uint8"
+          }
+        },
+        {
+          "name": "run_002: GLB colors are fully opaque",
+          "passed": true
+        },
+        {
+          "name": "run_002: GLB vertex colors are non-uniform (>=3 distinct colors)",
+          "passed": true,
+          "detail": 5
+        },
+        {
+          "name": "run_002: GLB color channels vary (max std > 5)",
+          "passed": true,
+          "detail": [
+            13.6,
+            24.61,
+            23.57
+          ]
+        },
+        {
+          "name": "run_002: GLB bounds match part.stl within 0.02 mm",
+          "passed": true,
+          "detail": {
+            "glb": [
+              [
+                -23.0,
+                -20.920000076293945,
+                -9.300000190734863
+              ],
+              [
+                23.0,
+                20.920000076293945,
+                19.299999237060547
+              ]
+            ],
+            "stl": [
+              [
+                -23.0,
+                -20.920000076293945,
+                -9.300000190734863
+              ],
+              [
+                23.0,
+                20.920000076293945,
+                19.299999237060547
+              ]
+            ]
+          }
+        },
+        {
+          "name": "run_002 GLB contains fin vertices above duct wall",
+          "passed": true,
+          "detail": 1022
+        },
+        {
+          "name": "run_002 GLB duct wall maps to hot end of turbo colormap (t > 0.95)",
+          "passed": true,
+          "detail": 1.0
+        },
+        {
+          "name": "run_002 GLB fin temperature decreases with height (corr(z, t) < -0.95)",
+          "passed": true,
+          "detail": -0.96814
+        },
+        {
+          "name": "run_002 GLB fin tip maps to cool end of turbo colormap (t < 0.05)",
+          "passed": true,
+          "detail": 0.0
+        },
+        {
+          "name": "export_scalar_glb synthetic gradient: vertex count preserved",
+          "passed": true,
+          "detail": {
+            "exported": 642,
+            "source": 642
+          }
+        },
+        {
+          "name": "export_scalar_glb synthetic gradient: >=50 unique colors",
+          "passed": true,
+          "detail": 111
+        },
+        {
+          "name": "export_scalar_glb synthetic gradient: colormap parameter tracks scalar (corr > 0.995)",
+          "passed": true,
+          "detail": 0.99999
+        },
+        {
+          "name": "export_scalar_glb synthetic gradient: spans full turbo range",
+          "passed": true,
+          "detail": {
+            "t_min": 0.0,
+            "t_max": 1.0
+          }
+        }
+      ],
+      "measurements": {
+        "warp_sensitivity_probe": {
+          "probe_base": {
+            "T_j_c": 52.9164,
+            "T_base_c": 40.9996,
+            "von_mises_mpa": 1.46326,
+            "von_mises_sf": 188.62,
+            "area_mm2": 187.058,
+            "inertia_mm4": 5595.287,
+            "first_natural_freq_hz": 28016.5,
+            "device": "cuda:0"
+          },
+          "probe_heat_1p5x": {
+            "T_j_c": 66.8745,
+            "T_base_c": 48.9994,
+            "von_mises_mpa": 1.46326,
+            "von_mises_sf": 188.62,
+            "area_mm2": 187.058,
+            "inertia_mm4": 5595.287,
+            "first_natural_freq_hz": 28016.5,
+            "device": "cuda:0"
+          },
+          "probe_fin_10": {
+            "T_j_c": 58.4037,
+            "T_base_c": 46.4869,
+            "von_mises_mpa": 1.46326,
+            "von_mises_sf": 188.62,
+            "area_mm2": 187.058,
+            "inertia_mm4": 5595.287,
+            "first_natural_freq_hz": 28016.5,
+            "device": "cuda:0"
+          },
+          "probe_fin_20": {
+            "T_j_c": 48.4849,
+            "T_base_c": 36.5682,
+            "von_mises_mpa": 1.46326,
+            "von_mises_sf": 188.62,
+            "area_mm2": 187.058,
+            "inertia_mm4": 5595.287,
+            "first_natural_freq_hz": 28016.5,
+            "device": "cuda:0"
+          },
+          "probe_force_2x": {
+            "T_j_c": 52.9164,
+            "T_base_c": 40.9996,
+            "von_mises_mpa": 2.92591,
+            "von_mises_sf": 94.33,
+            "area_mm2": 187.058,
+            "inertia_mm4": 5595.287,
+            "first_natural_freq_hz": 28016.5,
+            "device": "cuda:0"
+          },
+          "probe_wall_2p4": {
+            "T_j_c": 52.8678,
+            "T_base_c": 40.951,
+            "von_mises_mpa": 1.04994,
+            "von_mises_sf": 262.87,
+            "area_mm2": 255.823,
+            "inertia_mm4": 8486.17,
+            "first_natural_freq_hz": 34503.2,
+            "device": "cuda:0"
+          }
+        },
+        "glb_fields": {
+          "run_001": {
+            "bytes": 1357588,
+            "vertices": 33912,
+            "faces": 67840,
+            "unique_colors": 5,
+            "bounds_mm": [
+              [
+                -23.0,
+                -20.020000457763672,
+                -8.5
+              ],
+              [
+                23.0,
+                20.020000457763672,
+                16.0
+              ]
+            ]
+          },
+          "run_002": {
+            "bytes": 1378096,
+            "vertices": 34424,
+            "faces": 68864,
+            "unique_colors": 5,
+            "bounds_mm": [
+              [
+                -23.0,
+                -20.920000076293945,
+                -9.300000190734863
+              ],
+              [
+                23.0,
+                20.920000076293945,
+                19.299999237060547
+              ]
+            ],
+            "wall_colormap_t_mean": 1.0,
+            "fin_colormap_t_mean": 0.2046,
+            "fin_tip_colormap_t_mean": 0.0,
+            "corr_z_t": -0.96814,
+            "fin_vertices": 1022,
+            "wall_vertices": 33402
+          },
+          "synthetic_gradient": {
+            "vertices": 642,
+            "unique_colors": 111,
+            "corr_z_t": 0.99999,
+            "t_min": 0.0,
+            "t_max": 1.0
+          }
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 5,
+      "key": "aero_emag",
+      "name": "Aero & Electromagnetics (NeuralFoil/AeroSandbox + Magpylib)",
+      "status": "PASS",
+      "duration_s": 10.215,
+      "assertions_total": 102,
+      "assertions_passed": 102,
+      "assertions": [
+        {
+          "name": "run_001: Magpylib Lorentz force finite (N)",
+          "passed": true,
+          "detail": {
+            "value": 21.704
+          }
+        },
+        {
+          "name": "run_001: Lorentz force is in the physical 18-30 N range",
+          "passed": true,
+          "detail": 21.704
+        },
+        {
+          "name": "run_001: force vector has 3 finite components",
+          "passed": true,
+          "detail": [
+            -0.0,
+            0.0,
+            -21.7039
+          ]
+        },
+        {
+          "name": "run_001: force vector is axial-dominant (|Fz|/|F| > 0.999) and matches scalar magnitude",
+          "passed": true,
+          "detail": {
+            "vector": [
+              -0.0,
+              0.0,
+              -21.7039
+            ],
+            "magnitude": 21.7039
+          }
+        },
+        {
+          "name": "run_001: transverse force components are ~0",
+          "passed": true,
+          "detail": [
+            -0.0,
+            0.0,
+            -21.7039
+          ]
+        },
+        {
+          "name": "run_001: mean radial gap flux density finite (T)",
+          "passed": true,
+          "detail": {
+            "value": 1.0455
+          }
+        },
+        {
+          "name": "run_001: radial gap flux density is physically reasonable (0.9-1.2 T)",
+          "passed": true,
+          "detail": 1.0455
+        },
+        {
+          "name": "run_001: mean |B| finite (T)",
+          "passed": true,
+          "detail": {
+            "value": 1.0558
+          }
+        },
+        {
+          "name": "run_001: radial field dominates |B| (>95%)",
+          "passed": true,
+          "detail": {
+            "radial_t": 1.0455,
+            "magnitude_t": 1.0558
+          }
+        },
+        {
+          "name": "run_001: emag turns and current match manifest parameters",
+          "passed": true,
+          "detail": {
+            "turns": 40.0,
+            "current_a": 5.6
+          }
+        },
+        {
+          "name": "run_001: coil radius positive finite",
+          "passed": true,
+          "detail": 14.75
+        },
+        {
+          "name": "run_001: Lorentz force matches F = B_r * I * N * 2*pi*r_coil within 1%",
+          "passed": true,
+          "detail": {
+            "audit_n": 21.704,
+            "analytic_n": 21.7042
+          }
+        },
+        {
+          "name": "run_001: manifest emag_to_structural_force_n equals audit Lorentz force",
+          "passed": true,
+          "detail": {
+            "manifest": 21.704,
+            "audit": 21.704
+          }
+        },
+        {
+          "name": "run_001: metrics lorentz_pull_n matches audit Lorentz force",
+          "passed": true,
+          "detail": {
+            "metrics": 21.7,
+            "audit": 21.704
+          }
+        },
+        {
+          "name": "run_001: NeuralFoil CL finite",
+          "passed": true,
+          "detail": {
+            "value": 0.5624
+          }
+        },
+        {
+          "name": "run_001: NeuralFoil CD finite",
+          "passed": true,
+          "detail": {
+            "value": 0.1189
+          }
+        },
+        {
+          "name": "run_001: NeuralFoil analysis confidence finite",
+          "passed": true,
+          "detail": {
+            "value": 0.9804
+          }
+        },
+        {
+          "name": "run_001: CL is physically reasonable (0.2-1.2)",
+          "passed": true,
+          "detail": 0.5624
+        },
+        {
+          "name": "run_001: CD is physically reasonable (0.02-0.3)",
+          "passed": true,
+          "detail": 0.1189
+        },
+        {
+          "name": "run_001: lift-to-drag ratio finite",
+          "passed": true,
+          "detail": {
+            "value": 4.729
+          }
+        },
+        {
+          "name": "run_001: L/D > 2 and equals CL/CD within 0.01",
+          "passed": true,
+          "detail": {
+            "ld": 4.729,
+            "cl_over_cd": 4.73
+          }
+        },
+        {
+          "name": "run_001: NeuralFoil confidence > 0.8",
+          "passed": true,
+          "detail": 0.9804
+        },
+        {
+          "name": "run_001: airfoil is naca4412 at alpha = 10 deg",
+          "passed": true,
+          "detail": {
+            "airfoil": "naca4412",
+            "alpha_deg": 10.0
+          }
+        },
+        {
+          "name": "run_001: blade Reynolds number finite",
+          "passed": true,
+          "detail": {
+            "value": 17915.0
+          }
+        },
+        {
+          "name": "run_001: blade Mach number finite",
+          "passed": true,
+          "detail": {
+            "value": 0.0641
+          }
+        },
+        {
+          "name": "run_001: low-Re incompressible regime (Re > 1000, 0 < Mach < 0.3)",
+          "passed": true,
+          "detail": {
+            "Re": 17915.0,
+            "Mach": 0.0641
+          }
+        },
+        {
+          "name": "run_001: air density finite (kg/m^3)",
+          "passed": true,
+          "detail": {
+            "value": 1.225
+          }
+        },
+        {
+          "name": "run_001: sea-level air density ~1.225 kg/m^3",
+          "passed": true,
+          "detail": 1.225
+        },
+        {
+          "name": "run_001: duct pressure drop finite (Pa)",
+          "passed": true,
+          "detail": {
+            "value": 114.78
+          }
+        },
+        {
+          "name": "run_001: fan pressure rise finite (Pa)",
+          "passed": true,
+          "detail": {
+            "value": 179.72
+          }
+        },
+        {
+          "name": "run_001: fan pressure margin finite (Pa)",
+          "passed": true,
+          "detail": {
+            "value": 64.95
+          }
+        },
+        {
+          "name": "run_001: fan pressure rise exceeds duct pressure drop (positive margin)",
+          "passed": true,
+          "detail": {
+            "rise_pa": 179.72,
+            "drop_pa": 114.78,
+            "margin_pa": 64.95
+          }
+        },
+        {
+          "name": "run_001: duct pressure drop matches Darcy-Weisbach + minor loss within 0.5 Pa",
+          "passed": true,
+          "detail": {
+            "audit_pa": 114.78,
+            "analytic_pa": 114.779
+          }
+        },
+        {
+          "name": "run_001: pressure drop propagates into manifest cfd_to_shell_pressure_pa",
+          "passed": true,
+          "detail": {
+            "manifest": 114.78,
+            "audit": 114.78
+          }
+        },
+        {
+          "name": "run_001: pressure drop matches metrics pressure_drop_pa",
+          "passed": true,
+          "detail": {
+            "metrics": 114.78,
+            "audit": 114.78
+          }
+        },
+        {
+          "name": "run_001: worst S11 finite (dB)",
+          "passed": true,
+          "detail": {
+            "value": -18.04
+          }
+        },
+        {
+          "name": "run_001: microstrip Z0 finite (ohm)",
+          "passed": true,
+          "detail": {
+            "value": 79.61
+          }
+        },
+        {
+          "name": "run_001: return-loss gate S11 < -15 dB",
+          "passed": true,
+          "detail": {
+            "s11_db": -18.04,
+            "return_loss_ok": true
+          }
+        },
+        {
+          "name": "run_001: microstrip Z0 within 40-130 ohm range",
+          "passed": true,
+          "detail": 79.61
+        },
+        {
+          "name": "run_001: RF trace resistance and inductance are positive",
+          "passed": true
+        },
+        {
+          "name": "run_001: worst S11 equals max(power trace, gate trace)",
+          "passed": true,
+          "detail": {
+            "power_db": -18.04,
+            "gate_db": -33.394
+          }
+        },
+        {
+          "name": "run_002: Magpylib Lorentz force finite (N)",
+          "passed": true,
+          "detail": {
+            "value": 19.533
+          }
+        },
+        {
+          "name": "run_002: Lorentz force is in the physical 18-30 N range",
+          "passed": true,
+          "detail": 19.533
+        },
+        {
+          "name": "run_002: force vector has 3 finite components",
+          "passed": true,
+          "detail": [
+            -0.0,
+            0.0,
+            -19.5335
+          ]
+        },
+        {
+          "name": "run_002: force vector is axial-dominant (|Fz|/|F| > 0.999) and matches scalar magnitude",
+          "passed": true,
+          "detail": {
+            "vector": [
+              -0.0,
+              0.0,
+              -19.5335
+            ],
+            "magnitude": 19.5335
+          }
+        },
+        {
+          "name": "run_002: transverse force components are ~0",
+          "passed": true,
+          "detail": [
+            -0.0,
+            0.0,
+            -19.5335
+          ]
+        },
+        {
+          "name": "run_002: mean radial gap flux density finite (T)",
+          "passed": true,
+          "detail": {
+            "value": 1.0455
+          }
+        },
+        {
+          "name": "run_002: radial gap flux density is physically reasonable (0.9-1.2 T)",
+          "passed": true,
+          "detail": 1.0455
+        },
+        {
+          "name": "run_002: mean |B| finite (T)",
+          "passed": true,
+          "detail": {
+            "value": 1.0558
+          }
+        },
+        {
+          "name": "run_002: radial field dominates |B| (>95%)",
+          "passed": true,
+          "detail": {
+            "radial_t": 1.0455,
+            "magnitude_t": 1.0558
+          }
+        },
+        {
+          "name": "run_002: emag turns and current match manifest parameters",
+          "passed": true,
+          "detail": {
+            "turns": 48.0,
+            "current_a": 4.2
+          }
+        },
+        {
+          "name": "run_002: coil radius positive finite",
+          "passed": true,
+          "detail": 14.75
+        },
+        {
+          "name": "run_002: Lorentz force matches F = B_r * I * N * 2*pi*r_coil within 1%",
+          "passed": true,
+          "detail": {
+            "audit_n": 19.533,
+            "analytic_n": 19.5338
+          }
+        },
+        {
+          "name": "run_002: manifest emag_to_structural_force_n equals audit Lorentz force",
+          "passed": true,
+          "detail": {
+            "manifest": 19.533,
+            "audit": 19.533
+          }
+        },
+        {
+          "name": "run_002: metrics lorentz_pull_n matches audit Lorentz force",
+          "passed": true,
+          "detail": {
+            "metrics": 19.53,
+            "audit": 19.533
+          }
+        },
+        {
+          "name": "run_002: NeuralFoil CL finite",
+          "passed": true,
+          "detail": {
+            "value": 0.5624
+          }
+        },
+        {
+          "name": "run_002: NeuralFoil CD finite",
+          "passed": true,
+          "detail": {
+            "value": 0.1189
+          }
+        },
+        {
+          "name": "run_002: NeuralFoil analysis confidence finite",
+          "passed": true,
+          "detail": {
+            "value": 0.9804
+          }
+        },
+        {
+          "name": "run_002: CL is physically reasonable (0.2-1.2)",
+          "passed": true,
+          "detail": 0.5624
+        },
+        {
+          "name": "run_002: CD is physically reasonable (0.02-0.3)",
+          "passed": true,
+          "detail": 0.1189
+        },
+        {
+          "name": "run_002: lift-to-drag ratio finite",
+          "passed": true,
+          "detail": {
+            "value": 4.729
+          }
+        },
+        {
+          "name": "run_002: L/D > 2 and equals CL/CD within 0.01",
+          "passed": true,
+          "detail": {
+            "ld": 4.729,
+            "cl_over_cd": 4.73
+          }
+        },
+        {
+          "name": "run_002: NeuralFoil confidence > 0.8",
+          "passed": true,
+          "detail": 0.9804
+        },
+        {
+          "name": "run_002: airfoil is naca4412 at alpha = 10 deg",
+          "passed": true,
+          "detail": {
+            "airfoil": "naca4412",
+            "alpha_deg": 10.0
+          }
+        },
+        {
+          "name": "run_002: blade Reynolds number finite",
+          "passed": true,
+          "detail": {
+            "value": 17915.0
+          }
+        },
+        {
+          "name": "run_002: blade Mach number finite",
+          "passed": true,
+          "detail": {
+            "value": 0.0641
+          }
+        },
+        {
+          "name": "run_002: low-Re incompressible regime (Re > 1000, 0 < Mach < 0.3)",
+          "passed": true,
+          "detail": {
+            "Re": 17915.0,
+            "Mach": 0.0641
+          }
+        },
+        {
+          "name": "run_002: air density finite (kg/m^3)",
+          "passed": true,
+          "detail": {
+            "value": 1.225
+          }
+        },
+        {
+          "name": "run_002: sea-level air density ~1.225 kg/m^3",
+          "passed": true,
+          "detail": 1.225
+        },
+        {
+          "name": "run_002: duct pressure drop finite (Pa)",
+          "passed": true,
+          "detail": {
+            "value": 114.78
+          }
+        },
+        {
+          "name": "run_002: fan pressure rise finite (Pa)",
+          "passed": true,
+          "detail": {
+            "value": 179.72
+          }
+        },
+        {
+          "name": "run_002: fan pressure margin finite (Pa)",
+          "passed": true,
+          "detail": {
+            "value": 64.95
+          }
+        },
+        {
+          "name": "run_002: fan pressure rise exceeds duct pressure drop (positive margin)",
+          "passed": true,
+          "detail": {
+            "rise_pa": 179.72,
+            "drop_pa": 114.78,
+            "margin_pa": 64.95
+          }
+        },
+        {
+          "name": "run_002: duct pressure drop matches Darcy-Weisbach + minor loss within 0.5 Pa",
+          "passed": true,
+          "detail": {
+            "audit_pa": 114.78,
+            "analytic_pa": 114.778
+          }
+        },
+        {
+          "name": "run_002: pressure drop propagates into manifest cfd_to_shell_pressure_pa",
+          "passed": true,
+          "detail": {
+            "manifest": 114.78,
+            "audit": 114.78
+          }
+        },
+        {
+          "name": "run_002: pressure drop matches metrics pressure_drop_pa",
+          "passed": true,
+          "detail": {
+            "metrics": 114.78,
+            "audit": 114.78
+          }
+        },
+        {
+          "name": "run_002: worst S11 finite (dB)",
+          "passed": true,
+          "detail": {
+            "value": -18.817
+          }
+        },
+        {
+          "name": "run_002: microstrip Z0 finite (ohm)",
+          "passed": true,
+          "detail": {
+            "value": 72.22
+          }
+        },
+        {
+          "name": "run_002: return-loss gate S11 < -15 dB",
+          "passed": true,
+          "detail": {
+            "s11_db": -18.817,
+            "return_loss_ok": true
+          }
+        },
+        {
+          "name": "run_002: microstrip Z0 within 40-130 ohm range",
+          "passed": true,
+          "detail": 72.22
+        },
+        {
+          "name": "run_002: RF trace resistance and inductance are positive",
+          "passed": true
+        },
+        {
+          "name": "run_002: worst S11 equals max(power trace, gate trace)",
+          "passed": true,
+          "detail": {
+            "power_db": -18.817,
+            "gate_db": -34.204
+          }
+        },
+        {
+          "name": "Lorentz force responds to coil drive: run_001 (5.6 A, 40 turns) > run_002 (4.2 A, 48 turns), both >= 18 N",
+          "passed": true,
+          "detail": {
+            "run_001": 21.704,
+            "run_002": 19.533
+          }
+        },
+        {
+          "name": "run_001: fresh aero-emag worker reproduces Lorentz force within 0.002 N",
+          "passed": true,
+          "detail": {
+            "fresh": 21.704,
+            "saved": 21.704
+          }
+        },
+        {
+          "name": "run_001: fresh worker reproduces CL and CD within 0.001",
+          "passed": true,
+          "detail": {
+            "fresh": [
+              0.5624,
+              0.1189
+            ],
+            "saved": [
+              0.5624,
+              0.1189
+            ]
+          }
+        },
+        {
+          "name": "run_001: fresh worker reproduces pressure drop within 0.02 Pa",
+          "passed": true,
+          "detail": {
+            "fresh": 114.78,
+            "saved": 114.78
+          }
+        },
+        {
+          "name": "run_001: fresh worker reproduces worst S11 within 0.01 dB",
+          "passed": true,
+          "detail": {
+            "fresh": -18.04,
+            "saved": -18.04
+          }
+        },
+        {
+          "name": "run_002: fresh aero-emag worker reproduces Lorentz force within 0.002 N",
+          "passed": true,
+          "detail": {
+            "fresh": 19.533,
+            "saved": 19.533
+          }
+        },
+        {
+          "name": "run_002: fresh worker reproduces CL and CD within 0.001",
+          "passed": true,
+          "detail": {
+            "fresh": [
+              0.5624,
+              0.1189
+            ],
+            "saved": [
+              0.5624,
+              0.1189
+            ]
+          }
+        },
+        {
+          "name": "run_002: fresh worker reproduces pressure drop within 0.02 Pa",
+          "passed": true,
+          "detail": {
+            "fresh": 114.78,
+            "saved": 114.78
+          }
+        },
+        {
+          "name": "run_002: fresh worker reproduces worst S11 within 0.01 dB",
+          "passed": true,
+          "detail": {
+            "fresh": -18.817,
+            "saved": -18.817
+          }
+        },
+        {
+          "name": "envs/aero-emag solver versions reported (aerosandbox, neuralfoil, magpylib, scikit-rf)",
+          "passed": true,
+          "detail": {
+            "aerosandbox": "4.2.10",
+            "neuralfoil": "0.3.3",
+            "magpylib": "6.3.0",
+            "scikit_rf": "2.3.0",
+            "numpy": "2.5.5"
+          }
+        },
+        {
+          "name": "NeuralFoil polar sweep covers alphas [-4, 0, 4, 8, 12] deg",
+          "passed": true,
+          "detail": [
+            -4.0,
+            0.0,
+            4.0,
+            8.0,
+            12.0
+          ]
+        },
+        {
+          "name": "polar CL, CD and confidence are all finite",
+          "passed": true
+        },
+        {
+          "name": "polar CL increases monotonically through the linear range",
+          "passed": true,
+          "detail": [
+            -0.4118,
+            0.015,
+            0.2858,
+            0.4829,
+            0.7109
+          ]
+        },
+        {
+          "name": "polar CD is positive at every angle",
+          "passed": true,
+          "detail": [
+            0.0699,
+            0.039,
+            0.0599,
+            0.0954,
+            0.155
+          ]
+        },
+        {
+          "name": "polar NeuralFoil confidence > 0.8 at every angle",
+          "passed": true,
+          "detail": [
+            0.9645,
+            0.9859,
+            0.9884,
+            0.9839,
+            0.9861
+          ]
+        },
+        {
+          "name": "polar L/D at alpha = 4 deg exceeds 3",
+          "passed": true,
+          "detail": 4.772
+        },
+        {
+          "name": "independent NeuralFoil alpha=10 evaluation matches worker CL/CD within 0.005",
+          "passed": true,
+          "detail": {
+            "probe": [
+              0.5623736667363768,
+              0.11891348191207372
+            ],
+            "worker": [
+              0.5624,
+              0.1189
+            ]
+          }
+        },
+        {
+          "name": "Magpylib probe reproduces run_001 and run_002 Lorentz forces within 0.002 N",
+          "passed": true,
+          "detail": {
+            "run_001": 21.704,
+            "run_002": 19.533
+          }
+        },
+        {
+          "name": "Magpylib force scales linearly with coil turns (2x turns -> 2.000x within 0.5%)",
+          "passed": true,
+          "detail": 2.00005
+        },
+        {
+          "name": "Magpylib radial gap flux remains ~1.045 T (0.9-1.2 T)",
+          "passed": true,
+          "detail": 1.0455
+        }
+      ],
+      "measurements": {
+        "aero_emag_audit": {
+          "run_001": {
+            "emag_force_n": 21.704,
+            "mean_radial_b_t": 1.0455,
+            "cl": 0.5624,
+            "cd": 0.1189,
+            "ld_ratio": 4.729,
+            "analysis_confidence": 0.9804,
+            "reynolds": 17915.0,
+            "pressure_drop_pa": 114.78,
+            "fan_pressure_rise_pa": 179.72,
+            "s11_worst_db": -18.04,
+            "z0_ohm": 79.61
+          },
+          "run_002": {
+            "emag_force_n": 19.533,
+            "mean_radial_b_t": 1.0455,
+            "cl": 0.5624,
+            "cd": 0.1189,
+            "ld_ratio": 4.729,
+            "analysis_confidence": 0.9804,
+            "reynolds": 17915.0,
+            "pressure_drop_pa": 114.78,
+            "fan_pressure_rise_pa": 179.72,
+            "s11_worst_db": -18.817,
+            "z0_ohm": 72.22
+          }
+        },
+        "neuralfoil_polar": [
+          {
+            "alpha_deg": -4.0,
+            "cl": -0.4118,
+            "cd": 0.0699,
+            "cm": -0.0017,
+            "confidence": 0.9645
+          },
+          {
+            "alpha_deg": 0.0,
+            "cl": 0.015,
+            "cd": 0.039,
+            "cm": -0.0439,
+            "confidence": 0.9859
+          },
+          {
+            "alpha_deg": 4.0,
+            "cl": 0.2858,
+            "cd": 0.0599,
+            "cm": -0.0506,
+            "confidence": 0.9884
+          },
+          {
+            "alpha_deg": 8.0,
+            "cl": 0.4829,
+            "cd": 0.0954,
+            "cm": -0.0586,
+            "confidence": 0.9839
+          },
+          {
+            "alpha_deg": 12.0,
+            "cl": 0.7109,
+            "cd": 0.155,
+            "cm": -0.0953,
+            "confidence": 0.9861
+          }
+        ],
+        "solver_versions": {
+          "aerosandbox": "4.2.10",
+          "neuralfoil": "0.3.3",
+          "magpylib": "6.3.0",
+          "scikit_rf": "2.3.0",
+          "numpy": "2.5.5"
+        },
+        "magpylib_turns_linearity": {
+          "run_002_force_n": 19.533,
+          "turns_2x_force_n": 39.067,
+          "ratio": 2.00005
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 6,
+      "key": "mesh_independence_gci",
+      "name": "Mesh Independence & GCI (gpu_dispatcher)",
+      "status": "PASS",
+      "duration_s": 0.854,
+      "assertions_total": 43,
+      "assertions_passed": 43,
+      "assertions": [
+        {
+          "name": "h-refinement plan defines coarse/medium/fine levels",
+          "passed": true,
+          "detail": [
+            "coarse",
+            "medium",
+            "fine"
+          ]
+        },
+        {
+          "name": "planned cells_per_fin strictly increasing across 3 levels",
+          "passed": true,
+          "detail": [
+            8,
+            16,
+            32
+          ]
+        },
+        {
+          "name": "planned DOF budget has 3 increasing tiers",
+          "passed": true,
+          "detail": [
+            500000,
+            1500000,
+            3000000
+          ]
+        },
+        {
+          "name": "GPU plan reports non-negative free VRAM",
+          "passed": true,
+          "detail": 5.9
+        },
+        {
+          "name": "run_002 mesh_independence levels are coarse/medium/fine",
+          "passed": true,
+          "detail": [
+            "coarse",
+            "medium",
+            "fine"
+          ]
+        },
+        {
+          "name": "run_002 mesh_independence has 3 strictly increasing DOF counts",
+          "passed": true,
+          "detail": [
+            126,
+            238,
+            462
+          ]
+        },
+        {
+          "name": "run_002 mesh_independence has 3 finite QoI values",
+          "passed": true,
+          "detail": [
+            52.9324,
+            52.9357,
+            52.9164
+          ]
+        },
+        {
+          "name": "run_002 QoI is max_junction_temp_c",
+          "passed": true,
+          "detail": "max_junction_temp_c"
+        },
+        {
+          "name": "run_002 formal order p == 2.0",
+          "passed": true,
+          "detail": 2.0
+        },
+        {
+          "name": "run_002 stored GCI finite",
+          "passed": true,
+          "detail": {
+            "value": 0.082
+          }
+        },
+        {
+          "name": "run_002 GCI_fine < 1.5%",
+          "passed": true,
+          "detail": 0.082
+        },
+        {
+          "name": "run_002 mesh independence certified converged",
+          "passed": true
+        },
+        {
+          "name": "run_002 thermal grids use coarse/medium/fine labels",
+          "passed": true,
+          "detail": [
+            "coarse",
+            "medium",
+            "fine"
+          ]
+        },
+        {
+          "name": "run_002 thermal grid cell counts match planned cells_per_fin",
+          "passed": true,
+          "detail": {
+            "grids": [
+              8,
+              16,
+              32
+            ],
+            "plan": [
+              8,
+              16,
+              32
+            ]
+          }
+        },
+        {
+          "name": "run_002 grid DOFs equal fin_count * (n_cells + 1)",
+          "passed": true,
+          "detail": {
+            "grids": [
+              126,
+              238,
+              462
+            ],
+            "expected": [
+              126,
+              238,
+              462
+            ]
+          }
+        },
+        {
+          "name": "run_002 metrics mesh_independence DOF counts match audit thermal grids",
+          "passed": true,
+          "detail": {
+            "metrics": [
+              126,
+              238,
+              462
+            ],
+            "audit": [
+              126,
+              238,
+              462
+            ]
+          }
+        },
+        {
+          "name": "run_002 fine QoI matches metrics max_junction_temp_c within 0.01 C",
+          "passed": true,
+          "detail": {
+            "qoi": 52.9164,
+            "metric": 52.92
+          }
+        },
+        {
+          "name": "run_002 coarse grid T_j - T_base equals heat_load * 0.75 K",
+          "passed": true,
+          "detail": {
+            "T_j": 52.9324,
+            "T_base": 41.0157,
+            "delta_K": 11.9167,
+            "expected_K": 11.9168
+          }
+        },
+        {
+          "name": "run_002 medium grid T_j - T_base equals heat_load * 0.75 K",
+          "passed": true,
+          "detail": {
+            "T_j": 52.9357,
+            "T_base": 41.019,
+            "delta_K": 11.9167,
+            "expected_K": 11.9168
+          }
+        },
+        {
+          "name": "run_002 fine grid T_j - T_base equals heat_load * 0.75 K",
+          "passed": true,
+          "detail": {
+            "T_j": 52.9164,
+            "T_base": 40.9996,
+            "delta_K": 11.9168,
+            "expected_K": 11.9168
+          }
+        },
+        {
+          "name": "run_mesh_independence_study reproduces stored DOF counts",
+          "passed": true,
+          "detail": [
+            126,
+            238,
+            462
+          ]
+        },
+        {
+          "name": "run_mesh_independence_study reproduces stored QoI values within 0.001 C",
+          "passed": true,
+          "detail": {
+            "recomputed": [
+              52.9324,
+              52.9357,
+              52.9164
+            ],
+            "stored": [
+              52.9324,
+              52.9357,
+              52.9164
+            ]
+          }
+        },
+        {
+          "name": "run_mesh_independence_study reproduces stored GCI within 0.001%",
+          "passed": true,
+          "detail": {
+            "recomputed": 0.082,
+            "stored": 0.082
+          }
+        },
+        {
+          "name": "run_mesh_independence_study reports converged true with GCI < 1.5%",
+          "passed": true,
+          "detail": 0.082
+        },
+        {
+          "name": "compute_gci direct call reproduces stored GCI within 0.001%",
+          "passed": true,
+          "detail": {
+            "direct": 0.082,
+            "stored": 0.082
+          }
+        },
+        {
+          "name": "compute_gci returns converged true and observed_order_p 2.0",
+          "passed": true,
+          "detail": {
+            "converged": true,
+            "order_p": 2.0
+          }
+        },
+        {
+          "name": "compute_gci echoes DOF counts and QoI values",
+          "passed": true
+        },
+        {
+          "name": "GCI matches independent Richardson formula (Fs=1.25, p=2) within 0.001%",
+          "passed": true,
+          "detail": {
+            "reported_pct": 0.082,
+            "independent_pct": 0.08198,
+            "r21": 1.24745
+          }
+        },
+        {
+          "name": "Richardson extrapolated QoI finite (C)",
+          "passed": true,
+          "detail": {
+            "value": 52.88169531841132
+          }
+        },
+        {
+          "name": "Richardson extrapolation agrees with GCI error band (|f_ext-f_fine|/f_fine*100 == GCI/1.25)",
+          "passed": true,
+          "detail": {
+            "f_fine_c": 52.9164,
+            "f_extrapolated_c": 52.8817,
+            "delta_pct": 0.06558,
+            "gci_over_1p25_pct": 0.06558
+          }
+        },
+        {
+          "name": "run_001 mesh study also uses 3 increasing grids and is converged (GCI < 1.5%)",
+          "passed": true,
+          "detail": {
+            "dof_counts": [
+              90,
+              170,
+              330
+            ],
+            "gci": 0.112,
+            "converged": true
+          }
+        },
+        {
+          "name": "compute_gci rejects equal non-increasing DOFs [100,100,100] with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "dof_counts must be strictly increasing."
+        },
+        {
+          "name": "compute_gci rejects decreasing DOFs [400,300,200] with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "dof_counts must be strictly increasing."
+        },
+        {
+          "name": "compute_gci rejects non-increasing coarse/medium [200,100,400] with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "dof_counts must be strictly increasing."
+        },
+        {
+          "name": "compute_gci rejects non-positive DOF [0,100,200] with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "dof_counts must be positive and finite."
+        },
+        {
+          "name": "compute_gci rejects negative middle DOF [100,-5,400] with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "dof_counts must be positive and finite."
+        },
+        {
+          "name": "compute_gci rejects fewer than 3 DOF levels [100,200] with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "GCI calculation requires at least 3 discretization levels."
+        },
+        {
+          "name": "compute_gci rejects fewer than 3 QoI values [100,200,400] with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "GCI calculation requires at least 3 discretization levels."
+        },
+        {
+          "name": "compute_gci rejects non-finite NaN QoI with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "qoi_values must be finite numbers."
+        },
+        {
+          "name": "compute_gci rejects non-finite Inf QoI with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "qoi_values must be finite numbers."
+        },
+        {
+          "name": "compute_gci rejects non-positive formal order p=0 with clean ValueError (no ZeroDivisionError)",
+          "passed": true,
+          "detail": "order_p must be positive and finite."
+        },
+        {
+          "name": "run_mesh_independence_study rejects fewer than 3 grids with ValueError",
+          "passed": true,
+          "detail": "3-grid h-refinement requires coarse, medium and fine results."
+        },
+        {
+          "name": "constant QoI yields finite GCI 0.0 and converged true (no division by zero)",
+          "passed": true,
+          "detail": {
+            "discretization_levels": [
+              "coarse",
+              "medium",
+              "fine"
+            ],
+            "dof_counts": [
+              100,
+              200,
+              400
+            ],
+            "qoi_values": [
+              50.0,
+              50.0,
+              50.0
+            ],
+            "observed_order_p": 2.0,
+            "gci_fine_percent": 0.0,
+            "converged": true
+          }
+        }
+      ],
+      "measurements": {
+        "run_002_mesh_independence": {
+          "dof_counts": [
+            126,
+            238,
+            462
+          ],
+          "qoi_values": [
+            52.9324,
+            52.9357,
+            52.9164
+          ],
+          "r21": 1.247446,
+          "observed_order_p": 2.0,
+          "gci_fine_percent": 0.082,
+          "richardson_extrapolated_c": 52.8817,
+          "richardson_delta_pct": 0.06558,
+          "converged": true,
+          "plan_cells_per_fin": [
+            8,
+            16,
+            32
+          ]
+        },
+        "invalid_input_validation": [
+          {
+            "case": "equal non-increasing DOFs [100,100,100]",
+            "error": "dof_counts must be strictly increasing."
+          },
+          {
+            "case": "decreasing DOFs [400,300,200]",
+            "error": "dof_counts must be strictly increasing."
+          },
+          {
+            "case": "non-increasing coarse/medium [200,100,400]",
+            "error": "dof_counts must be strictly increasing."
+          },
+          {
+            "case": "non-positive DOF [0,100,200]",
+            "error": "dof_counts must be positive and finite."
+          },
+          {
+            "case": "negative middle DOF [100,-5,400]",
+            "error": "dof_counts must be positive and finite."
+          },
+          {
+            "case": "fewer than 3 DOF levels [100,200]",
+            "error": "GCI calculation requires at least 3 discretization levels."
+          },
+          {
+            "case": "fewer than 3 QoI values [100,200,400]",
+            "error": "GCI calculation requires at least 3 discretization levels."
+          },
+          {
+            "case": "non-finite NaN QoI",
+            "error": "qoi_values must be finite numbers."
+          },
+          {
+            "case": "non-finite Inf QoI",
+            "error": "qoi_values must be finite numbers."
+          },
+          {
+            "case": "non-positive formal order p=0",
+            "error": "order_p must be positive and finite."
+          }
+        ]
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 7,
+      "key": "string_solver",
+      "name": "STRING \u00b7 Four-chain film and A4 harp",
+      "status": "PASS",
+      "duration_s": 0.001,
+      "assertions_total": 9,
+      "assertions_passed": 9,
+      "assertions": [
+        {
+          "name": "run_002 audit.json embeds STRING World results",
+          "passed": true,
+          "detail": "STRING World - String_Agent h4d evolve-solver"
+        },
+        {
+          "name": "STRING World status passed with both exercises independently verified",
+          "passed": true,
+          "detail": {
+            "status": "passed",
+            "chains": "passed",
+            "a4": "passed"
+          }
+        },
+        {
+          "name": "STRING four-chain film check has 4 cases with no failures",
+          "passed": true,
+          "detail": [
+            "none",
+            "none",
+            "none",
+            "none"
+          ]
+        },
+        {
+          "name": "STRING chain residuals are at numerical precision (<1e-9)",
+          "passed": true,
+          "detail": 4.6629367034256575e-15
+        },
+        {
+          "name": "STRING A4 harp solver beats the 1 um RMS target within 5 trials",
+          "passed": true,
+          "detail": {
+            "trials": 5,
+            "rms_um": 0.6961958076227097
+          }
+        },
+        {
+          "name": "STRING artifact exists: chains report.html",
+          "passed": true,
+          "detail": "D:\\Projects\\openvertical\\runs\\string_world\\batch_a_vd5sq4\\chains\\report.html"
+        },
+        {
+          "name": "STRING artifact exists: chains response.wav",
+          "passed": true,
+          "detail": "D:\\Projects\\openvertical\\runs\\string_world\\batch_a_vd5sq4\\chains\\response.wav"
+        },
+        {
+          "name": "STRING artifact exists: a4 report.html",
+          "passed": true,
+          "detail": "D:\\Projects\\openvertical\\runs\\string_world\\batch_a_vd5sq4\\a4\\report.html"
+        },
+        {
+          "name": "STRING artifact exists: a4 solver.py",
+          "passed": true,
+          "detail": "D:\\Projects\\openvertical\\runs\\string_world\\batch_a_vd5sq4\\a4\\solver.py"
+        }
+      ],
+      "measurements": {
+        "string_world": {
+          "engine": "STRING World - String_Agent h4d evolve-solver",
+          "status": "passed",
+          "scope_note": "STRING vibrating-string simulation is live. Robot MPM/FEM demos (bread tear, snowball, water pour) require Linux/CUDA 13/Newton and are not wired.",
+          "film_chains": {
+            "trials": 3,
+            "verified": true,
+            "max_chain_residual": 4.6629367034256575e-15,
+            "report_bytes": 429179,
+            "audio_bytes": 230444
+          },
+          "a4_harp": {
+            "trials": 5,
+            "verified": true,
+            "rms_um": 0.6961958076227097,
+            "substeps": 2016,
+            "method": "velocity_first",
+            "report_bytes": 120893
+          }
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 8,
+      "key": "parallel_candidates",
+      "name": "Parallel candidate evaluation",
+      "status": "PASS",
+      "duration_s": 0.0,
+      "assertions_total": 1,
+      "assertions_passed": 1,
+      "assertions": [
+        {
+          "name": "Both candidates ran with overlapping evaluation windows",
+          "passed": true,
+          "detail": 21.198
+        }
+      ],
+      "measurements": {
+        "candidate_overlap_s": 21.198
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 9,
+      "key": "kelvin_pcb_drc",
+      "name": "Kelvin PCB audit and SVG export",
+      "status": "PASS",
+      "duration_s": 0.897,
+      "assertions_total": 7,
+      "assertions_passed": 7,
+      "assertions": [
+        {
+          "name": "Kelvin CLI is installed and discoverable",
+          "passed": true,
+          "detail": "C:\\Users\\Ayman\\.local\\bin\\kelvin.CMD"
+        },
+        {
+          "name": "Kelvin CLI reports its version",
+          "passed": true,
+          "detail": "0.2.0"
+        },
+        {
+          "name": "Kelvin DRC report has violation and unconnected arrays",
+          "passed": true
+        },
+        {
+          "name": "Kelvin reports KiCad 10 schema",
+          "passed": true,
+          "detail": "10.0.8"
+        },
+        {
+          "name": "Kelvin exports the board SVG",
+          "passed": true,
+          "detail": 58779
+        },
+        {
+          "name": "run_001: Kelvin DRC has zero findings and no unconnected items",
+          "passed": true,
+          "detail": {
+            "violations": 0,
+            "unconnected_items": 0,
+            "exit_code": 0
+          }
+        },
+        {
+          "name": "run_002: Kelvin DRC has zero findings and no unconnected items",
+          "passed": true,
+          "detail": {
+            "violations": 0,
+            "unconnected_items": 0,
+            "exit_code": 0
+          }
+        }
+      ],
+      "measurements": {
+        "kelvin_candidates": {
+          "run_001": {
+            "violations": 0,
+            "unconnected_items": 0,
+            "exit_code": 0
+          },
+          "run_002": {
+            "violations": 0,
+            "unconnected_items": 0,
+            "exit_code": 0
+          }
+        },
+        "kelvin_pcb_audit": {
+          "version": "0.2.0",
+          "kicad_version": "10.0.8",
+          "violations": 0,
+          "violation_severities": {},
+          "unconnected_items": 0,
+          "drc_clean": true,
+          "svg_bytes": 58779,
+          "report": "runs\\engineering_tasks\\kelvin\\drc.json",
+          "svg": "runs\\engineering_tasks\\kelvin\\board.svg"
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 10,
+      "key": "openfoam_cfd_heat",
+      "name": "CFD and heat transfer (OpenFOAM 2506)",
+      "status": "PASS",
+      "duration_s": 17.076,
+      "assertions_total": 9,
+      "assertions_passed": 9,
+      "assertions": [
+        {
+          "name": "OpenFOAM worker completes",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "OpenFOAM worker reports passed",
+          "passed": true,
+          "detail": {
+            "engine": "OpenFOAM 2506 (opencfd/openfoam-default:2506)",
+            "status": "passed",
+            "metrics": {
+              "channel_time": "78",
+              "channel_cells": 160,
+              "inlet_velocity_m_s": 0.05,
+              "max_velocity_x_m_s": 0.07274053,
+              "max_velocity_y_m_s": 0.008036981,
+              "velocity_ratio": 1.4548105999999998,
+              "temperature_cells": 160,
+              "min_temperature_k": 302.5,
+              "max_temperature_k": 397.5,
+              "mean_temperature_k": 350.0,
+              "temperature_span_k": 95.0
+            }
+          }
+        },
+        {
+          "name": "simpleFoam converges laminar channel flow",
+          "passed": true
+        },
+        {
+          "name": "laplacianFoam completes transient conduction",
+          "passed": true
+        },
+        {
+          "name": "channel mesh has 160 cells",
+          "passed": true,
+          "detail": {
+            "value": 160.0,
+            "min": 160,
+            "max": 160
+          }
+        },
+        {
+          "name": "channel peak velocity is 1.35-1.55x inlet",
+          "passed": true,
+          "detail": {
+            "value": 1.4548105999999998,
+            "min": 1.35,
+            "max": 1.55
+          }
+        },
+        {
+          "name": "thermal mean temperature is 350 K",
+          "passed": true,
+          "detail": {
+            "value": 350.0,
+            "min": 349.0,
+            "max": 351.0
+          }
+        },
+        {
+          "name": "thermal span is 95 K",
+          "passed": true,
+          "detail": {
+            "value": 95.0,
+            "min": 94.0,
+            "max": 96.0
+          }
+        },
+        {
+          "name": "thermal hot wall is ~397.5 K",
+          "passed": true,
+          "detail": 397.5
+        }
+      ],
+      "measurements": {
+        "openfoam_cfd_heat": {
+          "engine": "OpenFOAM 2506 (opencfd/openfoam-default:2506)",
+          "status": "passed",
+          "metrics": {
+            "channel_time": "78",
+            "channel_cells": 160,
+            "inlet_velocity_m_s": 0.05,
+            "max_velocity_x_m_s": 0.07274053,
+            "max_velocity_y_m_s": 0.008036981,
+            "velocity_ratio": 1.4548105999999998,
+            "temperature_cells": 160,
+            "min_temperature_k": 302.5,
+            "max_temperature_k": 397.5,
+            "mean_temperature_k": 350.0,
+            "temperature_span_k": 95.0
+          }
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 11,
+      "key": "fdtd_electromagnetics",
+      "name": "FDTD electromagnetics (2D Yee grid)",
+      "status": "PASS",
+      "duration_s": 1.185,
+      "assertions_total": 7,
+      "assertions_passed": 7,
+      "assertions": [
+        {
+          "name": "FDTD worker completes",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "FDTD worker reports passed",
+          "passed": true,
+          "detail": {
+            "engine": "OpenVertical 2D Yee-grid FDTD (NumPy)",
+            "status": "passed",
+            "vacuum_pulse": {
+              "nx": 200,
+              "ny": 200,
+              "dx_m": 0.001,
+              "dt_s": 1.6678204759907604e-12,
+              "steps": 260,
+              "samples_finite": true,
+              "boundary_max_abs_ez": 0.0,
+              "snapshot_energy": 1.0538109731050425,
+              "direct_peak": 0.02839679133989094,
+              "direct_peak_time_s": 1.6344640664709452e-10,
+              "field_peak_abs": 0.031623125295408075,
+              "probe_distance_m": 0.04,
+              "expected_travel_s": 1.3342563807926083e-10,
+              "measured_travel_s": 1.3008999712727932e-10,
+              "speed_ratio": 1.0256410256410255
+            },
+            "pec_reflection": {
+              "nx": 200,
+              "ny": 120,
+              "dx_m": 0.001,
+              "dt_s": 1.6678204759907604e-12,
+              "steps": 360,
+              "samples_finite": true,
+              "boundary_max_abs_ez": 0.0,
+              "snapshot_energy": 1.0953961321952852,
+              "direct_peak": 0.04405204666348697,
+              "direct_peak_time_s": 9.67335876074641e-11,
+              "field_peak_abs": 0.031463532568964094,
+              "reflected_min": -0.02326452517708726,
+              "reflected_time_s": 5.603876799328955e-10,
+              "reflection_ratio": -0.5281145131531498
+            },
+            "image": "D:\\Projects\\openvertical\\runs\\engineering_tasks\\fdtd_field.png"
+          }
+        },
+        {
+          "name": "vacuum FDTD samples are finite",
+          "passed": true
+        },
+        {
+          "name": "vacuum pulse speed matches c within 5%",
+          "passed": true,
+          "detail": {
+            "value": 1.0256410256410255,
+            "min": 0.95,
+            "max": 1.05
+          }
+        },
+        {
+          "name": "PEC boundary tangential Ez stays zero",
+          "passed": true,
+          "detail": {
+            "value": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        {
+          "name": "PEC reflection inverts pulse sign",
+          "passed": true,
+          "detail": {
+            "value": -0.5281145131531498,
+            "min": -1.0,
+            "max": -0.3
+          }
+        },
+        {
+          "name": "FDTD field image exists",
+          "passed": true,
+          "detail": 280834
+        }
+      ],
+      "measurements": {
+        "fdtd_electromagnetics": {
+          "engine": "OpenVertical 2D Yee-grid FDTD (NumPy)",
+          "status": "passed",
+          "vacuum_pulse": {
+            "nx": 200,
+            "ny": 200,
+            "dx_m": 0.001,
+            "dt_s": 1.6678204759907604e-12,
+            "steps": 260,
+            "samples_finite": true,
+            "boundary_max_abs_ez": 0.0,
+            "snapshot_energy": 1.0538109731050425,
+            "direct_peak": 0.02839679133989094,
+            "direct_peak_time_s": 1.6344640664709452e-10,
+            "field_peak_abs": 0.031623125295408075,
+            "probe_distance_m": 0.04,
+            "expected_travel_s": 1.3342563807926083e-10,
+            "measured_travel_s": 1.3008999712727932e-10,
+            "speed_ratio": 1.0256410256410255
+          },
+          "pec_reflection": {
+            "nx": 200,
+            "ny": 120,
+            "dx_m": 0.001,
+            "dt_s": 1.6678204759907604e-12,
+            "steps": 360,
+            "samples_finite": true,
+            "boundary_max_abs_ez": 0.0,
+            "snapshot_energy": 1.0953961321952852,
+            "direct_peak": 0.04405204666348697,
+            "direct_peak_time_s": 9.67335876074641e-11,
+            "field_peak_abs": 0.031463532568964094,
+            "reflected_min": -0.02326452517708726,
+            "reflected_time_s": 5.603876799328955e-10,
+            "reflection_ratio": -0.5281145131531498
+          },
+          "image": "D:\\Projects\\openvertical\\runs\\engineering_tasks\\fdtd_field.png"
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 12,
+      "key": "mujoco_contact",
+      "name": "Rigid-body contact (MuJoCo)",
+      "status": "PASS",
+      "duration_s": 1.554,
+      "assertions_total": 7,
+      "assertions_passed": 7,
+      "assertions": [
+        {
+          "name": "MuJoCo contact worker completes",
+          "passed": true,
+          "detail": "warning: `VIRTUAL_ENV=.venv` does not match the project environment path `envs\\contact-sim\\.venv` and will be ignored; use `--active` to target the active environment instead\n"
+        },
+        {
+          "name": "MuJoCo contact worker reports passed",
+          "passed": true,
+          "detail": {
+            "engine": "MuJoCo 4.2.0",
+            "status": "passed",
+            "contact_steps": 649,
+            "min_sphere_center_z_m": 0.03230344968972296,
+            "max_contact_force_n": 306.5793820731945,
+            "final_center_z_m": 0.049783559537326355,
+            "final_velocity_mps": [
+              0.0,
+              0.0,
+              5.677353534689138e-12
+            ],
+            "final_xy_drift_m": 0.0,
+            "initial_energy_j": 4.905,
+            "final_energy_j": 0.4883767190611716
+          }
+        },
+        {
+          "name": "sphere-plane contact occurs over many steps",
+          "passed": true,
+          "detail": {
+            "value": 649.0,
+            "min": 100.0
+          }
+        },
+        {
+          "name": "peak contact force is physical",
+          "passed": true,
+          "detail": {
+            "value": 306.5793820731945,
+            "min": 100.0
+          }
+        },
+        {
+          "name": "sphere settles at its radius",
+          "passed": true,
+          "detail": {
+            "value": 0.049783559537326355,
+            "min": 0.045,
+            "max": 0.055
+          }
+        },
+        {
+          "name": "sphere has no horizontal drift",
+          "passed": true,
+          "detail": {
+            "value": 0.0,
+            "min": 0.0,
+            "max": 0.001
+          }
+        },
+        {
+          "name": "contact dissipates energy",
+          "passed": true,
+          "detail": 0.4883767190611716
+        }
+      ],
+      "measurements": {
+        "mujoco_contact": {
+          "engine": "MuJoCo 4.2.0",
+          "status": "passed",
+          "contact_steps": 649,
+          "min_sphere_center_z_m": 0.03230344968972296,
+          "max_contact_force_n": 306.5793820731945,
+          "final_center_z_m": 0.049783559537326355,
+          "final_velocity_mps": [
+            0.0,
+            0.0,
+            5.677353534689138e-12
+          ],
+          "final_xy_drift_m": 0.0,
+          "initial_energy_j": 4.905,
+          "final_energy_j": 0.4883767190611716
+        }
+      },
+      "error": null,
+      "traceback": null
+    },
+    {
+      "id": 13,
+      "key": "string_world_mpm",
+      "name": "STRING World simulations (MPM + FEM)",
+      "status": "PASS",
+      "duration_s": 0.035,
+      "assertions_total": 10,
+      "assertions_passed": 10,
+      "assertions": [
+        {
+          "name": "STRING World bread tear reaches two major fragments",
+          "passed": true,
+          "detail": 2
+        },
+        {
+          "name": "STRING World bread fragments separate",
+          "passed": true,
+          "detail": {
+            "value": 0.4628567581740966,
+            "min": 0.15
+          }
+        },
+        {
+          "name": "STRING World bread remains above the table",
+          "passed": true,
+          "detail": {
+            "value": 0.0049003796577453615,
+            "min": 0.0
+          }
+        },
+        {
+          "name": "STRING World bread tear has 255 frames",
+          "passed": true,
+          "detail": 255
+        },
+        {
+          "name": "STRING World fluid dam break has 61 frames",
+          "passed": true,
+          "detail": 61
+        },
+        {
+          "name": "STRING World fluid uses 15,058 particles",
+          "passed": true,
+          "detail": 15058
+        },
+        {
+          "name": "STRING World water pour has 61 frames",
+          "passed": true,
+          "detail": 61
+        },
+        {
+          "name": "STRING World water pour uses 57,796 particles",
+          "passed": true,
+          "detail": 57796
+        },
+        {
+          "name": "STRING World filament contact is finite",
+          "passed": true,
+          "detail": true
+        },
+        {
+          "name": "STRING World filament develops tension",
+          "passed": true,
+          "detail": {
+            "value": 0.04682025450109237,
+            "min": 0.0
+          }
+        }
+      ],
+      "measurements": {
+        "string_world_simulations": {
+          "bread_tear": {
+            "engine": "STRING World MPM + Newton bench (Warp 1.16.0, CUDA 12.9, RTX 3060 6 GB)",
+            "scene": "bread tear / scripted grasp",
+            "frames": 255,
+            "particles": 1484,
+            "grid": "64^3",
+            "contact_frame": 102,
+            "major_fragments_final": 2,
+            "max_separation_m": 0.4628567581740966,
+            "min_table_clearance_m": 0.0049003796577453615,
+            "damaged_particles": 775,
+            "gif_bytes": 1168194,
+            "contact_sheet_bytes": 107550
+          },
+          "fluid": {
+            "engine": "STRING World MPM (Warp 1.16.0, CUDA 12.9, RTX 3060 6 GB)",
+            "scene": "fluid dam break",
+            "frames": 61,
+            "particles": 15058,
+            "grid": "100^3",
+            "dt_s": 0.00016666666666666666,
+            "substeps": 200,
+            "gif_bytes": 509054,
+            "contact_sheet_bytes": 127734
+          },
+          "pour": {
+            "engine": "STRING World MPM (Warp 1.16.0, CUDA 12.9, RTX 3060 6 GB)",
+            "scene": "water pour from test tube",
+            "frames": 61,
+            "particles": 57796,
+            "grid": "80^3",
+            "gif_bytes": 917385,
+            "contact_sheet_bytes": 84082
+          },
+          "filament_contact": {
+            "engine": "STRING World FEM filament_contact (CPU pybind11/C++17)",
+            "frames": 60,
+            "nodes": 28,
+            "dt_s": 0.001388888888888889,
+            "pull_max_tension_mn": 0.04682025450109237,
+            "pull_final_x_mm": 2.000000091832353,
+            "pull_final_z_mm": 9.999999998071662,
+            "finite": true
+          }
+        }
+      },
+      "error": null,
+      "traceback": null
+    }
+  ],
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "status": "PASS",
+    "scope": "full"
+  }
+}

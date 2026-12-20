@@ -1,0 +1,142 @@
+{
+  "generated_at": "2026-12-21",
+  "engine": "STRING World",
+  "simulations": [
+    {
+      "id": "bread-tear",
+      "title": "Bread tear",
+      "subtitle": "MPM + Newton \u00b7 scripted grasp",
+      "engine": "Warp MPM + Newton bench",
+      "frames": 86,
+      "fps": 15,
+      "duration_s": 5.73,
+      "width": 960,
+      "height": 560,
+      "frame_pattern": "bread-tear/frame_{index:03d}.jpg",
+      "source_frames": 255,
+      "gif_url": "/artifacts/string_world_mpm/tear64/tear64.gif",
+      "stats": [
+        {
+          "label": "Grid",
+          "value": "64\u00b3"
+        },
+        {
+          "label": "Particles",
+          "value": "1,484"
+        },
+        {
+          "label": "Fragments",
+          "value": "2"
+        },
+        {
+          "label": "Separation",
+          "value": "0.463 m"
+        },
+        {
+          "label": "Verdict",
+          "value": "V3 PASS"
+        }
+      ],
+      "description": "Two-handed MPM bread tear with Newton collider hands. Colors mark the final left fragment, right fragment, and crumbs."
+    },
+    {
+      "id": "fluid",
+      "title": "Water dam break",
+      "subtitle": "MPM \u00b7 open-box collapse",
+      "engine": "Warp MPM",
+      "frames": 61,
+      "fps": 12,
+      "duration_s": 5.08,
+      "width": 960,
+      "height": 560,
+      "frame_pattern": "fluid/frame_{index:03d}.jpg",
+      "source_frames": 61,
+      "gif_url": "/artifacts/string_world_mpm/fluid/fluid_mpm.gif",
+      "stats": [
+        {
+          "label": "Grid",
+          "value": "100\u00b3"
+        },
+        {
+          "label": "Particles",
+          "value": "15,058"
+        },
+        {
+          "label": "Frames",
+          "value": "61"
+        },
+        {
+          "label": "FPS",
+          "value": "30"
+        }
+      ],
+      "description": "Water column collapsing inside an open box under gravity with FLIP transfer."
+    },
+    {
+      "id": "pour",
+      "title": "Water pour",
+      "subtitle": "MPM \u00b7 test tube into container",
+      "engine": "Warp MPM",
+      "frames": 61,
+      "fps": 12,
+      "duration_s": 5.08,
+      "width": 960,
+      "height": 560,
+      "frame_pattern": "pour/frame_{index:03d}.jpg",
+      "source_frames": 61,
+      "gif_url": "/artifacts/string_world_mpm/pour/pour_mpm.gif",
+      "stats": [
+        {
+          "label": "Grid",
+          "value": "80\u00b3"
+        },
+        {
+          "label": "Particles",
+          "value": "57,796"
+        },
+        {
+          "label": "Frames",
+          "value": "61"
+        },
+        {
+          "label": "FPS",
+          "value": "30"
+        }
+      ],
+      "description": "A tilted test tube pours water into a container holding a pool. The plot shows particle positions in the x-z plane."
+    },
+    {
+      "id": "filament",
+      "title": "Filament contact",
+      "subtitle": "FEM \u00b7 moving pads pull a cable",
+      "engine": "STRING World FEM contact (CPU)",
+      "frames": 60,
+      "fps": 12,
+      "duration_s": 5.0,
+      "width": 960,
+      "height": 560,
+      "frame_pattern": "filament/frame_{index:03d}.jpg",
+      "source_frames": 60,
+      "gif_url": "/artifacts/string_world_filament/filament_contact.gif",
+      "stats": [
+        {
+          "label": "Nodes",
+          "value": "28"
+        },
+        {
+          "label": "Frames",
+          "value": "60"
+        },
+        {
+          "label": "Max tension",
+          "value": "0.0468 mN"
+        },
+        {
+          "label": "Finite",
+          "value": "Yes"
+        }
+      ],
+      "description": "CPU FEM filament contact extension. The moving red guides mark the opposed pad faces as they pull the cable 2 mm."
+    }
+  ]
+}

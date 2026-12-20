@@ -1,0 +1,1 @@
+scripts/verify-string-linux.sh text eol=lf

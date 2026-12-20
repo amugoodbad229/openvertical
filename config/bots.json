@@ -1,0 +1,204 @@
+{
+  "fleet_name": "OpenVertical Autonomous Engineering Team",
+  "default_routing": "fireworks-nexus-auto",
+  "supported_auth_modes": [
+    "claude-pro-max-oauth",
+    "chatgpt-plus-pro-oauth",
+    "antigravity-agy",
+    "opencode-subscription",
+    "anthropic-api-key",
+    "openai-api-key",
+    "antigravity-api-key",
+    "deepseek-api-key",
+    "opencode-api-key",
+    "openrouter-api-key",
+    "fireworks-nexus-auto",
+    "ollama-local",
+    "lmstudio-local"
+  ],
+  "bots": [
+    {
+      "id": "lead-architect",
+      "name": "Lead Architect",
+      "cursor_color": "#10b981",
+      "role": "Decomposes hardware requirements into assembly_manifest.json, evaluates multi-domain safety margins and constraint satisfaction, and drives Pareto-optimal parameter mutations.",
+      "mcps": [
+        "openvertical-physics"
+      ]
+    },
+    {
+      "id": "cad-structural",
+      "name": "CAD & FEA Engineer",
+      "cursor_color": "#3b82f6",
+      "role": "Builds parametric B-Rep CAD assemblies using BaratiLab CAD-building skills (https://baratilab.github.io/mechanical-engineering-skills/) and agentcad (https://agentcad.dev), verifies static clearances, wall thickness, and swept-volume DFA disassembly with Runout (https://github.com/Axial-Compute/runout), and executes von Mises stress, modal eigenfrequency, and FSI analyses via NVIDIA Warp, MuJoCo Warp (runout.mujoco), and STRING World (https://excitedbutter.github.io/STRING_web/#simulator).",
+      "mcps": [
+        "agentcad",
+        "openvertical-physics"
+      ]
+    },
+    {
+      "id": "ecad-emag",
+      "name": "ECAD & Magnetics",
+      "cursor_color": "#f59e0b",
+      "role": "Authors schematics & impedance-controlled PCBs in Kelvin MCP (https://github.com/hridaya423/kelvin), executes libngspice transient/thermal-loss simulations and kicad-happy audits, and computes Lorentz/reluctance forces and S-parameters via Magpylib and OpenEMS.",
+      "mcps": [
+        "kelvin",
+        "openvertical-physics"
+      ]
+    },
+    {
+      "id": "gpu-cfd",
+      "name": "GPU CFD & Verification Judge",
+      "cursor_color": "#ec4899",
+      "role": "Runs reduced-order aerodynamic surrogates (NeuralFoil) in Tier 1 and CFL-bounded GPU LBM/CHT simulations (FluidX3D/XLB) in Tier 2, enforcing systematic h-refinement and Richardson Extrapolation until GCI < 1.5%.",
+      "mcps": [
+        "openvertical-physics"
+      ]
+    }
+  ],
+  "default_auth_provider": "fireworks-nexus-auto",
+  "providers": [
+    {
+      "id": "claude-pro-max-oauth",
+      "vendor": "Anthropic",
+      "label": "Claude Pro / Max",
+      "mode": "subscription_oauth",
+      "auth_hint": "Claude Pro/Max OAuth session",
+      "description": "Use an existing Claude Pro or Max subscription through the local Claude OAuth session."
+    },
+    {
+      "id": "chatgpt-plus-pro-oauth",
+      "vendor": "OpenAI",
+      "label": "ChatGPT Plus / Pro",
+      "mode": "subscription_oauth",
+      "auth_hint": "ChatGPT OAuth session",
+      "description": "Use a ChatGPT Plus or Pro subscription through the local Codex / ChatGPT OAuth session."
+    },
+    {
+      "id": "antigravity-agy",
+      "vendor": "Google Antigravity",
+      "label": "Antigravity (AGY) Subscription",
+      "mode": "subscription_oauth",
+      "auth_hint": "AGY OAuth / CLI session",
+      "description": "Use the Antigravity (AGY) subscription session for agentic routing and worktree orchestration."
+    },
+    {
+      "id": "opencode-subscription",
+      "vendor": "OpenCode",
+      "label": "OpenCode Subscription",
+      "mode": "subscription_oauth",
+      "auth_hint": "opencode auth login session",
+      "description": "Use an authenticated OpenCode subscription session (opencode auth login)."
+    },
+    {
+      "id": "anthropic-api-key",
+      "vendor": "Anthropic",
+      "label": "Claude API Key",
+      "mode": "api_key",
+      "env_var": "ANTHROPIC_API_KEY",
+      "base_url_env": "ANTHROPIC_BASE_URL",
+      "default_base_url": "https://api.anthropic.com",
+      "auth_hint": "ANTHROPIC_API_KEY",
+      "description": "Route through the Anthropic API with a key stored in the backend environment."
+    },
+    {
+      "id": "openai-api-key",
+      "vendor": "OpenAI",
+      "label": "OpenAI API Key",
+      "mode": "api_key",
+      "env_var": "OPENAI_API_KEY",
+      "base_url_env": "OPENAI_BASE_URL",
+      "default_base_url": "https://api.openai.com/v1",
+      "auth_hint": "OPENAI_API_KEY",
+      "description": "Route through the OpenAI API (or an OpenAI-compatible gateway) using an API key."
+    },
+    {
+      "id": "antigravity-api-key",
+      "vendor": "Google Antigravity",
+      "label": "Antigravity (AGY) API Key",
+      "mode": "api_key",
+      "env_var": "ANTIGRAVITY_API_KEY",
+      "base_url_env": "ANTIGRAVITY_BASE_URL",
+      "default_base_url": null,
+      "auth_hint": "ANTIGRAVITY_API_KEY",
+      "description": "Use an Antigravity API key for headless AGY dispatch without an interactive subscription session."
+    },
+    {
+      "id": "deepseek-api-key",
+      "vendor": "DeepSeek",
+      "label": "DeepSeek API Key",
+      "mode": "api_key",
+      "env_var": "DEEPSEEK_API_KEY",
+      "base_url_env": "DEEPSEEK_BASE_URL",
+      "default_base_url": "https://api.deepseek.com/v1",
+      "auth_hint": "DEEPSEEK_API_KEY",
+      "description": "OpenAI-compatible DeepSeek chat and reasoner routing using an API key."
+    },
+    {
+      "id": "opencode-api-key",
+      "vendor": "OpenCode",
+      "label": "OpenCode API Key",
+      "mode": "api_key",
+      "env_var": "OPENCODE_API_KEY",
+      "base_url_env": "OPENCODE_BASE_URL",
+      "default_base_url": null,
+      "auth_hint": "OPENCODE_API_KEY",
+      "description": "Route through OpenCode using an API key (optionally with OPENCODE_BASE_URL)."
+    },
+    {
+      "id": "openrouter-api-key",
+      "vendor": "OpenRouter",
+      "label": "OpenRouter API Key",
+      "mode": "api_key",
+      "env_var": "OPENROUTER_API_KEY",
+      "base_url_env": "OPENROUTER_BASE_URL",
+      "default_base_url": "https://openrouter.ai/api/v1",
+      "auth_hint": "OPENROUTER_API_KEY",
+      "description": "Route across OpenRouter-hosted models with a single OpenRouter API key."
+    },
+    {
+      "id": "fireworks-nexus-auto",
+      "vendor": "Fireworks",
+      "label": "Fireworks Nexus Auto",
+      "mode": "api_key",
+      "env_var": "FIREWORKS_API_KEY",
+      "base_url_env": "FIREWORKS_BASE_URL",
+      "default_base_url": "https://api.fireworks.ai/inference/v1",
+      "auth_hint": "FIREWORKS_API_KEY",
+      "description": "Automatic model routing through Fireworks Nexus (blueprint default routing)."
+    },
+    {
+      "id": "ollama-local",
+      "vendor": "Local",
+      "label": "Ollama (Local)",
+      "mode": "local_endpoint",
+      "env_var": "OLLAMA_API_KEY",
+      "base_url_env": "OLLAMA_BASE_URL",
+      "default_base_url": "http://localhost:11434/v1",
+      "auth_hint": "OLLAMA_BASE_URL (default http://localhost:11434/v1)",
+      "description": "Local Ollama OpenAI-compatible endpoint. No cloud key is required by default."
+    },
+    {
+      "id": "lmstudio-local",
+      "vendor": "Local",
+      "label": "LM Studio (Local)",
+      "mode": "local_endpoint",
+      "env_var": "LMSTUDIO_API_KEY",
+      "base_url_env": "LMSTUDIO_BASE_URL",
+      "default_base_url": "http://localhost:1234/v1",
+      "auth_hint": "LMSTUDIO_BASE_URL (default http://localhost:1234/v1)",
+      "description": "Local LM Studio OpenAI-compatible server endpoint. No cloud key is required by default."
+    }
+  ],
+  "provider_aliases": {
+    "fireworks-nexus-api": "fireworks-nexus-auto",
+    "claude-pro-max": "claude-pro-max-oauth",
+    "chatgpt-plus-pro": "chatgpt-plus-pro-oauth",
+    "antigravity": "antigravity-agy",
+    "deepseek": "deepseek-api-key",
+    "openrouter": "openrouter-api-key",
+    "opencode": "opencode-subscription",
+    "ollama": "ollama-local",
+    "lmstudio": "lmstudio-local"
+  }
+}

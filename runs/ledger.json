@@ -1,0 +1,110 @@
+[
+  {
+    "run_id": "run_001",
+    "parent_id": null,
+    "mutation_label": "baseline: 10 fins, 1.0 mm wall, 0.02 mm clearance, 0.35 mm traces",
+    "status": "FAIL",
+    "is_pareto_optimal": false,
+    "fidelity": "tier2_gpu_mesh_study",
+    "canvas_position": {
+      "x": 80,
+      "y": 80
+    },
+    "metrics": {
+      "min_clearance_mm": 0.02,
+      "min_wall_mm": 1.0,
+      "disassembly_passed": true,
+      "max_junction_temp_c": 96.94,
+      "pressure_drop_pa": 114.78,
+      "drc_errors": 0,
+      "von_mises_sf": 90.94,
+      "first_natural_freq_hz": 24183.8,
+      "lorentz_pull_n": 21.7,
+      "total_mass_g": 40.64,
+      "gci_fine_percent": 0.112
+    },
+    "mesh_independence": {
+      "discretization_levels": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "dof_counts": [
+        90,
+        170,
+        330
+      ],
+      "qoi_name": "max_junction_temp_c",
+      "qoi_values": [
+        96.8904,
+        96.891,
+        96.9394
+      ],
+      "observed_order_p": 2.0,
+      "gci_fine_percent": 0.112,
+      "converged": true
+    },
+    "artifacts": {
+      "step": "/artifacts/run_001/part.step",
+      "glb_heatmap": "/artifacts/run_001/model_colored.glb",
+      "runout_report": "/artifacts/run_001/runout_report.json",
+      "pcb_file": "/artifacts/run_001/board.kicad_pcb",
+      "pcb_svg": "/artifacts/run_001/board.svg",
+      "audit_json": "/artifacts/run_001/audit.json"
+    }
+  },
+  {
+    "run_id": "run_002",
+    "parent_id": "run_001",
+    "mutation_label": "fins: 10->14, wall: 1.0->1.8mm, trace: 0.5mm, clearance: 0.12mm",
+    "status": "PASS",
+    "is_pareto_optimal": true,
+    "fidelity": "tier2_gpu_mesh_study",
+    "canvas_position": {
+      "x": 520,
+      "y": 80
+    },
+    "metrics": {
+      "min_clearance_mm": 0.12,
+      "min_wall_mm": 1.4995,
+      "disassembly_passed": true,
+      "max_junction_temp_c": 52.92,
+      "pressure_drop_pa": 114.78,
+      "drc_errors": 0,
+      "von_mises_sf": 188.62,
+      "first_natural_freq_hz": 28016.5,
+      "lorentz_pull_n": 19.53,
+      "total_mass_g": 64.07,
+      "gci_fine_percent": 0.082
+    },
+    "mesh_independence": {
+      "discretization_levels": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "dof_counts": [
+        126,
+        238,
+        462
+      ],
+      "qoi_name": "max_junction_temp_c",
+      "qoi_values": [
+        52.9324,
+        52.9357,
+        52.9164
+      ],
+      "observed_order_p": 2.0,
+      "gci_fine_percent": 0.082,
+      "converged": true
+    },
+    "artifacts": {
+      "step": "/artifacts/run_002/part.step",
+      "glb_heatmap": "/artifacts/run_002/model_colored.glb",
+      "runout_report": "/artifacts/run_002/runout_report.json",
+      "pcb_file": "/artifacts/run_002/board.kicad_pcb",
+      "pcb_svg": "/artifacts/run_002/board.svg",
+      "audit_json": "/artifacts/run_002/audit.json"
+    }
+  }
+]
