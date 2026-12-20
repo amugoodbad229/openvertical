@@ -59,3 +59,11 @@ runs/string_world_mpm/*/*
 runs/string_world_filament/*
 !runs/string_world_filament/filament_contact.gif
 !runs/string_world_filament/filament_contact_sheet.png
+
+# Keep the small reference CAD artifacts, not transient solver jobs.
+!runs/mounting_tab/mounting_tab.step
+!runs/mounting_tab/mounting_tab.stl
+!runs/mounting_tab/mounting_tab.glb
+runs/mounting-tab-*/
+runs/mounting_tab/cfd.log
+runs/mounting_tab/magnetics.json

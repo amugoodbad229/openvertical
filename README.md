@@ -38,6 +38,14 @@ uv run --project backend python -m backend.run_vertical_slice
 uv run --project backend python -m backend.tests.test_engineering_analyses
 ```
 
+## Try the CAD study
+
+Open **CAD Study → Mounting tab** to orbit the solid, download its STEP or STL, and inspect three analyses tied to the same part. The [study files and plots](runs/mounting_tab/README.md) are also available without starting the app.
+
+- **Structural FEA:** Clamp the left face and load the right face. Inspect the stress field, deflection, reaction force and mesh sensitivity.
+- **Airflow:** Inspect the OpenFOAM velocity field around the actual CAD section, not an isolated airfoil estimate.
+- **Magnetic field:** Inspect the flux density and probe result for a separate, uniformly magnetized material case on the same geometry.
+
 ## What was verified
 
 The December 20, 2026 local run passed **13 engineering checks and 498 assertions**. The [evidence index](runs/engineering_evidence/INDEX.md) has a screenshot for every check.

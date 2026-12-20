@@ -11,6 +11,7 @@ import { API_BASE, precisionLabel, providerModeShort } from "@/lib/studio";
 import type { AuthProviderOption, GpuSystemInfo, RunRecord } from "@/types/simulation";
 
 interface TopNavBarProps {
+  studyLabel?: string;
   system: GpuSystemInfo | null;
   systemError: string | null;
   provider: AuthProviderOption;
@@ -23,6 +24,7 @@ interface TopNavBarProps {
 }
 
 export function TopNavBar({
+  studyLabel = "ESC cooling duct",
   system,
   systemError,
   provider,
@@ -50,7 +52,7 @@ export function TopNavBar({
         <span className="text-[14px] font-semibold tracking-[-0.01em] text-ink">OpenVertical</span>
         <span className="hidden h-4 w-px bg-line md:block" />
         <span className="hidden truncate text-[11.5px] text-ink-3 md:block">
-          ESC cooling duct
+          {studyLabel}
         </span>
       </div>
 

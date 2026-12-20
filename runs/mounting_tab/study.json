@@ -1,0 +1,61 @@
+{
+  "geometry": {
+    "volume_mm3": 5439.999999999999,
+    "boxes_mm": [
+      [
+        [
+          0,
+          0,
+          -8
+        ],
+        [
+          50,
+          4,
+          16
+        ]
+      ],
+      [
+        [
+          40,
+          4,
+          -8
+        ],
+        [
+          10,
+          14,
+          16
+        ]
+      ]
+    ],
+    "step_sha256": "c5440c1b125e45e692ab9cd08636cfb6ea9d03907227294cc82c708e31764834"
+  },
+  "fea": {
+    "tetrahedra": 102000,
+    "tip_mm": 0.19414019361399656,
+    "p95_stress_mpa": 19.73242660660809,
+    "reaction_n": 29.999999967405977,
+    "free_residual_n": 5.150211674073087e-09,
+    "coarse": {
+      "tetrahedra": 65280,
+      "tip_mm": 0.1897558091662371,
+      "p95_stress_mpa": 19.628834244044764,
+      "reaction_n": 29.99999986565834,
+      "free_residual_n": 3.919666349861172e-09
+    },
+    "mesh_change_pct": 2.2583599851954443,
+    "load_n": 30
+  },
+  "airflow": {
+    "cells": 30599,
+    "peak_m_s": 0.034189982000960455,
+    "inlet_m_s": 0.02,
+    "continuity_global": -9.561103e-11,
+    "iterations": 1031,
+    "converged": true
+  },
+  "magnetics": {
+    "probe_mt": 3.5777943990720864,
+    "dipole_delta_pct": 1.6697814499736972,
+    "polarization_t": 0.1
+  }
+}
