@@ -46,6 +46,23 @@ The December 20, 2026 local run passed **13 engineering checks and 498 assertion
 
 These checks apply to the recorded cases, not to arbitrary designs. The baseline intentionally misses design targets. PCB DRC is not fabrication sign-off; the flow and conduction cases are not a coupled multi-region heat-transfer model; high-resolution material simulations and the snowball case were not verified.
 
-## License and disclosure
+## How OpenVertical is built
 
-OpenVertical uses the [MIT License](LICENSE) for original code. External components retain their own terms; see the [third-party notices](THIRD_PARTY_NOTICES.md). AI-assisted development and event-specific disclosures are documented in the [buildathon checklist](HACKATHON.md).
+The interface is a React and TypeScript app built with Vite, with Three.js for the 3D viewer and Keyline Icons for interface icons. A Python FastAPI gateway connects it to isolated solver environments and writes each result to disk for inspection.
+
+The engineering stack combines:
+
+- **Mechanical design:** AgentCAD, build123d and CadQuery for parametric solid CAD, with BaratiLab skills for mechanical design checks.
+- **PCB:** KiCad and Kelvin for routing, design rules and connectivity, with kicad-happy for board audits, mounting points and loss estimates.
+- **Geometry and simulation:** Runout for clearance, wall thickness and disassembly checks; NVIDIA Warp for GPU structural and thermal analysis; OpenFOAM for airflow and heat conduction; MuJoCo for rigid-body contact.
+- **Aero, magnetics and RF:** NeuralFoil, AeroSandbox, Magpylib and scikit-rf, plus a native 2D FDTD check.
+- **STRING:** String_Agent for vibrating-string solver checks, and STRING World MPM/FEM with Newton for the bread tear, water pour, dam break and filament-contact runs.
+- **Launch film:** Python with Pillow, NumPy and FFmpeg. The trailer uses synthesized sound effects, not narration.
+
+The [third-party notices](THIRD_PARTY_NOTICES.md) list licenses and terms. Upstream projects keep their own licenses; the repository's MIT license covers original OpenVertical code.
+
+## Buildathon disclosure
+
+For the Fireworks Ultra-fast Buildathon, the coding agent was **Codex inside T3 Code**. The Nexus model option was **Nexus Auto through ChatGPT**; the builder used ChatGPT only and did not select individual models. The builder has a **$20 ChatGPT subscription** and reports that Nexus Auto handled model selection without hitting a quota limit, including at maximum settings. This is the builder's experience, not a guarantee of Nexus limits.
+
+Codex/T3 Code also assisted with implementation, tests, documentation and the separate launch trailer. Nexus usage evidence is submitted privately through the event portal; see the [buildathon checklist](HACKATHON.md) for the submission details.

@@ -22,8 +22,8 @@ The root MIT license covers original OpenVertical source. This retains the repos
 | D3 array, scale and shape | Chart math | ISC |
 | [Keyline Icons](https://keylineicons.com/icons) | Interface icons | MIT; [included notice](ui/KEYLINE-LICENSE.txt) |
 | [Bklit UI](https://github.com/bklit/bklit-ui), visx-pattern | Vendored chart code and patterns | MIT; [Bklit notice](ui/BKLIT-LICENSE.txt) and [visx notice](ui/src/components/charts/patterns/LICENSE-visx-pattern). No Bklit Studio code is included. |
-| T3 Code, Codex | Development tooling | T3 Code: MIT. Codex CLI: Apache-2.0. Hosted model services have their own terms. |
-| Fireworks | Optional API provider | Hosted service terms; no model weights or API credentials are distributed |
+| T3 Code, Codex | Coding agent used to build OpenVertical | T3 Code: MIT. Codex CLI: Apache-2.0. Hosted model services have their own terms. |
+| Fireworks Nexus / Nexus Auto | Model routing used through ChatGPT during the build | Hosted service terms; no model weights or API credentials are distributed |
 | FFmpeg | Local film encoding | Terms depend on build options (LGPL/GPL; libx264 encoding uses a GPL-enabled build). No FFmpeg binaries are shipped. |
 
 Dependency names and versions are in the package manifests and lockfiles. This inventory covers the tools and copied components used to build and demonstrate the project; for transitive dependencies and assets, consult the package's own notices.
