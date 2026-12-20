@@ -21,7 +21,15 @@ STILLS = OUT / "stills"
 W, H, FPS = 1920, 1080, 30
 BG = (0, 0, 0)
 FONT_COPY = "C:/Windows/Fonts/segoeui.ttf"
-FONT_WORD = "C:/Windows/Fonts/segoeuib.ttf"
+MASK_SCALE = 4
+MASK_X = np.linspace(0, W - 1, W // MASK_SCALE, dtype=np.float32)[None, :]
+MASK_Y = np.linspace(0, H - 1, H // MASK_SCALE, dtype=np.float32)[:, None]
+
+
+def soft_mask(values: np.ndarray) -> Image.Image:
+    return Image.fromarray((values * 255).astype(np.uint8)).resize(
+        (W, H), Image.Resampling.BILINEAR
+    )
 
 
 def lerp(a: float, b: float, t: float) -> float:
@@ -82,21 +90,21 @@ def transform_plate(
     )
 
 
-def composite_dof(layer: Image.Image, *, band_y: float, slope: float, band_width: float, blur: float) -> np.ndarray:
-    sharp = np.asarray(layer, dtype=np.float32)
-    blurred = np.asarray(layer.filter(ImageFilter.GaussianBlur(blur)), dtype=np.float32)
-    alpha = sharp[:, :, 3:4] / 255.0
-    balpha = blurred[:, :, 3:4] / 255.0
-    sharp_rgb = sharp[:, :, :3] * alpha
-    blur_rgb = blurred[:, :, :3] * balpha * 0.72
-    yy, xx = np.mgrid[0:H, 0:W]
-    distance = np.abs((yy - band_y) - slope * (xx - W / 2))
+def composite_dof(layer: Image.Image, *, band_y: float, slope: float, band_width: float, blur: float) -> Image.Image:
+    black = Image.new("RGB", (W, H), BG)
+    sharp = black.copy()
+    sharp.paste(layer, mask=layer.getchannel("A"))
+    bokeh = layer.filter(ImageFilter.GaussianBlur(blur))
+    blurred = black.copy()
+    blurred.paste(bokeh, mask=bokeh.getchannel("A"))
+    blurred = ImageEnhance.Brightness(blurred).enhance(0.72)
+    distance = np.abs((MASK_Y - band_y) - slope * (MASK_X - W / 2))
     sharp_weight = 1.0 / (1.0 + (distance / max(1.0, band_width)) ** 4)
-    return sharp_rgb * sharp_weight[:, :, None] + blur_rgb * (1.0 - sharp_weight[:, :, None])
+    return Image.composite(sharp, blurred, soft_mask(sharp_weight))
 
 
 def apply_pool(
-    image: np.ndarray,
+    image: Image.Image,
     *,
     cx: float,
     cy: float,
@@ -104,7 +112,7 @@ def apply_pool(
     ry: float,
     flag: str | None = None,
 ) -> np.ndarray:
-    yy, xx = np.mgrid[0:H, 0:W]
+    xx, yy = MASK_X, MASK_Y
     dx = (xx - cx) / rx
     dy = (yy - cy) / ry
     q = np.sqrt(dx * dx + dy * dy)
@@ -118,7 +126,10 @@ def apply_pool(
         flag_mask = 1.0 - smoothstep(cx + rx * 0.45, cx + rx * 1.05, xx)
         pool *= 0.38 + 0.62 * flag_mask
     vignette = np.clip(1.0 - 0.32 * (((xx - W / 2) / (W * 0.72)) ** 2 + ((yy - H / 2) / (H * 0.72)) ** 2), 0.62, 1.0)
-    return np.clip(image * (pool * hotspot * vignette)[:, :, None], 0, 255)
+    return np.asarray(
+        Image.composite(image, Image.new("RGB", (W, H), BG), soft_mask(pool * hotspot * vignette)),
+        dtype=np.float32,
+    )
 
 
 @lru_cache(maxsize=64)
@@ -236,8 +247,8 @@ def render_frame(t: float) -> np.ndarray:
 
 def add_grain(frame: np.ndarray, frame_index: int) -> np.ndarray:
     rng = np.random.default_rng(9000 + frame_index)
-    luma = frame.mean(axis=2, keepdims=True) / 255.0
-    noise = rng.normal(0.0, 2.0, (H, W, 1)).astype(np.float32) * (0.12 + 0.88 * luma)
+    luma = (frame[:, :, 0] + frame[:, :, 1] + frame[:, :, 2])[:, :, None] / 765.0
+    noise = rng.standard_normal((H, W, 1), dtype=np.float32) * (0.24 + 1.76 * luma)
     return np.clip(frame + noise, 0, 255)
 
 
@@ -313,13 +324,14 @@ def render_stills() -> None:
     print(f"stills: {len(thumbs)} -> {OUT / 'openvertical_launch_contact_sheet.jpg'}")
 
 
-def render_video() -> None:
+def render_video(output_dir: Path) -> None:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("ffmpeg is required")
-    silent = OUT / "openvertical_launch_silent.mp4"
-    audio = OUT / "openvertical_launch_audio.wav"
-    final = OUT / "openvertical_launch.mp4"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    silent = output_dir / "openvertical_launch_silent.mp4"
+    audio = output_dir / "openvertical_launch_audio.wav"
+    final = output_dir / "openvertical_launch.mp4"
     write_audio(audio)
     encode = subprocess.Popen(
         [
@@ -331,7 +343,6 @@ def render_video() -> None:
     )
     assert encode.stdin is not None
     frame_index = 0
-    total_frames = int(TOTAL * FPS)
     for shot in SHOTS:
         count = int(round((shot["end"] - shot["start"]) * FPS))
         prev2 = prev1 = None
@@ -352,6 +363,7 @@ def render_video() -> None:
             frame = add_grain(blended, frame_index).astype(np.uint8)
             encode.stdin.write(frame.tobytes())
             frame_index += 1
+        print(f"Shot {shot['id']}: {frame_index} frames encoded", flush=True)
     for t in np.arange(COPY_START, LOGO_START, 1 / FPS):
         frame = add_grain(render_frame(float(t)), frame_index).astype(np.uint8)
         encode.stdin.write(frame.tobytes())
@@ -380,11 +392,12 @@ def render_video() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--stills", action="store_true")
+    parser.add_argument("--output-dir", type=Path, default=OUT)
     args = parser.parse_args()
     if args.stills:
         render_stills()
     else:
-        render_video()
+        render_video(args.output_dir)
 
 
 if __name__ == "__main__":
