@@ -4,6 +4,16 @@
 
 Run a reference study, inspect the evidence for each check, or replay a physics simulation in the browser. OpenVertical is your AI engineer by your side — from goal to finish.
 
+## Watch
+
+[![OpenVertical launch video — click to watch the 36-second launch film](media/showcase/launch_video_poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/showreel)
+
+**▶ [Launch video](https://github.com/amugoodbad229/openvertical/releases/tag/showreel)** — 36 s, 1080p60, original score. Opens with the test-suite commands typed live. [Share copy, 16 MB](media/showcase/openvertical_terminal_launch_showreel_share.mp4) · [Release master, 170 MB](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_1080p60.mp4)
+
+[![OpenVertical real full-suite demo — click to watch the working workbench](media/showcase/real_demo_poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/demo-kit)
+
+**▶ [Full-suite real demo](https://github.com/amugoodbad229/openvertical/releases/tag/demo-kit)** — 4:24 real-time capture of the working app (chatbox → docked brief → CAD, PCB, grille, simulations, verification, granular, contact). Also in the kit: 2:56 sped-up cut, flat 52 s trailer, [narration](media/demo-kit/NARRATION.md), [product dossier](media/demo-kit/PRODUCT.md).
+
 [Explore the CAD study](runs/mounting_tab/README.md) · [Buildathon checklist](HACKATHON.md)
 
 ## Quick start: browse the saved studies
