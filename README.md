@@ -33,6 +33,8 @@ Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/REA
 
 ## Demo library
 
+[Watch the 36-second launch showreel](https://github.com/amugoodbad229/openvertical/releases/tag/showreel): flat motion graphics drawn in code, not screenshots. Real test suites are typed in the terminal, then the dual-channel RC filter is routed and deliberately shorted, the mounting tab is meshed and loaded, 3,989 granular particles collapse, the XPBD contact drop lands on the beat, and the verification tiles stamp to 13/13 — all scored to an original 120 BPM track. [How it is made and claim sources](media/launch/showreel/README.md) · [Shot list](media/launch/showreel/SHOT_LIST.md).
+
 [Watch the PCB and granular bench](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular): a fresh two-channel PCB from circuit and placement to routed copper and fault tests, followed by dry sand collapse and Newton/Warp rigid contact. Open **PCB Study**, **Granular**, or **Rigid Contact** in the workbench.
 
 [Watch the 52-second cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof) for the product in motion, or watch the longer engineering walkthrough below. [Project story and Nexus disclosure](media/demo/cinematic/NEXUS_AND_STORY.md).

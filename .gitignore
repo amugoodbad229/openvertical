@@ -45,6 +45,13 @@ runs/engineering_evidence/string-*/
 media/launch/openvertical_launch*.mp4
 media/launch/openvertical_launch_audio.wav
 media/launch/stills/
+media/launch/showreel/*.mp4
+media/launch/showreel/*.wav
+media/launch/showreel/*.jpg
+media/launch/showreel/*.png
+media/launch/showreel/*.log
+media/launch/showreel/*.err
+media/launch/showreel/stills/
 shots/
 !runs/string_world_mpm/
 runs/string_world_mpm/*
