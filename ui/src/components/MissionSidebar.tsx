@@ -61,7 +61,7 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
           <div>
             <p className="ov-kicker mb-2">NEW STUDY</p>
             <h1 className="text-3xl font-semibold tracking-tight">What do you want to check?</h1>
-            <p className="mt-2 text-sm text-ink-3">Write the goal, then run the cooling-duct comparison.</p>
+            <p className="mt-2 text-sm text-ink-3">Write the goal. The work is split into engineering checks and run together.</p>
           </div>
           <div className="rounded-xl border border-line-strong bg-surface-1 p-4 focus-within:border-copper">
             <label className="text-xs font-medium text-ink-2" htmlFor="study-goal">Study goal</label>
@@ -69,11 +69,11 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
               maxLength={2000} required placeholder="Describe what the design should achieve…"
               className="mt-2 w-full resize-y bg-transparent text-base leading-relaxed text-ink focus:outline-none" />
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-              <p className="max-w-xs text-xs text-ink-3">The goal is recorded with the run. The comparison uses two predefined candidates.</p>
+              <p className="max-w-xs text-xs text-ink-3">The goal is saved with the run. OpenVertical divides it into the checks the study needs.</p>
               <button type="submit" disabled={!goal.trim() || submitting || running}
                 className="flex items-center gap-2 rounded-md bg-copper px-4 py-2 text-xs font-semibold text-[#111119] disabled:opacity-50">
                 {submitting ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
-                {submitting ? "Starting study" : "Run two candidates"}
+                {submitting ? "Starting study" : "Run"}
               </button>
             </div>
           </div>
@@ -121,7 +121,7 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
         <button type="submit" disabled={!goal.trim() || submitting || running}
           className="flex h-8 w-full items-center justify-center gap-2 rounded-md bg-copper text-xs font-semibold text-[#111119] hover:bg-copper-2 disabled:opacity-50">
           {submitting || running ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowUp className="size-3.5" />}
-          {submitting ? "Starting study" : running ? "Study running" : "Run two candidates"}
+          {submitting ? "Starting study" : running ? "Study running" : "Run"}
         </button>
       </form>
     </aside>

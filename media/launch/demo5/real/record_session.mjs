@@ -1,0 +1,57 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const EXE = 'C:/Users/Ayman/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe';
+const OUT = 'D:/Projects/openvertical/media/launch/demo5/real';
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const browser = await chromium.launch({ executablePath: EXE, headless: true, args: ['--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: OUT, size: { width: 1920, height: 1080 } }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+page.on('console', m => { if (m.type() === 'error') console.log('console.err', m.text().slice(0, 160)); });
+const t0 = Date.now();
+const log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1), ...a);
+let shot = 0;
+const snap = async (name) => { try { await page.screenshot({ path: OUT + '/v2_' + String(shot++).padStart(2, '0') + '_' + name + '.jpg', type: 'jpeg', quality: 82 }); } catch (e) {} };
+const clickText = async (name) => { try { await page.getByRole('button', { name, exact: true }).first().click(); log('click', name); return true; } catch (e) { log('click fail', name); return false; } };
+await page.goto('http://127.0.0.1:8000/?new=1', { waitUntil: 'networkidle' });
+await sleep(3500);
+await snap('chatbox');
+const goal = 'Design a quiet cooling module for a 15.9 W electronics load: split the work across PCB, structure, heat, airflow and electromagnetics, and prove it against the 55 \u00b0C thermal gate.';
+const ta = page.locator('#study-goal');
+await ta.click();
+await page.keyboard.type(goal, { delay: 28 });
+await sleep(1500);
+await snap('typed');
+await page.locator('button[type="submit"]').first().click();
+log('clicked run');
+await sleep(5000);
+await snap('workbench_started');
+await sleep(19000);
+await snap('workbench_running');
+const nav = async (name) => { try { await page.locator('nav[aria-label="Study views"] button', { hasText: name }).first().click(); log('tab', name); } catch (e) { log('tab fail', name); } };
+// CAD Study with its three analysis sub-tabs
+await nav('CAD Study'); await sleep(4000); await snap('cad_viewer');
+await clickText('Structural FEA'); await sleep(9000); await snap('cad_fea');
+await clickText('Airflow'); await sleep(9000); await snap('cad_airflow');
+await clickText('Magnetic field'); await sleep(9000); await snap('cad_magnetic');
+await sleep(2000);
+// PCB Study with its sub-tabs
+await nav('PCB Study'); await sleep(3500); await snap('pcb_circuit');
+await clickText('Placement'); await sleep(8500); await snap('pcb_placement');
+await clickText('Routed board'); await sleep(11500); await snap('pcb_routed');
+await clickText('Test suite'); await sleep(11500); await snap('pcb_tests');
+await sleep(1000);
+await nav('Grille Study'); await sleep(4000); await snap('grille'); await sleep(22000);
+await nav('Simulations'); await sleep(4000); await snap('simulations'); await sleep(28000);
+await nav('Workbench'); await sleep(3500); await snap('workbench_done'); await sleep(11500);
+await nav('Data'); await sleep(3500); await snap('data'); await sleep(6500);
+await nav('Workflow'); await sleep(3500); await snap('workflow'); await sleep(6500);
+try { await page.locator('button[aria-label="View verification"]').first().click(); log('verification open'); } catch (e) { log('verif fail'); }
+await sleep(3500); await snap('verification'); await sleep(22000);
+await page.keyboard.press('Escape'); await sleep(1800);
+await nav('Granular'); await sleep(3500); await snap('granular'); await sleep(10500);
+await nav('Rigid Contact'); await sleep(3500); await snap('contact'); await sleep(10500);
+log('total', ((Date.now() - t0) / 1000).toFixed(1));
+await ctx.close();
+await browser.close();
+
