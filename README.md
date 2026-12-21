@@ -39,7 +39,7 @@ Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/REA
 
 [Watch the PCB and granular bench](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular): a fresh two-channel PCB from circuit and placement to routed copper and fault tests, followed by dry sand collapse and Newton/Warp rigid contact. Open **PCB Study**, **Granular**, or **Rigid Contact** in the workbench.
 
-[Watch the 52-second cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof) for the product in motion, or watch the longer engineering walkthrough below. [Project story and Nexus disclosure](media/demo/cinematic/NEXUS_AND_STORY.md).
+[Watch the 52-second flat cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-flat): every screen shown straight to the viewer — no tilted angles — cut from the current real recording that says **Run**. The earlier oblique `cinematic-proof` cut is superseded. [Cut notes](media/demo/cinematic/FLAT_CUT.md) · [Project story and Nexus disclosure](media/demo/cinematic/NEXUS_AND_STORY.md).
 
 The earlier **goal-to-results film** starts with a blank study, types the goal into the app, and records the actual two-candidate run. It also includes the now-archived [Panda arm study](runs/panda_study/README.md), saved physics replays, and the thirteen-check evidence. [Watch the 4:18 film](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) · [Narration and chapters](media/demo/goal-first/NARRATION.md).
 

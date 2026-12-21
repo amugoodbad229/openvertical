@@ -67,6 +67,8 @@ media/launch/demo5/*.png
 media/launch/demo5/*.log
 media/launch/demo5/*.err
 media/launch/demo5/stills/
+media/demo/cinematic/flat.log
+media/demo/cinematic/flat.err
 shots/
 !runs/string_world_mpm/
 runs/string_world_mpm/*
