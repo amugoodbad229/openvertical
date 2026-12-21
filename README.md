@@ -63,6 +63,6 @@ The [third-party notices](THIRD_PARTY_NOTICES.md) list licenses and terms. Upstr
 
 ## Buildathon disclosure
 
-For the Fireworks Ultra-fast Buildathon, the coding agent was **Codex inside T3 Code**. The Nexus model option was **Nexus Auto through ChatGPT**; the builder used ChatGPT only and did not select individual models. The builder has a **$20 ChatGPT subscription** and reports that Nexus Auto handled model selection without hitting a quota limit, including at maximum settings. This is the builder's experience, not a guarantee of Nexus limits.
+For the Fireworks Ultra-fast Buildathon, the coding agent was **Codex inside T3 Code**. The Nexus model option was **Nexus Auto through ChatGPT**; the builder used ChatGPT only and did not select individual models. The builder has a **$20 ChatGPT subscription** and also reports a **Claude subscription for this month**. The builder reports that Nexus Auto handled model selection without hitting a quota limit, including at maximum settings. This is the builder's experience, not a guarantee of Nexus limits.
 
 Codex/T3 Code also assisted with implementation, tests, documentation and the separate launch trailer. Nexus usage evidence is submitted privately through the event portal; see the [buildathon checklist](HACKATHON.md) for the submission details.
