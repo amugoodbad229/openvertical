@@ -8,6 +8,7 @@ Everything needed to watch, narrate and understand the demo, in one folder.
 | **openvertical_full_suite_1p5x.mp4** | Same session sped up 1.5x to cut waiting time. | 2:56 |
 | **NARRATION.md** | Narration script for the 1.5x video (~345 words, reads in 2:25-2:40). | — |
 | **PRODUCT.md** | OV-MTC product dossier: the end-to-end multi-physics test cell, its subsystems, the verified study behind each, and what is still system design. | — |
+| openvertical_terminal_launch_showreel_share.mp4 | Terminal launch showreel: flat motion-graphics cut starting with typed test suites (share-size copy; master on the showreel release). | 0:36 |
 | openvertical_cinematic_flat_52s.mp4 | Flat, front-facing 52-second trailer cut from the same recording — no tilted angles; title card + logo. | 0:52 |
 | cinematic_flat_review.jpg | Shot-by-shot review sheet for the flat cut. | — |
 | thumbnail_chatbox.jpg | Opening chatbox frame (thumbnail / poster). | — |

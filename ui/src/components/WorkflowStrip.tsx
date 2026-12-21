@@ -5,7 +5,7 @@ const steps = [
   ["ecad", "Board audit", "Read mounting points and estimate heat from the PCB."],
   ["aero_emag", "Aero, magnetics and RF", "Estimate pressure drop, coil force and trace response."],
   ["manifest", "Coupled inputs", "Pass the board geometry and loads to the next solvers."],
-  ["cad", "Build both candidates", "Generate and validate the baseline and 14-fin geometry."],
+  ["cad", "Build geometry", "Generate and validate the study geometry."],
   ["warp_physics", "Thermal and structural analysis", "Estimate stress and temperature across the design."],
   ["string_world", "Check vibration models", "Check the four-chain cases and the A4 harp solution."],
   ["candidate_checks", "Check both candidates", "Evaluate geometry and GCI. The CUDA geometry checks share one GPU slot."],

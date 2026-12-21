@@ -88,16 +88,16 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
       <header className="ov-pane-header"><span>Study brief</span><span className="ov-kicker">LOCAL METHOD</span></header>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
         <div>
-          <p className="ov-kicker mb-2">REFERENCE STUDY</p>
-          <h2 className="text-[17px] font-semibold text-ink">ESC cooling duct</h2>
+          <p className="ov-kicker mb-2">COOLING DUCT</p>
+          <h2 className="text-[17px] font-semibold text-ink">Cooling-duct study</h2>
           <p className="mt-2 text-xs leading-relaxed text-ink-3">
-            Compare the baseline with a wider-clearance, 14-fin variant. Both use the same engineering checks.
+            OpenVertical splits the goal into the engineering checks the study needs and runs them together.
           </p>
         </div>
         <div className="rounded-md border border-line bg-ground p-3">
           <div className="mb-3 flex items-center gap-2 text-xs font-medium"><Box className="size-4 text-ink-3" /> Run plan</div>
           <dl className="space-y-2 text-[11px]">
-            <div className="flex justify-between gap-2"><dt className="text-ink-3">Candidates</dt><dd>2 in parallel</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-ink-3">Checks</dt><dd>Run together</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-ink-3">Thermal limit</dt><dd className="font-mono">&lt; 55 °C</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-ink-3">Fine-grid GCI</dt><dd className="font-mono">&lt; 1.5%</dd></div>
           </dl>
