@@ -6,9 +6,9 @@ Run a reference study, inspect the evidence for each check, or replay a physics 
 
 ## Launch video
 
-[![Watch the OpenVertical launch video](media/showcase/launch_video_poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_share.mp4)
+![OpenVertical launch preview: typing test commands, routing a PCB, and running physics simulations](media/showcase/openvertical-launch.gif)
 
-[Watch the 36-second launch video](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_share.mp4) · [Full-resolution master](https://github.com/amugoodbad229/openvertical/releases/tag/showreel)
+[Download the full 36-second launch video with sound](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_share.mp4)
 
 [Explore the CAD study](runs/mounting_tab/README.md) · [Buildathon checklist](HACKATHON.md)
 
