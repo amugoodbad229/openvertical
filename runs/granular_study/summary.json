@@ -1,0 +1,23 @@
+{
+  "case": "Dry sand column collapse",
+  "solver": "STRING World MPM + Warp 1.16.0",
+  "device": "CUDA / RTX 3060 Laptop GPU",
+  "grid_axis": 64,
+  "particles": 3989,
+  "frame_count": 96,
+  "simulation_s": 0.665,
+  "friction_angle_deg": 35,
+  "floor_z_m": 0.13,
+  "width_90_initial_m": 0.08055900335311894,
+  "width_90_final_m": 0.19600213766098018,
+  "height_p95_initial_m": 0.24016284942626953,
+  "height_p95_final_m": 0.04175722599029541,
+  "min_z_m": 0.13013897836208344,
+  "checks": {
+    "all_positions_finite": true,
+    "constant_particle_count": true,
+    "within_domain": true,
+    "spreads_and_loses_height": true,
+    "floor_bound_ok": true
+  }
+}

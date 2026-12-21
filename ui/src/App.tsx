@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DetailInspectorModal } from "@/components/DetailInspectorModal";
 import { GrilleStudy } from "@/components/GrilleStudy";
-import { RobotStudy } from "@/components/RobotStudy";
+import { GranularStudy, PcbFilterStudy, RigidContactStudy } from "@/components/EngineeringBench";
 import { MountingTabStudy } from "@/components/MountingTabStudy";
 import { MissionSidebar } from "@/components/MissionSidebar";
 import { RunQueue } from "@/components/RunQueue";
@@ -47,7 +47,7 @@ function readStoredProvider(): AuthProviderId {
 }
 
 export default function App() {
-  const [view, setView] = useState<"Workbench" | "CAD Study" | "Grille Study" | "Robot Study" | "Simulations" | "Data" | "Workflow">("Workbench");
+  const [view, setView] = useState<"Workbench" | "PCB Study" | "Granular" | "Rigid Contact" | "CAD Study" | "Grille Study" | "Simulations" | "Data" | "Workflow">(() => new URLSearchParams(window.location.search).get("study") === "pcb" ? "PCB Study" : "Workbench");
   const [draft, setDraft] = useState(() => new URLSearchParams(window.location.search).get("new") === "1");
   const [system, setSystem] = useState<GpuSystemInfo | null>(null);
   const [systemError, setSystemError] = useState<string | null>(null);
@@ -258,6 +258,7 @@ export default function App() {
   }, [inspectedRunId, runs]);
 
   const isDraft = draft && view === "Workbench";
+  const isLab = view === "PCB Study" || view === "Granular" || view === "Rigid Contact";
   const showRunQueue = !isDraft && (view === "Workbench" || view === "Data" || view === "Workflow");
   const openNewStudy = () => {
     setInspectedRunId(null);
@@ -282,23 +283,23 @@ export default function App() {
     <div className="ov-shell flex flex-col bg-ground text-ink">
       <div className="relative z-10 flex h-full min-h-0 flex-col">
         <TopNavBar
-          studyLabel={isDraft ? "New study" : view === "Robot Study" ? "Panda arm" : view === "Grille Study" ? "Ventilation grille" : view === "CAD Study" ? "Mounting tab" : undefined}
+          studyLabel={isDraft ? "New study" : view === "PCB Study" ? "Sensor filter" : view === "Granular" ? "Dry sand collapse" : view === "Rigid Contact" ? "Contact validation" : view === "Grille Study" ? "Ventilation grille" : view === "CAD Study" ? "Mounting tab" : undefined}
           system={system}
           systemError={systemError}
           provider={provider}
           onOpenProviders={() => setProvidersOpen(true)}
           verificationSummary={verificationReport?.summary ?? null}
           onOpenVerification={() => setVerificationOpen(true)}
-          runs={isDraft ? [] : runs}
-          activeRunId={isDraft ? null : activeRunId}
+          runs={isDraft || isLab ? [] : runs}
+          activeRunId={isDraft || isLab ? null : activeRunId}
           wsConnected={wsConnected}
         />
 
-        <div className={isDraft ? "grid min-h-0 flex-1 grid-cols-1" : "ov-grid min-h-0 flex-1" + (!showRunQueue ? " ov-grid-string" : "")}>
-          {!isDraft && <MissionSidebar provider={provider} missionStatus={missionStatus} onAccepted={onAccepted} />}
+        <div className={isDraft || isLab ? "grid min-h-0 flex-1 grid-cols-1" : "ov-grid min-h-0 flex-1" + (!showRunQueue ? " ov-grid-string" : "")}>
+          {!isDraft && !isLab && <MissionSidebar provider={provider} missionStatus={missionStatus} onAccepted={onAccepted} />}
           <main className="ov-center flex min-h-0 min-w-0 flex-col">
             <nav className="ov-pane-header justify-start gap-1 p-1.5 overflow-x-auto" aria-label="Study views">
-              {([["Workbench", Layers], ["CAD Study", Layers], ["Grille Study", Layers], ["Robot Study", Box], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
+              {([["Workbench", Layers], ["PCB Study", Layers], ["Granular", Waves], ["Rigid Contact", Box], ["CAD Study", Layers], ["Grille Study", Layers], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
                 <button key={label} type="button" aria-pressed={view === label} onClick={() => setView(label)}
                   className={"flex h-7 shrink-0 items-center gap-1.5 rounded px-2.5 text-[11px] " +
                     (view === label ? "bg-surface-3 text-ink" : "text-ink-3 hover:bg-surface-2")}>
@@ -313,7 +314,9 @@ export default function App() {
               onInspectRun={handleInspectRun} wsConnected={wsConnected} missionStatus={missionStatus} />}
             {view === "CAD Study" && <MountingTabStudy />}
             {view === "Grille Study" && <GrilleStudy />}
-            {view === "Robot Study" && <RobotStudy />}
+            {view === "PCB Study" && <PcbFilterStudy />}
+            {view === "Granular" && <GranularStudy />}
+            {view === "Rigid Contact" && <RigidContactStudy />}
             {view === "Simulations" && <StringLab onOpenVerification={() => setVerificationOpen(true)} />}
             {view === "Data" && <div className="min-h-0 flex-1 overflow-y-auto">
               <TradeoffDock runs={runs} activeRunId={activeRunId} onInspectRun={handleInspectRun} />

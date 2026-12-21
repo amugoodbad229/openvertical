@@ -1,0 +1,42 @@
+{
+  "width_mm": 32,
+  "height_mm": 24,
+  "components": 6,
+  "nets": [
+    "GND",
+    "IN_A",
+    "OUT_A",
+    "IN_B",
+    "OUT_B"
+  ],
+  "tracks": 18,
+  "before_route": {
+    "violations": 0,
+    "unconnected_items": 9,
+    "exit_code": 5
+  },
+  "after_route": {
+    "violations": 0,
+    "unconnected_items": 0,
+    "exit_code": 0
+  },
+  "open_trace_control": {
+    "violations": 0,
+    "unconnected_items": 2,
+    "exit_code": 5
+  },
+  "short_control": {
+    "violations": 3,
+    "unconnected_items": 0,
+    "exit_code": 5
+  },
+  "cutoff_hz": 1591.5494309189537,
+  "resistor_ohm": 1000,
+  "capacitor_nf": 100,
+  "checks": {
+    "placement_exposes_open_nets": true,
+    "routed_drc_clean": true,
+    "removed_copper_detected": true,
+    "copper_bridge_rejected": true
+  }
+}

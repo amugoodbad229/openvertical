@@ -1,0 +1,107 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-21T02:10:59",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "short_control.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 12.0000 mm",
+                    "pos": {
+                        "x": 17.0,
+                        "y": 12.0
+                    },
+                    "uuid": "41b3c130-f513-556a-a0aa-68038827e21a"
+                },
+                {
+                    "description": "Track [IN_A] on F.Cu, length 5.0000 mm",
+                    "pos": {
+                        "x": 5.0,
+                        "y": 7.0
+                    },
+                    "uuid": "eb9a2eb0-0356-5905-9f85-a629f1d3086c"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Items shorting two nets (nets GND and IN_A)",
+            "items": [
+                {
+                    "description": "Pad 2 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": 5.0,
+                        "y": 12.0
+                    },
+                    "uuid": "935f1689-0046-5d28-9c9a-70b1473c9bdb"
+                },
+                {
+                    "description": "Track [IN_A] on F.Cu, length 5.0000 mm",
+                    "pos": {
+                        "x": 5.0,
+                        "y": 7.0
+                    },
+                    "uuid": "eb9a2eb0-0356-5905-9f85-a629f1d3086c"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [IN_A] on F.Cu, length 5.0000 mm",
+                    "pos": {
+                        "x": 5.0,
+                        "y": 7.0
+                    },
+                    "uuid": "eb9a2eb0-0356-5905-9f85-a629f1d3086c"
+                },
+                {
+                    "description": "Pad 2 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": 5.0,
+                        "y": 12.0
+                    },
+                    "uuid": "935f1689-0046-5d28-9c9a-70b1473c9bdb"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        }
+    ]
+}

@@ -1,5 +1,11 @@
 # OpenVertical demo library
 
+[New: PCB design, fault tests, granular flow and rigid contact](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular). See the [PCB project and receipts](runs/pcb_filter/README.md), [dry sand setup](runs/granular_study/README.md), and [Newton/Warp contact test](runs/newton_contact/README.md).
+
+[![Routed two-channel filter board](media/demo/pcb-granular/poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular)
+
+[Chaptered narration for the PCB and granular bench](media/demo/pcb-granular/NARRATION.md).
+
 [52-second cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof) · [What OpenVertical is and how Nexus was used](media/demo/cinematic/NEXUS_AND_STORY.md)
 
 [![Panda arm tracking in the cinematic cut](media/demo/cinematic/cinematic-poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof)

@@ -70,6 +70,10 @@ runs/mounting-tab-*/
 runs/mounting_tab/cfd.log
 runs/mounting_tab/magnetics.json
 !runs/grille_study/*.step
+!runs/pcb_filter/dual_rc_project.zip
+runs/granular_study/raw/
+media/demo/pcb-granular/*.mp4
+media/demo/pcb-granular/review*.jpg
 
 # Local walkthrough recording used for the human-narrated submission take.
 media/demo/*.mp4

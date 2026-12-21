@@ -1,0 +1,37 @@
+;FFMETADATA1
+title=OpenVertical - PCB and granular engineering bench
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=6273
+title=01 Circuit and component values
+[CHAPTER]
+TIMEBASE=1/1000
+START=6273
+END=11818
+title=02 Footprints before routing
+[CHAPTER]
+TIMEBASE=1/1000
+START=11818
+END=20048
+title=03 Routed copper
+[CHAPTER]
+TIMEBASE=1/1000
+START=20048
+END=28211
+title=04 DRC and deliberate fault tests
+[CHAPTER]
+TIMEBASE=1/1000
+START=28211
+END=37607
+title=05 Granular sand replay
+[CHAPTER]
+TIMEBASE=1/1000
+START=37607
+END=43909
+title=06 Sand spread and height checks
+[CHAPTER]
+TIMEBASE=1/1000
+START=43909
+END=48609
+title=07 Newton Warp contact verification

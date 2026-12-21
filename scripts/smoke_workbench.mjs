@@ -33,10 +33,15 @@ assert.equal(grille.cases.length, 2);
 for (const name of ['cad.png', 'velocity.png', ...grille.cases.map((item) => item.file)]) {
   await request(artifact + 'grille_study/' + name, 'HEAD');
 }
-const robot = await read(artifact + 'panda_study/summary.json');
-assert.equal(robot.joints, 7);
-assert.ok(Number.isFinite(robot.rms_tracking_error_rad));
-await request(artifact + 'panda_study/replay.mp4', 'HEAD');
+const pcb = await read(artifact + 'pcb_filter/summary.json');
+assert.equal(pcb.after_route.unconnected_items, 0);
+await request(artifact + 'pcb_filter/dual_rc_project.zip', 'HEAD');
+await request(artifact + 'pcb_filter/routed.svg', 'HEAD');
+const sand = await read(artifact + 'granular_study/summary.json');
+assert.equal(sand.frame_count, 96);
+await request(artifact + 'granular_study/replay.mp4', 'HEAD');
+const contact = await read(artifact + 'newton_contact/summary.json');
+assert.ok(contact.passed && contact.trace.length > 0);
 const report = await read(artifact + 'verification_report.json');
 assert.ok(report.checks.length > 0);
 
@@ -66,4 +71,4 @@ await new Promise((resolve, reject) => {
   }, { once: true });
 });
 
-console.log(`PASS ${base.origin} · UI, API, 4 replays, CAD/CFD and robot artifacts, verification, WebSocket`);
+console.log(`PASS ${base.origin} · UI, API, replays, CAD/CFD, PCB, granular and contact artifacts, verification, WebSocket`);

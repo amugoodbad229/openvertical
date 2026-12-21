@@ -33,9 +33,11 @@ Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/REA
 
 ## Demo library
 
+[Watch the PCB and granular bench](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular): a fresh two-channel PCB from circuit and placement to routed copper and fault tests, followed by dry sand collapse and Newton/Warp rigid contact. Open **PCB Study**, **Granular**, or **Rigid Contact** in the workbench.
+
 [Watch the 52-second cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof) for the product in motion, or watch the longer engineering walkthrough below. [Project story and Nexus disclosure](media/demo/cinematic/NEXUS_AND_STORY.md).
 
-The **goal-to-results film** starts with a blank study, types the goal into the app, and records the actual two-candidate run. It also shows the [Panda arm study](runs/panda_study/README.md), saved physics replays, and the thirteen-check evidence. [Watch the 4:18 film](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) · [Narration and chapters](media/demo/goal-first/NARRATION.md).
+The earlier **goal-to-results film** starts with a blank study, types the goal into the app, and records the actual two-candidate run. It also includes the now-archived [Panda arm study](runs/panda_study/README.md), saved physics replays, and the thirteen-check evidence. [Watch the 4:18 film](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) · [Narration and chapters](media/demo/goal-first/NARRATION.md).
 
 [![A goal being typed into an empty OpenVertical study](media/demo/goal-first/goal-first-poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results)
 
@@ -71,9 +73,10 @@ The engineering stack combines:
 
 - **Mechanical design:** AgentCAD, build123d and CadQuery for parametric solid CAD, with BaratiLab skills for mechanical design checks.
 - **PCB:** KiCad and Kelvin for routing, design rules and connectivity, with kicad-happy for board audits, mounting points and loss estimates.
-- **Geometry and simulation:** Runout for clearance, wall thickness and disassembly checks; NVIDIA Warp for GPU structural and thermal analysis; OpenFOAM for airflow and heat conduction; MuJoCo for rigid-body contact.
+- **Geometry and simulation:** Runout for clearance, wall thickness and disassembly checks; NVIDIA Warp for GPU structural and thermal analysis; OpenFOAM for airflow and heat conduction; **Newton XPBD on Warp** for the current rigid-contact study. The old MuJoCo results are preserved as archive evidence.
 - **Aero, magnetics and RF:** NeuralFoil, AeroSandbox, Magpylib and scikit-rf, plus a native 2D FDTD check.
 - **STRING:** String_Agent for vibrating-string solver checks, and STRING World MPM/FEM with Newton for the bread tear, water pour, dam break and filament-contact runs.
+- **Granular flow:** The upstream STRING World sand case uses Warp MPM on CUDA. It is a separate run from the Newton rigid-contact check.
 - **Launch film:** Python with Pillow, NumPy and FFmpeg. The trailer uses synthesized sound effects, not narration.
 
 OpenVertical's original code is [MIT-licensed](LICENSE). The upstream engineering repositories are publicly available and keep their own licenses; some, such as STRING, specify terms by component. The [third-party notices](THIRD_PARTY_NOTICES.md) list licenses and terms, including the separate terms for hosted services and optional tools.

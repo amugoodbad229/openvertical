@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "openvertical") (type "KiCad") (uri "${KIPRJMOD}/openvertical.pretty") (options "") (descr "Reference study footprints")))

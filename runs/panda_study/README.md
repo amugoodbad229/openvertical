@@ -1,6 +1,6 @@
 # Panda arm joint-tracking study
 
-Open **Robot Study** in OpenVertical. The saved replay shows a scripted 8-second joint-position trajectory on a simulated seven-axis Franka Emika Panda, with no payload. The report includes RMS joint tracking error, peak simulated actuator torque and end-effector travel. This is not a physical robot test or a learned policy.
+**Archived MuJoCo example.** The saved replay shows a scripted 8-second joint-position trajectory on a simulated seven-axis Franka Emika Panda, with no payload. It is preserved for the earlier film and no longer appears as the current robot study tab. The current workbench uses the [Newton/Warp rigid-contact study](../newton_contact/README.md). Neither is a physical robot test or a learned policy.
 
 With the checked-in configuration, the measured values were **0.01296 rad RMS**, **31.96 N·m peak absolute joint actuator torque**, and **1.078 m** of end-effector travel.
 
