@@ -5,7 +5,7 @@
 ## Submit
 
 - **Project:** OpenVertical.
-- **Overview (under 180 characters):** OpenVertical helps engineers compare CAD, PCB and physics results in one workbench, so they can see which design passes and replay the simulations.
+- **Overview (under 180 characters):** OpenVertical is an AI engineer for hardware teams: it designs, routes, simulates and verifies CAD, PCB and physics in one workbench, so you see which design passes and why.
 - **Public repository:** https://github.com/amugoodbad229/openvertical
 - **Builder details:** List each contributor, choose Indie or Startup, and confirm the coding agent and Nexus model category (open only or open + closed). For this entry, the track is **Indie**, the coding agent was **Codex inside T3 Code**, and the Nexus option was **Nexus Auto through ChatGPT** under **Open + closed**. The builder used ChatGPT only and did not select individual models. Teams can have up to five builders. Each must register individually and receive approval.
 - **Eligibility:** The project must have started during the December 14–20 build period and used Nexus for meaningful work. Disclose any substantial prior work, what was built during the event, third-party contributions and material AI assistance. Do not assume a commit date proves when work began.

@@ -72,7 +72,7 @@ media/demo/cinematic/flat.err
 media/demo/cinematic/check_*.png
 media/demo/cinematic/ff_*.jpg
 media/demo/cinematic/verify-flat-montage.jpg
-submission/*.mp4
+media/demo-kit/*.mp4
 shots/
 !runs/string_world_mpm/
 runs/string_world_mpm/*
