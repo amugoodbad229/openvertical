@@ -31,6 +31,12 @@ Open **CAD Study → Mounting tab** to orbit the solid, download its STEP or STL
 
 Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/README.md): same openings, half the depth, with pressure drop and mesh checks for both designs.
 
+## Demo library
+
+[Watch the full 4:55 walkthrough](media/demo/openvertical_all_tasks_silent.mp4) or browse the [separate clip for every engineering task](DEMOS.md). The walkthrough is a silent visual track for narration; each task clip is 20 seconds and has its own heading, poster and direct MP4 link.
+
+[![OpenVertical all-task walkthrough](media/demo/tasks/00-introduction-poster.jpg)](media/demo/openvertical_all_tasks_silent.mp4)
+
 ## What was verified
 
 The December 20, 2026 local run passed **13 engineering checks and 498 assertions**. Open **Verification** in the app to review the checks.
