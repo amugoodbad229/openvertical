@@ -2,6 +2,8 @@
 
 A real-time screen recording of the actual OpenVertical workbench, captured at 1920×1080 with headless Chromium (Playwright `recordVideo`) while the app was driven through a live session. Nothing in this cut is animated or composited: it is the running product.
 
+**The product:** [OV-MTC](PRODUCT.md) — a bench-top multi-physics test cell (carrier, sensor board, cooling duct, intake grille, liquid path, powder cell, drop fixture and probe suite). The demo shows the workbench verifying its subsystems; PRODUCT.md maps each subsystem to its verified study and states what is still system design.
+
 ## What the recording shows
 
 1. **Chatbox opening.** `http://127.0.0.1:8000/?new=1` opens the draft study: “What do you want to check?” One goal is typed into the chatbox — design a quiet cooling module, split the work across PCB, structure, heat, airflow and electromagnetics — and saved with the run.
@@ -18,6 +20,7 @@ A real-time screen recording of the actual OpenVertical workbench, captured at 1
 
 - `openvertical_full_suite_real_demo_1080p.mp4` — the real capture (H.264, 1920×1080, silent; read [NARRATION.md](NARRATION.md) live over it).
 - `NARRATION.md` — narration script, about 600 words, reads in 4:00–4:20 at 140–150 wpm.
+- `PRODUCT.md` — OV-MTC system definition, architecture, subsystem-to-study map, test matrix and next build steps.
 - `contact_sheet.jpg` — frames pulled from the encoded video at each stage.
 - `thumbnail.jpg` — the chatbox opening frame.
 - `record_session.mjs` — the Playwright script that drove the session and recorded the video.
