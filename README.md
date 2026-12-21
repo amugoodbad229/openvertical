@@ -10,7 +10,7 @@ Run a reference study, inspect the evidence for each check, or replay a physics 
 
 [Download the full 36-second launch video with sound](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_share.mp4)
 
-[Explore the CAD study](runs/mounting_tab/README.md) · [Buildathon checklist](HACKATHON.md)
+[Explore the CAD study](runs/mounting_tab/README.md)
 
 ## Quick start: browse the saved studies
 
@@ -78,9 +78,3 @@ The engineering stack combines:
 - **Launch film:** Python with Pillow, NumPy and FFmpeg. The trailer uses synthesized sound effects, not narration.
 
 OpenVertical's original code is [MIT-licensed](LICENSE). The upstream engineering repositories are publicly available and keep their own licenses; some, such as STRING, specify terms by component. The [third-party notices](THIRD_PARTY_NOTICES.md) list licenses and terms, including the separate terms for hosted services and optional tools.
-
-## Buildathon disclosure
-
-For the Fireworks Ultra-fast Buildathon, the coding agent was **Codex inside T3 Code**. The Nexus model option was **Nexus Auto through ChatGPT**; the builder used ChatGPT only and did not select individual models. The builder has a **$20 ChatGPT subscription** and also reports a **Claude subscription for this month**. The builder reports that Nexus Auto handled model selection without hitting a quota limit, including at maximum settings. This is the builder's experience, not a guarantee of Nexus limits.
-
-Codex/T3 Code also assisted with implementation, tests, documentation and the separate launch trailer. Nexus usage evidence is submitted privately through the event portal; see the [buildathon checklist](HACKATHON.md) for the submission details.
