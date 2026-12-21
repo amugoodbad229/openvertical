@@ -33,6 +33,10 @@ assert.equal(grille.cases.length, 2);
 for (const name of ['cad.png', 'velocity.png', ...grille.cases.map((item) => item.file)]) {
   await request(artifact + 'grille_study/' + name, 'HEAD');
 }
+const robot = await read(artifact + 'panda_study/summary.json');
+assert.equal(robot.joints, 7);
+assert.ok(Number.isFinite(robot.rms_tracking_error_rad));
+await request(artifact + 'panda_study/replay.mp4', 'HEAD');
 const report = await read(artifact + 'verification_report.json');
 assert.ok(report.checks.length > 0);
 
@@ -62,4 +66,4 @@ await new Promise((resolve, reject) => {
   }, { once: true });
 });
 
-console.log(`PASS ${base.origin} · UI, API, 4 replays, CAD/CFD artifacts, verification, WebSocket`);
+console.log(`PASS ${base.origin} · UI, API, 4 replays, CAD/CFD and robot artifacts, verification, WebSocket`);

@@ -33,7 +33,13 @@ Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/REA
 
 ## Demo library
 
-[Watch the full 4:55 walkthrough](media/demo/openvertical_all_tasks_silent.mp4) or browse the [separate clip for every engineering task](DEMOS.md). The walkthrough is a silent visual track for narration; each task clip is 20 seconds and has its own heading, poster and direct MP4 link.
+The **goal-to-results film** starts with a blank study, types the goal into the app, and records the actual two-candidate run. It also shows the [Panda arm study](runs/panda_study/README.md), saved physics replays, and the thirteen-check evidence. [Watch the 4:18 film](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) · [Narration and chapters](media/demo/goal-first/NARRATION.md).
+
+[![A goal being typed into an empty OpenVertical study](media/demo/goal-first/goal-first-poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results)
+
+To try the opening workflow, choose **New study** in the workbench or open `http://127.0.0.1:8000/?new=1`. The written goal is saved with the run; the two cooling-duct candidates are predefined.
+
+[Watch the earlier 4:55 evidence reel](media/demo/openvertical_all_tasks_silent.mp4) or browse the [separate clip for every engineering task](DEMOS.md). These task clips show saved reference evidence.
 
 [![OpenVertical all-task walkthrough](media/demo/tasks/00-introduction-poster.jpg)](media/demo/openvertical_all_tasks_silent.mp4)
 

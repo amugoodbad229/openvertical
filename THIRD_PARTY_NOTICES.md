@@ -11,6 +11,7 @@ The root MIT license covers original OpenVertical source. This retains the repos
 | [BaratiLab mechanical skills](https://github.com/BaratiLab/mechanical-engineering-skills), [kicad-happy](https://github.com/aklofas/kicad-happy) | Separately installed engineering skills | MIT; see each repository |
 | [STRING](https://github.com/ExcitedButter/String) | STRING Agent solver tests and STRING World simulations | No repo-wide license. [FEM core](https://github.com/ExcitedButter/String/blob/main/String_World/FEM/LICENSE) is MIT, subject to component and asset notices. No blanket grant verified for MPM, AERO, String_Agent or Tactile; do not assume the FEM license covers them. |
 | [Newton](https://github.com/newton-physics/newton), [NVIDIA Warp](https://github.com/NVIDIA/warp), [MuJoCo](https://github.com/google-deepmind/mujoco) | Robotics, GPU kernels and contact | Apache-2.0; model assets and the CUDA driver have separate terms |
+| [Franka Emika Panda model from MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/370c43965323c0944b433b202aac5058b5f907a9/franka_emika_panda) | Robot-tracking study and rendered replay; no model meshes redistributed here | [Apache-2.0 model license](runs/panda_study/MODEL-LICENSE.txt) |
 | AeroSandbox, NeuralFoil | Aerodynamics | MIT |
 | Magpylib, scikit-rf, NumPy, SciPy | Magnetics, RF and numerical computing | BSD-3-Clause |
 | FastAPI, Pydantic, MCP SDK, Trimesh | Gateway, validation, MCP and mesh handling | MIT |

@@ -1,0 +1,11 @@
+{
+  "product": "Franka Emika Panda (MuJoCo Menagerie)",
+  "duration_s": 8.0,
+  "joints": 7,
+  "peak_joint_torque_nm": 31.957203971388708,
+  "rms_tracking_error_rad": 0.012956128934254928,
+  "max_rms_tracking_error_rad": 0.017936268932944505,
+  "end_effector_path_m": 1.0775053436043511,
+  "max_joint_deviation_rad": 0.2986290334663765,
+  "frames": 240
+}

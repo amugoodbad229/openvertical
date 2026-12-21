@@ -1,5 +1,7 @@
 # OpenVertical demo library
 
+**Start here:** [Goal to results, 4:18](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) opens on an empty study, shows the goal being typed and the comparison actually running, and then visits the CAD, grille and [Panda arm](runs/panda_study/README.md) studies. The long solver wait is sped up and labelled. The [narration guide](media/demo/goal-first/NARRATION.md) distinguishes the fresh run from saved evidence.
+
 The complete evidence walkthrough is [openvertical_all_tasks_silent.mp4](media/demo/openvertical_all_tasks_silent.mp4): **4:55, 1920 × 1080, 30 fps, H.264, no audio**. It covers all thirteen engineering checks in order. The timed narration is in [ALL_TASKS_NARRATION.md](media/demo/ALL_TASKS_NARRATION.md).
 
 [![Watch the full walkthrough](media/demo/tasks/00-introduction-poster.jpg)](media/demo/openvertical_all_tasks_silent.mp4)

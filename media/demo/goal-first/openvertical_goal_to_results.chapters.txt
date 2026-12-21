@@ -1,0 +1,32 @@
+00:00  Write the goal
+00:18  Run both variants
+00:36  Read the comparison
+00:46  Inspect geometry and gates
+00:53  Inspect multiphysics fields
+01:02  Mounting tab: CAD
+01:09  Mounting tab: structural
+01:15  Mounting tab: airflow
+01:21  Mounting tab: magnetics
+01:27  Grille pressure drop
+01:35  Full and half-depth geometry
+01:42  Panda in OpenVertical
+01:51  Panda simulation close-up
+01:59  Panda tracking metrics
+02:06  Bread tear
+02:11  Dam break
+02:15  Water pour
+02:19  Filament contact
+02:23  Check 01: cad design
+02:30  Check 02: cad analysis dfa
+02:37  Check 03: ecad coupling
+02:44  Check 04: thermal structural fea
+02:51  Check 05: aero magnetics rf
+02:58  Check 06: mesh convergence gci
+03:05  Check 07: string solver
+03:12  Check 08: parallel candidates
+03:19  Check 09: pcb routing drc
+03:26  Check 10: cfd heat transfer
+03:33  Check 11: fdtd electromagnetics
+03:40  Check 12: mujoco contact
+03:47  Check 13: string world
+03:54  Close

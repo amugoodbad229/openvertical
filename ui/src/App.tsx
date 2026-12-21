@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DetailInspectorModal } from "@/components/DetailInspectorModal";
 import { GrilleStudy } from "@/components/GrilleStudy";
+import { RobotStudy } from "@/components/RobotStudy";
 import { MountingTabStudy } from "@/components/MountingTabStudy";
 import { MissionSidebar } from "@/components/MissionSidebar";
 import { RunQueue } from "@/components/RunQueue";
-import { ChartScatter, Layers, GitBranch, Waves } from "@/lib/keyline";
+import { Box, ChartScatter, Layers, GitBranch, Waves } from "@/lib/keyline";
 import { SimulationCanvas } from "@/components/SimulationCanvas";
 import { StringLab } from "@/components/StringLab";
 import { SubscriptionModal } from "@/components/SubscriptionModal";
@@ -46,7 +47,8 @@ function readStoredProvider(): AuthProviderId {
 }
 
 export default function App() {
-  const [view, setView] = useState<"Workbench" | "CAD Study" | "Grille Study" | "Simulations" | "Data" | "Workflow">("Workbench");
+  const [view, setView] = useState<"Workbench" | "CAD Study" | "Grille Study" | "Robot Study" | "Simulations" | "Data" | "Workflow">("Workbench");
+  const [draft, setDraft] = useState(() => new URLSearchParams(window.location.search).get("new") === "1");
   const [system, setSystem] = useState<GpuSystemInfo | null>(null);
   const [systemError, setSystemError] = useState<string | null>(null);
   const [runs, setRuns] = useState<RunRecord[]>([]);
@@ -255,48 +257,63 @@ export default function App() {
     return runs.length > 0 ? runs[runs.length - 1].run_id : null;
   }, [inspectedRunId, runs]);
 
+  const isDraft = draft && view === "Workbench";
+  const showRunQueue = !isDraft && (view === "Workbench" || view === "Data" || view === "Workflow");
+  const openNewStudy = () => {
+    setInspectedRunId(null);
+    setView("Workbench");
+    setDraft(true);
+  };
+  const onAccepted: Parameters<typeof MissionSidebar>[0]["onAccepted"] = (response) => {
+    setDraft(false);
+    setMissionStatus((previous) => {
+      if (previous?.mission_id === response.mission_id || !response.mission_id) return previous;
+      return {
+        mission_id: response.mission_id, goal: response.goal, fidelity: response.fidelity,
+        provider: response.provider, status: "RUNNING", stage: "queued", progress: 2,
+        message: "Waiting for solver updates", active_run_id: null,
+        runs: { run_001: "QUEUED", run_002: "QUEUED" }, pareto_run: null,
+        execution: response.execution ?? "local_orchestrator", started_at: new Date().toISOString(), finished_at: null,
+      };
+    });
+  };
+
   return (
     <div className="ov-shell flex flex-col bg-ground text-ink">
       <div className="relative z-10 flex h-full min-h-0 flex-col">
         <TopNavBar
-          studyLabel={view === "Grille Study" ? "Ventilation grille" : view === "CAD Study" ? "Mounting tab" : undefined}
+          studyLabel={isDraft ? "New study" : view === "Robot Study" ? "Panda arm" : view === "Grille Study" ? "Ventilation grille" : view === "CAD Study" ? "Mounting tab" : undefined}
           system={system}
           systemError={systemError}
           provider={provider}
           onOpenProviders={() => setProvidersOpen(true)}
           verificationSummary={verificationReport?.summary ?? null}
           onOpenVerification={() => setVerificationOpen(true)}
-          runs={runs}
-          activeRunId={activeRunId}
+          runs={isDraft ? [] : runs}
+          activeRunId={isDraft ? null : activeRunId}
           wsConnected={wsConnected}
         />
 
-        <div className={"ov-grid min-h-0 flex-1" + (view === "Simulations" || view === "CAD Study" || view === "Grille Study" ? " ov-grid-string" : "")}>
-          <MissionSidebar provider={provider} missionStatus={missionStatus}
-            onAccepted={(response) => setMissionStatus((previous) => {
-              if (previous?.mission_id === response.mission_id || !response.mission_id) return previous;
-              return {
-                mission_id: response.mission_id, goal: response.goal, fidelity: response.fidelity,
-                provider: response.provider, status: "RUNNING", stage: "queued", progress: 2,
-                message: "Waiting for solver updates", active_run_id: null,
-                runs: { run_001: "QUEUED", run_002: "QUEUED" }, pareto_run: null,
-                execution: response.execution ?? "local_orchestrator", started_at: new Date().toISOString(), finished_at: null,
-              };
-            })} />
+        <div className={isDraft ? "grid min-h-0 flex-1 grid-cols-1" : "ov-grid min-h-0 flex-1" + (!showRunQueue ? " ov-grid-string" : "")}>
+          {!isDraft && <MissionSidebar provider={provider} missionStatus={missionStatus} onAccepted={onAccepted} />}
           <main className="ov-center flex min-h-0 min-w-0 flex-col">
             <nav className="ov-pane-header justify-start gap-1 p-1.5 overflow-x-auto" aria-label="Study views">
-              {([["Workbench", Layers], ["CAD Study", Layers], ["Grille Study", Layers], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
+              {([["Workbench", Layers], ["CAD Study", Layers], ["Grille Study", Layers], ["Robot Study", Box], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
                 <button key={label} type="button" aria-pressed={view === label} onClick={() => setView(label)}
                   className={"flex h-7 shrink-0 items-center gap-1.5 rounded px-2.5 text-[11px] " +
                     (view === label ? "bg-surface-3 text-ink" : "text-ink-3 hover:bg-surface-2")}>
                   <Icon className="size-3.5" />{label}
                 </button>
               ))}
+              {!isDraft && <button type="button" onClick={openNewStudy} disabled={missionStatus?.status === "RUNNING"}
+                className="ml-auto shrink-0 rounded border border-line px-2.5 py-1 text-[11px] text-ink-2 hover:bg-surface-2 disabled:opacity-50">New study</button>}
             </nav>
-            {view === "Workbench" && <SimulationCanvas runs={missionStatus?.status === "RUNNING" ? runs.filter((run) => missionStatus.runs[run.run_id] === run.status) : runs} activeRunId={activeRunId}
+            {isDraft && <MissionSidebar draft provider={provider} missionStatus={missionStatus} onAccepted={onAccepted} />}
+            {view === "Workbench" && !isDraft && <SimulationCanvas runs={missionStatus?.status === "RUNNING" ? runs.filter((run) => missionStatus.runs[run.run_id] === run.status) : runs} activeRunId={activeRunId}
               onInspectRun={handleInspectRun} wsConnected={wsConnected} missionStatus={missionStatus} />}
             {view === "CAD Study" && <MountingTabStudy />}
             {view === "Grille Study" && <GrilleStudy />}
+            {view === "Robot Study" && <RobotStudy />}
             {view === "Simulations" && <StringLab onOpenVerification={() => setVerificationOpen(true)} />}
             {view === "Data" && <div className="min-h-0 flex-1 overflow-y-auto">
               <TradeoffDock runs={runs} activeRunId={activeRunId} onInspectRun={handleInspectRun} />
@@ -304,7 +321,7 @@ export default function App() {
             {view === "Workflow" && <WorkflowStrip runs={runs} missionStatus={missionStatus}
               onOpenVerification={() => setVerificationOpen(true)} verificationSummary={verificationReport?.summary ?? null} />}
           </main>
-          {view !== "Simulations" && view !== "CAD Study" && view !== "Grille Study" && <RunQueue runs={runs} mission={missionStatus} selected={activeRunId} onInspect={handleInspectRun} />}
+          {showRunQueue && <RunQueue runs={runs} mission={missionStatus} selected={activeRunId} onInspect={handleInspectRun} />}
         </div>
       </div>
 

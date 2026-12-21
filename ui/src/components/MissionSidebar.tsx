@@ -7,6 +7,7 @@ interface MissionSidebarProps {
   provider: AuthProviderOption;
   missionStatus: MissionStatus | null;
   onAccepted: (response: MissionResponse) => void;
+  draft?: boolean;
 }
 
 const missionStages: Record<string, string> = {
@@ -26,9 +27,9 @@ function describeMission(mission: MissionStatus): string {
   return missionStages[mission.stage] ?? "Running the engineering checks.";
 }
 
-export function MissionSidebar({ provider, missionStatus, onAccepted }: MissionSidebarProps) {
+export function MissionSidebar({ provider, missionStatus, onAccepted, draft = false }: MissionSidebarProps) {
   const preset = PRESET_MISSIONS[0];
-  const [goal, setGoal] = useState(preset.goal);
+  const [goal, setGoal] = useState(draft ? "" : missionStatus?.goal ?? preset.goal);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = missionStatus?.status === "RUNNING";
@@ -51,6 +52,35 @@ export function MissionSidebar({ provider, missionStatus, onAccepted }: MissionS
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (draft) {
+    return (
+      <section className="grid flex-1 place-items-center overflow-auto p-6">
+        <form className="w-full max-w-2xl space-y-5" onSubmit={(e) => { e.preventDefault(); void launch(); }}>
+          <div>
+            <p className="ov-kicker mb-2">NEW STUDY</p>
+            <h1 className="text-3xl font-semibold tracking-tight">What do you want to check?</h1>
+            <p className="mt-2 text-sm text-ink-3">Write the goal, then run the cooling-duct comparison.</p>
+          </div>
+          <div className="rounded-xl border border-line-strong bg-surface-1 p-4 focus-within:border-copper">
+            <label className="text-xs font-medium text-ink-2" htmlFor="study-goal">Study goal</label>
+            <textarea id="study-goal" value={goal} onChange={(e) => setGoal(e.target.value)} rows={4}
+              maxLength={2000} required placeholder="Describe what the design should achieve…"
+              className="mt-2 w-full resize-y bg-transparent text-base leading-relaxed text-ink focus:outline-none" />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+              <p className="max-w-xs text-xs text-ink-3">The goal is recorded with the run. The comparison uses two predefined candidates.</p>
+              <button type="submit" disabled={!goal.trim() || submitting || running}
+                className="flex items-center gap-2 rounded-md bg-copper px-4 py-2 text-xs font-semibold text-[#111119] disabled:opacity-50">
+                {submitting ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
+                {submitting ? "Starting study" : "Run two candidates"}
+              </button>
+            </div>
+          </div>
+          {error && <p role="alert" className="text-sm text-fail">{error}</p>}
+        </form>
+      </section>
+    );
   }
 
   return (
