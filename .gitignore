@@ -69,6 +69,9 @@ media/launch/demo5/*.err
 media/launch/demo5/stills/
 media/demo/cinematic/flat.log
 media/demo/cinematic/flat.err
+media/demo/cinematic/check_*.png
+media/demo/cinematic/ff_*.jpg
+media/demo/cinematic/verify-flat-montage.jpg
 shots/
 !runs/string_world_mpm/
 runs/string_world_mpm/*
