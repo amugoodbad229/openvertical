@@ -68,3 +68,7 @@ runs/mounting-tab-*/
 runs/mounting_tab/cfd.log
 runs/mounting_tab/magnetics.json
 !runs/grille_study/*.step
+
+# Local walkthrough recording used for the human-narrated submission take.
+media/demo/*.mp4
+media/demo/walkthrough_*.jpg
