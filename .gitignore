@@ -80,6 +80,8 @@ media/demo/all_tasks_contact_sheet.jpg
 # Raw source and local renders for the goal-first film; public master is a release asset.
 media/demo/goal-first/*.mp4
 media/demo/goal-first/review*.jpg
+media/demo/cinematic/*.mp4
+media/demo/cinematic/review*.jpg
 media/demo/go1_test.png
 media/demo/panda_test.png
 runs/panda_study/frames/

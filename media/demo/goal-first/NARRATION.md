@@ -2,6 +2,8 @@
 
 **4:18 · silent · actual screen recording plus saved evidence cutaways.** Narrate in your own voice. Open directly in the normal app with **New study**, or use `http://127.0.0.1:8000/?new=1` when recording a fresh take.
 
+For the longer project explanation and Nexus disclosure, see [the project story](../cinematic/NEXUS_AND_STORY.md).
+
 | Time | What is on screen | Suggested narration |
 | --- | --- | --- |
 | 0:00–0:18 | Empty goal → typed brief | “I’m Ayman Khan, a mechanical engineer from Bangladesh. I’m doing my master’s in robotics, focused on embodied AI systems, at Ritsumeikan University in Japan. I built OpenVertical to make engineering trade-offs easier to see.” |

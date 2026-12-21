@@ -33,6 +33,8 @@ Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/REA
 
 ## Demo library
 
+[Watch the 52-second cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof) for the product in motion, or watch the longer engineering walkthrough below. [Project story and Nexus disclosure](media/demo/cinematic/NEXUS_AND_STORY.md).
+
 The **goal-to-results film** starts with a blank study, types the goal into the app, and records the actual two-candidate run. It also shows the [Panda arm study](runs/panda_study/README.md), saved physics replays, and the thirteen-check evidence. [Watch the 4:18 film](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) · [Narration and chapters](media/demo/goal-first/NARRATION.md).
 
 [![A goal being typed into an empty OpenVertical study](media/demo/goal-first/goal-first-poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results)
