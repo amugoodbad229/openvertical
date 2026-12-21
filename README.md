@@ -4,15 +4,11 @@
 
 Run a reference study, inspect the evidence for each check, or replay a physics simulation in the browser. OpenVertical is your AI engineer by your side — from goal to finish.
 
-## Watch
+## Launch video
 
-[![OpenVertical launch video — click to watch the 36-second launch film](media/showcase/launch_video_poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/showreel)
+[![Watch the OpenVertical launch video](media/showcase/launch_video_poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_share.mp4)
 
-**▶ [Launch video](https://github.com/amugoodbad229/openvertical/releases/tag/showreel)** — 36 s, 1080p60, original score. Opens with the test-suite commands typed live. [Share copy, 16 MB](media/showcase/openvertical_terminal_launch_showreel_share.mp4) · [Release master, 170 MB](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_1080p60.mp4)
-
-[![OpenVertical real full-suite demo — click to watch the working workbench](media/showcase/real_demo_poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/demo-kit)
-
-**▶ [Full-suite real demo](https://github.com/amugoodbad229/openvertical/releases/tag/demo-kit)** — 4:24 real-time capture of the working app (chatbox → docked brief → CAD, PCB, grille, simulations, verification, granular, contact). Also in the kit: 2:56 sped-up cut, flat 52 s trailer, [narration](media/demo-kit/NARRATION.md), [product dossier](media/demo-kit/PRODUCT.md).
+[Watch the 36-second launch video](https://github.com/amugoodbad229/openvertical/releases/download/showreel/openvertical_showreel_share.mp4) · [Full-resolution master](https://github.com/amugoodbad229/openvertical/releases/tag/showreel)
 
 [Explore the CAD study](runs/mounting_tab/README.md) · [Buildathon checklist](HACKATHON.md)
 
@@ -43,25 +39,11 @@ Open **CAD Study → Mounting tab** to orbit the solid, download its STEP or STL
 
 Open **Grille Study** for a [50% chord airflow comparison](runs/grille_study/README.md): same openings, half the depth, with pressure drop and mesh checks for both designs.
 
-## Demo library
+## Engineering demos
 
-[Watch the real full-suite demo](https://github.com/amugoodbad229/openvertical/releases/tag/full-suite-demo): a real-time capture of the working workbench on **OV-MTC**, a bench-top multi-physics test cell. Start at the chatbox, type one goal, hit **Run** — the chat docks to a narrow brief on the left while the workbench, CAD, PCB, grille, simulations, verification and physics benches run on the right. [Product dossier](media/launch/demo5/real/PRODUCT.md) · [Narration script](media/launch/demo5/real/NARRATION.md) · [Capture notes](media/launch/demo5/real/README.md).
-
-[Watch the 36-second launch showreel](https://github.com/amugoodbad229/openvertical/releases/tag/showreel): flat motion graphics drawn in code, not screenshots. Real test suites are typed in the terminal, then the dual-channel RC filter is routed and deliberately shorted, the mounting tab is meshed and loaded, 3,989 granular particles collapse, the XPBD contact drop lands on the beat, and the verification tiles stamp to 13/13 — all scored to an original 120 BPM track. [How it is made and claim sources](media/launch/showreel/README.md) · [Shot list](media/launch/showreel/SHOT_LIST.md).
-
-[Watch the PCB and granular bench](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular): a fresh two-channel PCB from circuit and placement to routed copper and fault tests, followed by dry sand collapse and Newton/Warp rigid contact. Open **PCB Study**, **Granular**, or **Rigid Contact** in the workbench.
-
-[Watch the 52-second flat cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-flat): every screen shown straight to the viewer — no tilted angles — cut from the current real recording that says **Run**. The earlier oblique `cinematic-proof` cut is superseded. [Cut notes](media/demo/cinematic/FLAT_CUT.md) · [Project story and Nexus disclosure](media/demo/cinematic/NEXUS_AND_STORY.md).
-
-The earlier **goal-to-results film** starts with a blank study, types the goal into the app, and records the actual two-candidate run. It also includes the now-archived [Panda arm study](runs/panda_study/README.md), saved physics replays, and the thirteen-check evidence. [Watch the 4:18 film](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) · [Narration and chapters](media/demo/goal-first/NARRATION.md).
-
-[![A goal being typed into an empty OpenVertical study](media/demo/goal-first/goal-first-poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results)
-
-To try the opening workflow, choose **New study** in the workbench or open `http://127.0.0.1:8000/?new=1`. The written goal is saved with the run; the two cooling-duct candidates are predefined.
-
-[Watch the earlier 4:55 evidence reel](media/demo/openvertical_all_tasks_silent.mp4) or browse the [separate clip for every engineering task](DEMOS.md). These task clips show saved reference evidence.
-
-[![OpenVertical all-task walkthrough](media/demo/tasks/00-introduction-poster.jpg)](media/demo/openvertical_all_tasks_silent.mp4)
+- [Workbench walkthrough](https://github.com/amugoodbad229/openvertical/releases/tag/full-suite-demo): enter a study goal, run the cooling-duct comparison, and explore the workbench's CAD, PCB, airflow, and physics views. The walkthrough includes saved reference studies.
+- [PCB and physics bench](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular): board layout and fault checks, dry-sand collapse, and rigid contact.
+- [Engineering task videos](DEMOS.md): individual clips and supporting evidence.
 
 ## What was verified
 
