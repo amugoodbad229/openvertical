@@ -55,10 +55,12 @@ runs/string_world_mpm/*
 runs/string_world_mpm/*/*
 !runs/string_world_mpm/*/*.gif
 !runs/string_world_mpm/*/*_contact_sheet.png
+!runs/string_world_mpm/*/summary.json
 !runs/string_world_filament/
 runs/string_world_filament/*
 !runs/string_world_filament/filament_contact.gif
 !runs/string_world_filament/filament_contact_sheet.png
+!runs/string_world_filament/summary.json
 
 # Keep the small reference CAD artifacts, not transient solver jobs.
 !runs/mounting_tab/mounting_tab.step

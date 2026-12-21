@@ -11,7 +11,6 @@ export const API_BASE: string = import.meta.env.VITE_API_BASE ?? "";
 export const WS_URL: string = (() => {
   const fromEnv = import.meta.env.VITE_WS_URL as string | undefined;
   if (fromEnv) return fromEnv;
-  if (import.meta.env.DEV) return "ws://localhost:8000/ws/stream";
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
   return protocol + "//" + window.location.host + "/ws/stream";
 })();

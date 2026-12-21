@@ -12,10 +12,13 @@ export default defineConfig({
     },
   },
   server: {
+    host: '127.0.0.1',
     port: 5173,
+    strictPort: true,
     proxy: {
-      '/api': { target: 'http://localhost:8000', changeOrigin: true },
-      '/artifacts': { target: 'http://localhost:8000', changeOrigin: true },
+      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+      '/artifacts': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+      '/ws/stream': { target: 'ws://127.0.0.1:8000', ws: true },
     },
   },
 })

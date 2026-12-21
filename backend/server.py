@@ -31,7 +31,10 @@ def sync_ledger() -> list[dict]:
                 runs.append(json.loads(m_file.read_text()))
             except Exception:
                 pass
-    (RUNS_DIR / "ledger.json").write_text(json.dumps(runs, indent=2))
+    # A fresh checkout has no generated run folders. Don't overwrite the
+    # bundled ledger with an empty list just because a viewer opened the app.
+    if runs:
+        (RUNS_DIR / "ledger.json").write_text(json.dumps(runs, indent=2))
     return runs
 
 
@@ -235,3 +238,10 @@ async def ws_stream(ws: WebSocket):
             await ws.receive_text()
     except WebSocketDisconnect:
         clients.discard(ws)
+
+
+# Optional single-server mode for a production build. Register last so the
+# existing API, artifact mounts and WebSocket keep their own routes.
+UI_DIST = RUNS_DIR.parent / "ui" / "dist"
+if (UI_DIST / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=UI_DIST, html=True), name="workbench")

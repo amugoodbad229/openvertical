@@ -179,7 +179,7 @@ export default function App() {
     };
   }, [verificationOpen]);
 
-  // Live WebSocket stream: ws://localhost:8000/ws/stream (dev) or same-origin /ws/stream.
+  // Same-origin in both development (Vite proxy) and the built workbench.
   useEffect(() => {
     let disposed = false;
     let socket: WebSocket | null = null;

@@ -1,0 +1,14 @@
+{
+  "engine": "STRING World MPM + Newton bench (Warp 1.16.0, CUDA 12.9, RTX 3060 6 GB)",
+  "scene": "bread tear / scripted grasp",
+  "frames": 255,
+  "particles": 1484,
+  "grid": "64^3",
+  "contact_frame": 102,
+  "major_fragments_final": 2,
+  "max_separation_m": 0.4628567581740966,
+  "min_table_clearance_m": 0.0049003796577453615,
+  "damaged_particles": 775,
+  "gif_bytes": 1168194,
+  "contact_sheet_bytes": 107550
+}

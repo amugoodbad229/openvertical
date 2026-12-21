@@ -1,0 +1,11 @@
+{
+  "engine": "STRING World MPM (Warp 1.16.0, CUDA 12.9, RTX 3060 6 GB)",
+  "scene": "fluid dam break",
+  "frames": 61,
+  "particles": 15058,
+  "grid": "100^3",
+  "dt_s": 0.00016666666666666666,
+  "substeps": 200,
+  "gif_bytes": 509054,
+  "contact_sheet_bytes": 127734
+}

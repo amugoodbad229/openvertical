@@ -4,21 +4,22 @@ OpenVertical is a local workbench for engineers who need to compare CAD, PCB, an
 
 [Explore the CAD study](runs/mounting_tab/README.md) · [Buildathon checklist](HACKATHON.md)
 
-## Try the workbench
+## Quick start: browse the saved studies
 
-Install Git, [uv](https://docs.astral.sh/uv/) and Node.js 24 with npm. The gateway uses Python 3.14; uv manages Python and the separate solver environments.
+Install [Git](https://git-scm.com/install), [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js 24](https://nodejs.org/en/download) with npm. Open PowerShell on Windows or a terminal on macOS/Linux. Use these same commands on all three:
 
 ```sh
 git clone https://github.com/amugoodbad229/openvertical.git
 cd openvertical
-uv sync --project backend
+uv sync --locked --project backend --python 3.14
 npm --prefix ui ci
-uv run --project backend uvicorn backend.server:app --port 8000
+npm --prefix ui run build
+uv run --locked --project backend uvicorn backend.server:app --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal, run `npm --prefix ui run dev` and open `http://localhost:5173`. Select **Simulations** to play, pause, scrub, step through, or change the playback speed of four saved runs. Playback uses included frames; it does not rerun the solver or require an API key.
+Open **http://127.0.0.1:8000** and select **CAD Study**, **Grille Study**, **Simulations** or **Verification**. These tabs use bundled results. **No NVIDIA GPU, Docker, solver checkout, API key or paid subscription is needed to browse them.** On a fresh clone, the live mission board has no locally generated candidates until you run one.
 
-[Developer setup and verification evidence](docs/engineering-setup.md).
+In a second terminal, run `node scripts/smoke_workbench.mjs` to check the server and bundled assets. The [setup and hardware guide](docs/engineering-setup.md) covers Windows, macOS and Linux, solver reruns, developer mode and troubleshooting.
 
 ## Try the CAD study
 
@@ -46,6 +47,8 @@ The December 20, 2026 local run passed **13 engineering checks and 498 assertion
 
 These checks apply to the recorded cases, not to arbitrary designs. The baseline intentionally misses design targets. PCB DRC is not fabrication sign-off; the flow and conduction cases are not a coupled multi-region heat-transfer model; high-resolution material simulations and the snowball case were not verified.
 
+The build and reference runs used an **Acer Nitro AN515-45 laptop** with **Windows 11 Home**, an **AMD Ryzen 5 5600H** (6 cores / 12 threads), **16 GB-class RAM** (15.4 GiB reported by Windows) and an **NVIDIA RTX 3060 Laptop GPU with 6 GB VRAM**. See the [hardware guide](docs/engineering-setup.md#hardware) for recommendations by task.
+
 ## How OpenVertical is built
 
 The interface is a React and TypeScript app built with Vite, with Three.js for the 3D viewer and Keyline Icons for interface icons. A Python FastAPI gateway connects it to isolated solver environments and writes each result to disk for inspection.
@@ -59,7 +62,7 @@ The engineering stack combines:
 - **STRING:** String_Agent for vibrating-string solver checks, and STRING World MPM/FEM with Newton for the bread tear, water pour, dam break and filament-contact runs.
 - **Launch film:** Python with Pillow, NumPy and FFmpeg. The trailer uses synthesized sound effects, not narration.
 
-The [third-party notices](THIRD_PARTY_NOTICES.md) list licenses and terms. Upstream projects keep their own licenses; the repository's MIT license covers original OpenVertical code.
+OpenVertical's original code is [MIT-licensed](LICENSE). The upstream engineering repositories are publicly available and keep their own licenses; some, such as STRING, specify terms by component. The [third-party notices](THIRD_PARTY_NOTICES.md) list licenses and terms, including the separate terms for hosted services and optional tools.
 
 ## Buildathon disclosure
 

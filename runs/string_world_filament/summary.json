@@ -1,0 +1,10 @@
+{
+  "engine": "STRING World FEM filament_contact (CPU pybind11/C++17)",
+  "frames": 60,
+  "nodes": 28,
+  "dt_s": 0.001388888888888889,
+  "pull_max_tension_mn": 0.04682025450109237,
+  "pull_final_x_mm": 2.000000091832353,
+  "pull_final_z_mm": 9.999999998071662,
+  "finite": true
+}

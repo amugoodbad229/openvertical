@@ -1,0 +1,9 @@
+{
+  "engine": "STRING World MPM (Warp 1.16.0, CUDA 12.9, RTX 3060 6 GB)",
+  "scene": "water pour from test tube",
+  "frames": 61,
+  "particles": 57796,
+  "grid": "80^3",
+  "gif_bytes": 917385,
+  "contact_sheet_bytes": 84082
+}
