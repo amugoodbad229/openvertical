@@ -1,5 +1,7 @@
 # OpenVertical
 
+> Work in progress
+
 **OpenVertical is an AI engineer for hardware teams: it designs, routes, simulates and verifies CAD, PCB and physics in one workbench, so you see which design passes and why.**
 
 Run a reference study, inspect the evidence for each check, or replay a physics simulation in the browser. OpenVertical is your AI engineer by your side — from goal to finish.
