@@ -1,10 +1,12 @@
 # OpenVertical 2026 Launch Film (Cinetic / Remotion 4)
 
-Standalone Remotion 4 launch-film package built with the Cinetic 2 motion kit (`1920×1080`, `30 fps`, `990` frames = `33.0 s`, locked to a `128 BPM` electronic music bed).
+Standalone Remotion 4 launch-film package built with the Cinetic 2 motion kit (`1920×1080`, `30 fps`, `1,350` frames = `45.0 s`, locked to a `128 BPM` electronic music bed and MIT-licensed Tonette UI/cinematic sound effects).
+
+Every UI screen is a 1:1 React/SVG rebuild of OpenVertical's real `ui/src/` components (`Bench.tsx`, `clikit.ts`, `App.tsx`, `Composer.tsx`, `Models.tsx`, `Chat.tsx`, `Stage.tsx`, `Canvas.tsx`, `Simulations.tsx`, `TradeoffDock.tsx`, and `Data.tsx`) using OpenVertical's own `Geist Variable` / `Geist Mono Variable` fonts, Bloub characters, and real saved NACA 0012 verification data (`naca0012Data.ts`).
 
 ## Single Timing Source
 
-Every beat, camera keyframe, transition join (`JOINS`), and sound cue reads its exact frame from `T` in [`src/films/main/tokens.ts`](src/films/main/tokens.ts). Visual hits and audio transients stay locked across edits.
+Every beat, camera keyframe, transition join (`JOINS`), and sound cue reads its exact frame from `T` in [`src/films/main/tokens.ts`](src/films/main/tokens.ts).
 
 ## Commands
 
@@ -18,13 +20,8 @@ node scripts/frames.mjs render                  # fast 960x540 motion preview
 node scripts/frames.mjs check out/main-preview.mp4
 node scripts/frames.mjs final                   # 1920x1080 H.264 CRF 16 + normalized AAC
 node scripts/frames.mjs check out/main.mp4      # final motion, framing & loudness check
-node scripts/frames.mjs joins --file out/main.mp4
+node scripts/frames.mjs joins --file out/main.mp4 --at 108+16,270+18,472+10,662+11
+node scripts/frames.mjs joins --file out/main.mp4 --at 736,950+20,1235+11,1279
 ```
 
-> Rendered MP4s (`out/`), third-party music/SFX (`public/music/`, `public/sfx/`), and raw GPU footage plates (`public/footage/`) are gitignored. Re-fetch licensed audio via `scripts/sfx.mjs` (sources listed in [`CREDITS.md`](CREDITS.md)) and re-render the 3D GPU clips via [`../../../scripts/render_keynote_motion.py`](../../../scripts/render_keynote_motion.py).
-
-## Claim Sources & Methodology
-
-- **Hardware build & closed-loop clearance catch (`−0.045 mm` → `+0.150 mm`, `26` parts, `45` automated checks pass, `4` bench checks flagged):** Desk Press Dimmer run (`assembly.glb`, `pcb.glb`, and workflow state captured from the live OpenVertical app).
-- **NACA 0012 five-equation convergence & three-grid GCI (`15/15` converged, `0/15` pressure flags, `7.27`-decade drop, `5/5` lift GCI pass, `1/5` drag GCI pass, `4/5` drag GCI miss against the `1.5%` gate):** [`../../../benchmarks/validation/airfoil_followup.json`](../../../benchmarks/validation/airfoil_followup.json) and [`../../../benchmarks/AIRFOIL_FOLLOWUP.md`](../../../benchmarks/AIRFOIL_FOLLOWUP.md).
-- **Full validation caveats & scope limits:** Kept outside the film in [`../../../benchmarks/VALIDATION_REPORT.md`](../../../benchmarks/VALIDATION_REPORT.md).
+> Rendered MP4s (`out/`), third-party audio (`public/music/`, `public/sfx/`), and raw GPU footage plates (`public/footage/`) are gitignored. See [`CREDITS.md`](CREDITS.md) for all audio licenses and visual data provenance.

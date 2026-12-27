@@ -132,7 +132,7 @@ benchmarks/papers_paywalled/
 runs/ovflow_gpu_*/
 runs/gpu_cfd_refs/
 
-# Large local video renders (public master hosted on GitHub Releases) and retired external plot
+# Large local video renders and retired external plot
 media/launch/cinetic_2026/
 media/launch/cinetic-film/node_modules/
 media/launch/cinetic-film/out/
