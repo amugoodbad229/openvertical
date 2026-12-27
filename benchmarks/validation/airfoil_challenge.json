@@ -1,0 +1,26 @@
+{
+  "purpose": "Secondary test of subsonic section lift and drag screening at previously unused conditions",
+  "historical_source": "Ladson NASA TM 4074 Table XI, printed page 21, PDF page 23, No. 120 grit",
+  "geometry": "NACA 0012",
+  "mach": 0.15,
+  "trip_chords": 0.05,
+  "absolute_screen": {"lift": 0.05, "drag": 0.001},
+  "rationale": "Provisional half-separations for screening options that differ by 0.10 in lift or 0.002 in drag. These values are engineering assumptions and have no authority approval.",
+  "points": [
+    [3950000, 2.09, 0.2165, 0.00867],
+    [3950000, 4.09, 0.4336, 0.00872],
+    [3950000, 6.05, 0.6448, 0.00924],
+    [3950000, 8.19, 0.8703, 0.01100],
+    [3950000, 10.08, 1.0623, 0.01272],
+    [6000000, 2.15, 0.2236, 0.00823],
+    [6000000, 4.11, 0.4397, 0.00879],
+    [6000000, 6.01, 0.6487, 0.00842],
+    [6000000, 8.08, 0.8701, 0.00995],
+    [6000000, 10.10, 1.0775, 0.01175],
+    [8900000, 1.97, 0.2050, 0.00776],
+    [8900000, 4.01, 0.4329, 0.00765],
+    [8900000, 6.13, 0.6659, 0.00823],
+    [8900000, 8.21, 0.8920, 0.00929],
+    [8900000, 10.08, 1.0852, 0.01108]
+  ]
+}

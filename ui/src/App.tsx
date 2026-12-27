@@ -1,355 +1,188 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { DetailInspectorModal } from "@/components/DetailInspectorModal";
-import { GrilleStudy } from "@/components/GrilleStudy";
-import { GranularStudy, PcbFilterStudy, RigidContactStudy } from "@/components/EngineeringBench";
-import { MountingTabStudy } from "@/components/MountingTabStudy";
-import { MissionSidebar } from "@/components/MissionSidebar";
-import { RunQueue } from "@/components/RunQueue";
-import { Box, ChartScatter, Layers, GitBranch, Waves } from "@/lib/keyline";
-import { SimulationCanvas } from "@/components/SimulationCanvas";
-import { StringLab } from "@/components/StringLab";
-import { SubscriptionModal } from "@/components/SubscriptionModal";
-import { TopNavBar } from "@/components/TopNavBar";
-import { TradeoffDock } from "@/components/TradeoffDock";
-import { VerificationDrawer } from "@/components/VerificationDrawer";
-import { WorkflowStrip } from "@/components/WorkflowStrip";
-import {
-  API_BASE,
-  AUTH_PROVIDERS,
-  DEFAULT_PROVIDER_ID,
-  WS_URL,
-  getProvider,
-} from "@/lib/studio";
-import type {
-  AuthProviderId,
-  GpuSystemInfo,
-  LedgerUpdateMessage,
-  MissionStatus,
-  MissionStatusMessage,
-  ProviderListResponse,
-  ProviderRoutingInfo,
-  RunRecord,
-  VerificationReport,
-} from "@/types/simulation";
+import { useEffect, useState } from "react";
+import { BrandMark } from "@/components/BrandMark";
+import { Bench, Crew, Maker } from "@/components/studio/Bench";
+import { Chat, type Tab } from "@/components/studio/Chat";
+import { Composer } from "@/components/studio/Composer";
+import { Learn } from "@/components/studio/Learn";
+import type { Worker } from "@/components/studio/Models";
+import { MotionPage } from "@/components/studio/Motion";
+import { RunStatus } from "@/components/studio/Status";
+import { Stage } from "@/components/studio/Stage";
+import { atWork, Bot, ORDER, STAGE } from "@/components/studio/stages";
+import { Team } from "@/components/studio/Team";
+import { UsagePage } from "@/components/studio/Usage";
+import { busy, checkState, coming, goalNote, installing, newer, RUNS_URL, TOOLBOX_URL, update, updateTools, useAgents, useModels, usePoll, useKept, useSaved, type Detail, type Kit, type Model, type Run } from "@/lib/api";
+import { ChartColumn, Download, History, Loader2, PanelLeft, PersonWalking, Search, Settings, SquarePen, Undo } from "@/lib/keyline";
 
-const PROVIDER_STORAGE_KEY = "openvertical.provider";
+const BAR: Record<string, string> = { passed: "bg-pass", failed: "bg-fail", needs_physical_test: "bg-warn" };
+const toggle = "flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-ink-3 hover:bg-surface-2 hover:text-ink aria-pressed:text-ink";
+const corner = "flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-2 hover:text-ink aria-pressed:bg-surface-2 aria-pressed:text-ink";
 
-function readStoredProvider(): AuthProviderId {
-  try {
-    const stored = window.localStorage.getItem(PROVIDER_STORAGE_KEY);
-    if (stored && AUTH_PROVIDERS.some((provider) => provider.id === stored)) {
-      return stored as AuthProviderId;
-    }
-  } catch {
-    /* storage unavailable */
-  }
-  return DEFAULT_PROVIDER_ID;
+/** Only there when the app or one of its tools has a newer version. The app comes first: it brings its tools along. */
+function UpdateIcon({ tools }: { tools: Kit[] }) {
+  const [app, setApp] = useState<Awaited<ReturnType<typeof update>>>(null), [going, setGoing] = useState(false);
+  useEffect(() => { void update().then(setApp).catch(() => {}); }, []);
+  const names = newer(tools);
+  useEffect(() => { if (!names) setGoing(false); }, [names]);
+  if (app) return <a href={app.url} target="_blank" rel="noreferrer" aria-label={`Get version ${app.version}`} title={`Get version ${app.version}`} className={corner + " text-copper"}><Download size={16} /></a>;
+  return names && <button type="button" disabled={going} aria-label={going ? `Updating ${names}` : `Update ${names}`} title={going ? `Updating ${names}. Waits for runs to finish.` : `Update ${names}`} className={corner + " text-copper"}
+    onClick={() => { setGoing(true); void updateTools().catch(() => setGoing(false)); }}>{going ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}</button>;
+}
+
+function NewGoal({ worker, waiting, progress, onStarted }: { worker: Worker; waiting: boolean; progress: string; onStarted: (run: Run) => void }) {
+  return (
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(60%_50%_at_50%_30%,#19191d,transparent)] p-6">
+      <div className="w-full max-w-2xl">
+        <h1 className="mb-6 text-center text-[34px] font-semibold leading-tight tracking-tight">What are we building?</h1>
+        <Composer worker={worker} onStarted={onStarted} />
+        <div className="mt-12"><Team key={String(waiting)} scene="story" size={52} /></div>
+        <ol className="mt-2 grid grid-cols-4">
+          {ORDER.map((stage) => <li key={stage} className="flex flex-col items-center text-center">
+            <p className="text-[13px] font-medium">{STAGE[stage].label}</p>
+            <p className="mt-0.5 max-w-32 text-xs leading-snug text-ink-3">{STAGE[stage].does}</p>
+          </li>)}
+        </ol>
+        <p className="mt-6 flex items-center justify-center gap-2 text-xs text-ink-3">{progress ? <><Loader2 size={13} className="animate-spin" />{progress}</> : <><Undo size={13} />Failures go back to their source and rerun until they pass.</>}</p>
+      </div>
+    </main>
+  );
 }
 
 export default function App() {
-  const [view, setView] = useState<"Workbench" | "PCB Study" | "Granular" | "Rigid Contact" | "CAD Study" | "Grille Study" | "Simulations" | "Data" | "Workflow">(() => new URLSearchParams(window.location.search).get("study") === "pcb" ? "PCB Study" : "Workbench");
-  const [draft, setDraft] = useState(() => new URLSearchParams(window.location.search).get("new") === "1");
-  const [system, setSystem] = useState<GpuSystemInfo | null>(null);
-  const [systemError, setSystemError] = useState<string | null>(null);
-  const [runs, setRuns] = useState<RunRecord[]>([]);
-  const [wsConnected, setWsConnected] = useState(false);
-  const [providerId, setProviderId] = useState<AuthProviderId>(readStoredProvider);
-  const [providersOpen, setProvidersOpen] = useState(false);
-  const [inspectedRunId, setInspectedRunId] = useState<string | null>(null);
-  const [missionStatus, setMissionStatus] = useState<MissionStatus | null>(null);
-  const [providerStatus, setProviderStatus] = useState<Record<string, ProviderRoutingInfo>>({});
-  const [verificationOpen, setVerificationOpen] = useState(false);
-  const [verificationReport, setVerificationReport] = useState<VerificationReport | null>(null);
-  const [verificationLoading, setVerificationLoading] = useState(false);
-  const [verificationError, setVerificationError] = useState<string | null>(null);
+  const [list, offline] = usePoll<{ runs: Run[] }>(RUNS_URL, 2500);
+  const runs = list?.runs ?? [];
+  // The open run. "": composing a new goal, which is where every start leads. "motion" and "usage" are pages of their own.
+  const [page, setSelected] = useState(""), moving = page === "motion", counting = page === "usage", current = moving || counting ? "" : page;
+  const [run] = usePoll<Detail>(current ? `${RUNS_URL}/${current}` : null, 2000);
+  const [tab, setTab] = useState<Tab>("Overview");
+  const [sidebar, setSidebar] = useState(() => window.innerWidth >= 900);
+  const [runList, setRunList] = useState(() => window.innerWidth >= 1700);
+  const [learning, setLearning] = useState(false), rail = runList && !learning; // both stand on the right
+  const [search, setSearch] = useState("");
 
-  const provider = useMemo(() => getProvider(providerId), [providerId]);
-
-  // GPU / VRAM telemetry.
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`${API_BASE}/api/system`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return (await response.json()) as GpuSystemInfo;
-      })
-      .then((data) => {
-        if (cancelled) return;
-        setSystem(data);
-        setSystemError(null);
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setSystemError(error instanceof Error ? error.message : "unreachable");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Initial ledger fetch + low-frequency fallback sync.
-  useEffect(() => {
-    let cancelled = false;
-    const loadRuns = () => {
-      fetch(`${API_BASE}/api/runs`)
-        .then(async (response) => {
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          return (await response.json()) as RunRecord[];
-        })
-        .then((data) => {
-          if (!cancelled && Array.isArray(data)) {
-            setRuns((prev) => (JSON.stringify(prev) === JSON.stringify(data) ? prev : data));
-          }
-        })
-        .catch(() => {
-          /* WebSocket or next poll will retry */
-        });
-    };
-    loadRuns();
-    const timer = window.setInterval(loadRuns, 12_000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, []);
-
-  // Restore the current/latest mission state after a page reload.
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`${API_BASE}/api/missions/current`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return (await response.json()) as { mission: MissionStatus | null };
-      })
-      .then((data) => {
-        if (!cancelled && data?.mission) setMissionStatus(data.mission);
-      })
-      .catch(() => {
-        /* optional endpoint */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Server-side provider credential/endpoint status for the BYOS/BYOK modal.
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`${API_BASE}/api/providers`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return (await response.json()) as ProviderListResponse;
-      })
-      .then((data) => {
-        if (cancelled || !Array.isArray(data.providers)) return;
-        const map: Record<string, ProviderRoutingInfo> = {};
-        for (const provider of data.providers) map[provider.id] = provider;
-        setProviderStatus(map);
-      })
-      .catch(() => {
-        /* provider status is optional; static registry still works */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [providersOpen]);
-
-  // Phase 6 engineering verification report (runs/verification_report.json via /artifacts).
-  useEffect(() => {
-    let cancelled = false;
-    setVerificationLoading(true);
-    fetch(API_BASE + "/artifacts/verification_report.json")
-      .then(async (response) => {
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        return (await response.json()) as VerificationReport;
-      })
-      .then((data) => {
-        if (cancelled) return;
-        setVerificationReport(data);
-        setVerificationError(null);
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setVerificationReport(null);
-        setVerificationError(error instanceof Error ? error.message : "unreachable");
-      })
-      .finally(() => {
-        if (!cancelled) setVerificationLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [verificationOpen]);
-
-  // Same-origin in both development (Vite proxy) and the built workbench.
-  useEffect(() => {
-    let disposed = false;
-    let socket: WebSocket | null = null;
-    let retryTimer: number | undefined;
-
-    const connect = () => {
-      if (disposed) return;
-      try {
-        socket = new WebSocket(WS_URL);
-      } catch {
-        retryTimer = window.setTimeout(connect, 2500);
-        return;
-      }
-      socket.onopen = () => {
-        if (!disposed) setWsConnected(true);
-      };
-      socket.onmessage = (event) => {
-        if (disposed) return;
-        try {
-          const message = JSON.parse(String(event.data)) as
-            | LedgerUpdateMessage
-            | MissionStatusMessage;
-          if (message.type === "ledger_update" && Array.isArray(message.runs)) {
-            const nextRuns = message.runs;
-            setRuns((prev) => (JSON.stringify(prev) === JSON.stringify(nextRuns) ? prev : nextRuns));
-          } else if (message.type === "mission_status" && message.mission) {
-            setMissionStatus(message.mission);
-          }
-        } catch {
-          /* ignore malformed frames */
-        }
-      };
-      socket.onclose = () => {
-        if (disposed) return;
-        setWsConnected(false);
-        retryTimer = window.setTimeout(connect, 2000);
-      };
-      socket.onerror = () => {
-        socket?.close();
-      };
-    };
-
-    connect();
-    return () => {
-      disposed = true;
-      if (retryTimer) window.clearTimeout(retryTimer);
-      socket?.close();
-    };
-  }, []);
-
-  const handleSelectProvider = useCallback((id: AuthProviderId) => {
-    setProviderId(id);
-    try {
-      window.localStorage.setItem(PROVIDER_STORAGE_KEY, id);
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
-
-  const handleInspectRun = useCallback((run: RunRecord) => {
-    setInspectedRunId(run.run_id);
-  }, []);
-
-  const inspectedRun = useMemo(
-    () => runs.find((run) => run.run_id === inspectedRunId) ?? null,
-    [runs, inspectedRunId],
-  );
-
-  const activeRunId = useMemo(() => {
-    if (inspectedRunId) return inspectedRunId;
-    const pareto = runs.find((run) => run.is_pareto_optimal);
-    if (pareto) return pareto.run_id;
-    return runs.length > 0 ? runs[runs.length - 1].run_id : null;
-  }, [inspectedRunId, runs]);
-
-  const isDraft = draft && view === "Workbench";
-  const isLab = view === "PCB Study" || view === "Granular" || view === "Rigid Contact";
-  const showRunQueue = !isDraft && (view === "Workbench" || view === "Data" || view === "Workflow");
-  const openNewStudy = () => {
-    setInspectedRunId(null);
-    setView("Workbench");
-    setDraft(true);
+  const [welcomed, setWelcomed] = useSaved("ov-welcomed");
+  const [saved, setAgent] = useSaved("ov-agent");
+  const [savedModel, setModel] = useSaved("ov-model");
+  const [levels, setLevels] = useKept<Record<string, string>>("ov-levels", {});
+  const [kinds, setKinds] = useKept<Record<string, string[]>>("ov-modes", {});
+  const [stars, setStars] = useKept<string[]>("ov-stars", []);
+  const [setup, setSetup] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const asking = setup || !entered;
+  const known = useAgents(asking || !!run?.signed_out)[0];
+  const [pace, setPace] = useState(1000);
+  const tools = usePoll<{ tools: Kit[] }>(TOOLBOX_URL, pace)[0]?.tools ?? [];
+  const next = !tools.length || tools.some(coming) ? 1000 : 20_000;
+  useEffect(() => setPace(next), [next]);
+  const progress = installing(tools);
+  const usable = known?.filter((a) => a.state === "ready") ?? [];
+  const agent = usable.find((a) => a.id === saved)?.id ?? usable[0]?.id ?? "claude";
+  const models = useModels(known);
+  const own = models.filter((m) => m.agent === agent);
+  const found = own.find((m) => m.id === savedModel) ?? own.find((m) => m.default);
+  // Until the agent has listed its models, the last one it worked with.
+  const [last, setLast] = useKept<Model | null>("ov-last-model", null), model = found ?? (last?.agent === agent ? last : undefined);
+  useEffect(() => { if (found) setLast(found); }, [found?.agent, found?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const key = `${agent}|${model?.id}`, modes = model?.modes ?? [], on = modes.filter((m) => kinds[key]?.includes(m)), ultra = on.includes("ultracode");
+  const worker: Worker = {
+    agent, model: model?.id ?? (agent === saved ? savedModel : ""), models, agents: known ?? [],
+    by: model ?? { label: "Finding models" }, choose: (a, m) => { setAgent(a); setModel(m); },
+    // The level belongs to the model: each one remembers its own.
+    // Ultracode runs at one level only, so picking another one ends it.
+    efforts: model?.efforts ?? [], effort: ultra ? "xhigh" : model ? model.efforts.find((e) => e === levels[key]) ?? model.effort : "",
+    think: (e) => { setLevels({ ...levels, [key]: e }); if (ultra) setKinds({ ...kinds, [key]: on.filter((m) => m !== "ultracode") }); },
+    modes, on, toggle: (mode) => setKinds({ ...kinds, [key]: on.includes(mode) ? on.filter((m) => m !== mode) : [...on, mode] }),
+    stars, star: (key) => setStars(stars.includes(key) ? stars.filter((k) => k !== key) : [...stars, key]),
   };
-  const onAccepted: Parameters<typeof MissionSidebar>[0]["onAccepted"] = (response) => {
-    setDraft(false);
-    setMissionStatus((previous) => {
-      if (previous?.mission_id === response.mission_id || !response.mission_id) return previous;
-      return {
-        mission_id: response.mission_id, goal: response.goal, fidelity: response.fidelity,
-        provider: response.provider, status: "RUNNING", stage: "queued", progress: 2,
-        message: "Waiting for solver updates", active_run_id: null,
-        runs: { run_001: "QUEUED", run_002: "QUEUED" }, pareto_run: null,
-        execution: response.execution ?? "local_orchestrator", started_at: new Date().toISOString(), finished_at: null,
-      };
-    });
-  };
+  // After the first start the opening screen moves on by itself, once there was time to see what was found.
+  const greeted = !!usable.length && !!welcomed;
+  useEffect(() => {
+    if (!greeted || entered) return;
+    const timer = window.setTimeout(() => setEntered(true), 2600);
+    return () => window.clearTimeout(timer);
+  }, [greeted, entered]);
+
+  // One sidebar entry per goal, described by its newest run, or by one still at work.
+  const newest = [...runs].reverse();
+  const threads = [...new Map([...newest, ...newest.filter((r) => busy(r.status))].map((r) => [r.thread, r])).values()]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .filter((r) => (r.title + " " + r.goal).toLowerCase().includes(search.toLowerCase()));
+  const open = (target: Run, view?: Tab) => { setSelected(target.id); if (view) setTab(view); };
+  const started = (target: Run) => open(target, "Overview");
 
   return (
-    <div className="ov-shell flex flex-col bg-ground text-ink">
-      <div className="relative z-10 flex h-full min-h-0 flex-col">
-        <TopNavBar
-          studyLabel={isDraft ? "New study" : view === "PCB Study" ? "Sensor filter" : view === "Granular" ? "Dry sand collapse" : view === "Rigid Contact" ? "Contact validation" : view === "Grille Study" ? "Ventilation grille" : view === "CAD Study" ? "Mounting tab" : undefined}
-          system={system}
-          systemError={systemError}
-          provider={provider}
-          onOpenProviders={() => setProvidersOpen(true)}
-          verificationSummary={verificationReport?.summary ?? null}
-          onOpenVerification={() => setVerificationOpen(true)}
-          runs={isDraft || isLab ? [] : runs}
-          activeRunId={isDraft || isLab ? null : activeRunId}
-          wsConnected={wsConnected}
-        />
+    <div className="ov-shell flex overflow-hidden bg-ground text-ink">
+      {sidebar && <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-surface-0">
+        <div className="flex h-12 shrink-0 items-center gap-2 px-3"><BrandMark className="size-6" /><span className="text-sm font-semibold tracking-tight">OpenVertical</span></div>
+        <div className="shrink-0 space-y-1 px-2 pb-2">
+          <button type="button" onClick={() => setSelected("")} className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-surface-2 " + (page ? "" : "bg-surface-2")}><SquarePen size={15} />New goal</button>
+          <button type="button" onClick={() => setSelected("motion")} className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-surface-2 " + (moving ? "bg-surface-2" : "")}><PersonWalking size={15} />Motion</button>
+          <label className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-ink-3 focus-within:bg-surface-2"><Search size={15} />
+            <input aria-label="Search goals" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className="w-full bg-transparent text-[13px] text-ink placeholder:text-ink-3 focus:outline-none" /></label>
+        </div>
+        <nav aria-label="Goals" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
+          {threads.map((item) => {
+            const group = newest.filter((r) => r.thread === item.thread);
+            const note = goalNote(group);
+            const goalAgents = [...new Set(group.map((r) => r.agent).filter(Boolean))].slice(0, 4);
+            const sub = note.doing || note.count;
+            return <button key={item.thread} type="button" aria-current={!!current && item.thread === run?.thread} onClick={() => open(item)}
+              className={"block w-full rounded-lg px-2.5 py-2 text-left " + (current && item.thread === run?.thread ? "bg-surface-3" : "hover:bg-surface-2")}>
+              <span className="flex items-center gap-2"><span title={item.title || item.goal} className="min-w-0 flex-1 truncate text-[13px] leading-snug">{item.title || item.goal}</span><RunStatus run={item} /></span>
+              <span className="mt-1 flex items-center gap-2">
+                <span title={sub} className="min-w-0 flex-1 truncate text-[11.5px] text-ink-3">{sub}</span>
+                {!!goalAgents.length && <Crew ids={goalAgents} compact />}
+              </span>
+            </button>;
+          })}
+        </nav>
+        <div className="flex h-[52px] shrink-0 items-center border-t border-line pl-3.5 pr-2 text-xs">
+          {!usable.length && <><span className={"mr-2.5 size-2 rounded-full " + (known ? "bg-fail" : "bg-line-strong")} />{known ? "No agent signed in" : "Looking for agents"}</>}
+          <span className="ml-auto" /><UpdateIcon tools={tools} />
+          <button type="button" aria-label="Usage" title="Usage" aria-pressed={counting} onClick={() => setSelected("usage")} className={corner}><ChartColumn size={16} /></button>
+          <button type="button" aria-label="Settings" title="Settings" onClick={() => setSetup(true)} className={corner}><Settings size={16} /></button>
+        </div>
+      </aside>}
 
-        <div className={isDraft || isLab ? "grid min-h-0 flex-1 grid-cols-1" : "ov-grid min-h-0 flex-1" + (!showRunQueue ? " ov-grid-string" : "")}>
-          {!isDraft && !isLab && <MissionSidebar provider={provider} missionStatus={missionStatus} onAccepted={onAccepted} />}
-          <main className="ov-center flex min-h-0 min-w-0 flex-col">
-            <nav className="ov-pane-header justify-start gap-1 p-1.5 overflow-x-auto" aria-label="Study views">
-              {([["Workbench", Layers], ["PCB Study", Layers], ["Granular", Waves], ["Rigid Contact", Box], ["CAD Study", Layers], ["Grille Study", Layers], ["Simulations", Waves], ["Data", ChartScatter], ["Workflow", GitBranch]] as const).map(([label, Icon]) => (
-                <button key={label} type="button" aria-pressed={view === label} onClick={() => setView(label)}
-                  className={"flex h-7 shrink-0 items-center gap-1.5 rounded px-2.5 text-[11px] " +
-                    (view === label ? "bg-surface-3 text-ink" : "text-ink-3 hover:bg-surface-2")}>
-                  <Icon className="size-3.5" />{label}
-                </button>
-              ))}
-              {!isDraft && <button type="button" onClick={openNewStudy} disabled={missionStatus?.status === "RUNNING"}
-                className="ml-auto shrink-0 rounded border border-line px-2.5 py-1 text-[11px] text-ink-2 hover:bg-surface-2 disabled:opacity-50">New study</button>}
-            </nav>
-            {isDraft && <MissionSidebar draft provider={provider} missionStatus={missionStatus} onAccepted={onAccepted} />}
-            {view === "Workbench" && !isDraft && <SimulationCanvas runs={missionStatus?.status === "RUNNING" ? runs.filter((run) => missionStatus.runs[run.run_id] === run.status) : runs} activeRunId={activeRunId}
-              onInspectRun={handleInspectRun} wsConnected={wsConnected} missionStatus={missionStatus} />}
-            {view === "CAD Study" && <MountingTabStudy />}
-            {view === "Grille Study" && <GrilleStudy />}
-            {view === "PCB Study" && <PcbFilterStudy />}
-            {view === "Granular" && <GranularStudy />}
-            {view === "Rigid Contact" && <RigidContactStudy />}
-            {view === "Simulations" && <StringLab onOpenVerification={() => setVerificationOpen(true)} />}
-            {view === "Data" && <div className="min-h-0 flex-1 overflow-y-auto">
-              <TradeoffDock runs={runs} activeRunId={activeRunId} onInspectRun={handleInspectRun} />
-            </div>}
-            {view === "Workflow" && <WorkflowStrip runs={runs} missionStatus={missionStatus}
-              onOpenVerification={() => setVerificationOpen(true)} verificationSummary={verificationReport?.summary ?? null} />}
-          </main>
-          {showRunQueue && <RunQueue runs={runs} mission={missionStatus} selected={activeRunId} onInspect={handleInspectRun} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
+          <button type="button" aria-label="Goal list" aria-pressed={sidebar} onClick={() => setSidebar(!sidebar)} className={toggle}><PanelLeft size={16} /></button>
+          {!!current && run && <span className="min-w-0 truncate text-[13px] font-medium">{run.title || run.goal}</span>}
+          <span className="ml-auto flex shrink-0 items-center gap-1.5 text-xs">
+            {offline && <span className="text-warn">Service not responding</span>}
+            {!!current && !!run?.cost_usd && <span className="px-1 font-mono text-ink-3" title="Estimated cost at API prices">${run.cost_usd.toFixed(2)}</span>}
+            {!!current && <button type="button" aria-pressed={rail} onClick={() => { setRunList(!rail); setLearning(false); }} className={toggle}><History size={14} />Runs</button>}
+          </span>
+        </header>
+
+        <div className="relative flex min-h-0 flex-1">
+          {moving ? <MotionPage /> : counting ? <UsagePage /> : !current ? <NewGoal progress={progress} worker={worker} waiting={asking} onStarted={started} />
+            : run ? <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[clamp(300px,27vw,26rem)_minmax(0,1fr)]">
+              <Chat key={run.thread} run={run} worker={worker} onOpen={open} onStarted={started} />
+              <Stage run={run} tab={tab} onTab={setTab} onSelect={(r) => open(r)} />
+            </div> : <p className="p-6 text-xs text-ink-3">Loading</p>}
+
+          {rail && !!current && run && <aside className="flex w-56 shrink-0 flex-col border-l border-line">
+            <p className="flex h-10 shrink-0 items-center justify-between border-b border-line px-3 text-xs font-medium">Runs <span className="text-ink-4">{run.runs.length}</span></p>
+            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2">
+              {[...run.runs].reverse().map((item) => <li key={item.id}><button type="button" aria-current={item.id === run.id} onClick={() => open(item)}
+                  className={"block w-full rounded-xl border p-2.5 text-left text-xs " + (item.id === run.id ? "border-line-strong bg-surface-2" : "border-line hover:bg-surface-1")}>
+                  <span className="flex justify-between"><b className="min-w-0 truncate font-medium">Run {item.number}{item.concept && ` · ${item.concept.name}`}</b>
+                    <Bot {...atWork(item)} size={24} /></span>
+                  <span className="mt-2.5 flex h-1.5 gap-px overflow-hidden rounded-full bg-surface-3">
+                    {item.checks.map((c, i) => <span key={i} className={"flex-1 " + BAR[checkState(c)]} />)}
+                  </span>
+                  <span className="mt-2 flex items-center justify-between"><RunStatus run={item} /><span title={item.by.label}><Maker by={item.by} agent={item.agent} className="size-3.5" /></span></span>
+                </button></li>)}
+            </ul>
+          </aside>}
+          {/* The bot sleeps off the loop, and off the steps of a board. */}
+          {!!current && run && <Learn key={run.thread} run={run} worker={worker} open={learning} onOpen={setLearning} right={rail ? 224 : 0}
+            low={tab === "Workflow" && run.loop.length ? 160 : tab === "Viewer" ? 64 : 12} />}
         </div>
       </div>
 
-      <SubscriptionModal
-        open={providersOpen}
-        onOpenChange={setProvidersOpen}
-        providerId={providerId}
-        onSelectProvider={handleSelectProvider}
-        providerStatus={providerStatus}
-      />
-
-      <VerificationDrawer
-        open={verificationOpen}
-        onOpenChange={setVerificationOpen}
-        report={verificationReport}
-        loading={verificationLoading}
-        error={verificationError}
-      />
-
-      <DetailInspectorModal
-        run={inspectedRun}
-        onOpenChange={(open) => {
-          if (!open) setInspectedRunId(null);
-        }}
-      />
+      {asking && <Bench offline={offline} tools={tools} progress={progress} agents={known} goals={runs.length > 0} first={!entered} onClose={() => { setSetup(false); setEntered(true); if (usable.length) setWelcomed("yes"); }} />}
     </div>
   );
 }

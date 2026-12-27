@@ -32,7 +32,7 @@ def uid(key: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL,f"openvertical:two-channel-filter:{key}"))
 
 
-def board_text() -> str:
+def board_text(resistor_ohm=1000, capacitor_nf=100) -> str:
     rows = ['(kicad_pcb','\t(version 20260206)','\t(generator "OpenVertical")',
             '\t(generator_version "10.0")','\t(general (thickness 1.6))','\t(paper "A4")',
             '\t(layers (0 "F.Cu" signal) (2 "B.Cu" signal) (5 "F.SilkS" user)',
@@ -42,6 +42,10 @@ def board_text() -> str:
     rows.extend(f'\t(net {i} "{net}")' for i,net in enumerate(("",*NETS)))
     rows.append(f'\t(gr_rect (start 0 0) (end 32 24) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts") (uuid "{uid("outline")}"))')
     for ref,value,kind,x,y,pads in PARTS:
+        if ref.startswith("R") and resistor_ohm != 1000:
+            value = f"{resistor_ohm:g} ohm"
+        if ref.startswith("C") and capacitor_nf != 100:
+            value = f"{capacitor_nf:g} nF"
         rows.append(f'\t(footprint "openvertical:{kind}" (layer "F.Cu") (uuid "{uid(ref)}") (at {x} {y})')
         tall = kind.startswith("FilterPads")
         width,height = (1.35,6.35) if tall else (1.75,1.02)
@@ -52,7 +56,8 @@ def board_text() -> str:
         for index,(px,py,w,h,net) in enumerate(pads,1):
             rows.append(f'\t\t(pad "{index}" smd roundrect (at {px} {py}) (size {w} {h}) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.18) (net {NETS.index(net)+1} "{net}") (uuid "{uid(ref+str(index))}"))')
         rows.append('\t)')
-    for label,x,y in (("DUAL RC FILTER",16,2.6),("INPUT",5,21),("OUTPUT",27,21),("1K / 100N",16,21)):
+    silk = "1K / 100N" if (resistor_ohm, capacitor_nf) == (1000,100) else "RC FILTER"
+    for label,x,y in (("DUAL RC FILTER",16,2.6),("INPUT",5,21),("OUTPUT",27,21),(silk,16,21)):
         rows.append(f'\t(gr_text "{label}" (at {x} {y}) (layer "F.SilkS") (effects (font (size 0.95 0.95) (thickness 0.14))))')
     return "\n".join([*rows,")",""])
 
@@ -68,7 +73,12 @@ def export_svg(kelvin: str, project: Path, output: Path) -> None:
 def main() -> None:
     parser=argparse.ArgumentParser()
     parser.add_argument("--out",type=Path,default=OUT)
+    parser.add_argument("--resistor-ohm",type=float,default=1000)
+    parser.add_argument("--capacitor-nf",type=float,default=100)
     args=parser.parse_args()
+    r, c = args.resistor_ohm, args.capacitor_nf
+    if not (10 <= r <= 1e6 and .1 <= c <= 10000):
+        parser.error("RC values are outside the supported range.")
     kelvin=shutil.which("kelvin")
     if not kelvin:
         raise SystemExit("Install the Kelvin CLI and place it on PATH.")
@@ -77,7 +87,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="openvertical-filter-") as td:
         project=Path(td)
         board=project/"dual_rc.kicad_pcb"
-        text=board_text()
+        text=board_text(r,c)
         board.write_text(text,encoding="utf-8")
         write_project(board,text,.25,.25)
         (project/"placed.kicad_pcb").write_bytes(board.read_bytes())
@@ -111,13 +121,18 @@ def main() -> None:
                  "ports":{"J1":["IN_A","GND","IN_B"],"J2":["OUT_A","GND","OUT_B"]},
                  "branches":[{"in":f"IN_{name}","r":f"R{i}","out":f"OUT_{name}",
                               "c":f"C{i}","reference":"GND"} for i,name in enumerate(("A","B"),1)],
-                 "parts":[{"ref":part[0],"value":part[1],"pads":[p[-1] for p in part[-1]]} for part in PARTS]}
+                 "parts":[{"ref":part[0],"value":(
+                     f"{r:g} ohm" if part[0].startswith("R") and r != 1000 else
+                     f"{c:g} nF" if part[0].startswith("C") and c != 100 else part[1]
+                 ),"pads":[p[-1] for p in part[-1]]} for part in PARTS]}
         (project/"design.json").write_text(json.dumps(circuit,indent=2)+"\n",encoding="utf-8")
-        fc=1/(2*math.pi*1000*100e-9)
+        fc=1/(2*math.pi*r*c*1e-9)
         result={
             "width_mm":32,"height_mm":24,"components":len(PARTS),"nets":list(NETS),
             "tracks":len(copper.findall(final)),"before_route":before,"after_route":routed,
-            "open_trace_control":negative,"short_control":rejected,"cutoff_hz":fc,"resistor_ohm":1000,"capacitor_nf":100,
+            "open_trace_control":negative,"short_control":rejected,"cutoff_hz":fc,"resistor_ohm":r,"capacitor_nf":c,
+            "ideal_response":[{"frequency_hz": fc*ratio, "gain_db": -10*math.log10(1+ratio**2)}
+                              for ratio in (.01,.1,.5,1,2,10,100)],
             "checks":{"placement_exposes_open_nets":True,"routed_drc_clean":True,"removed_copper_detected":True,"copper_bridge_rejected":True},
         }
         (project/"summary.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")

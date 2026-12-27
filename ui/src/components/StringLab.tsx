@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Loader2, Pause, Play, Repeat, ShieldCheck, SkipBack, SkipForward, Waves } from "@/lib/keyline";
 import { API_BASE } from "@/lib/studio";
 
@@ -29,14 +29,6 @@ interface StringManifest {
 
 const SPEEDS = [0.5, 1, 2] as const;
 
-function frameUrl(sim: StringSimulation, index: number): string {
-  return (
-    API_BASE +
-    "/artifacts/string_world_ui/" +
-    sim.frame_pattern.replace("{index:03d}", String(index).padStart(3, "0"))
-  );
-}
-
 function phaseLabel(sim: StringSimulation, frame: number): string {
   const ratio = frame / Math.max(1, sim.frames - 1);
   if (sim.id === "bread-tear") {
@@ -56,6 +48,39 @@ function phaseLabel(sim: StringSimulation, frame: number): string {
     return "Splash";
   }
   return "Contact pull";
+}
+
+function SimulationPlot({ scene, title, frame }: { scene: string; title: string; frame: number }) {
+  const viewer = useRef<HTMLIFrameElement>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    const listen = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== viewer.current?.contentWindow ||
+          event.data?.scene !== scene) return;
+      if (event.data.type === "openvertical-chart-ready") setStatus("ready");
+      if (event.data.type === "openvertical-chart-error") setStatus("error");
+    };
+    window.addEventListener("message", listen);
+    const timeout = window.setTimeout(() => setStatus((value) => value === "loading" ? "error" : value), 12000);
+    return () => {
+      window.removeEventListener("message", listen);
+      window.clearTimeout(timeout);
+    };
+  }, [scene]);
+  useEffect(() => {
+    if (status === "ready") {
+      viewer.current?.contentWindow?.postMessage({ type: "openvertical-frame", frame }, window.location.origin);
+    }
+  }, [frame, status]);
+  return (
+    <>
+      <iframe ref={viewer} src={"/engineering-plots/viewer.html?scene=" + encodeURIComponent(scene)}
+        title={title + " interactive plot"} className="block h-[clamp(19rem,46vh,36rem)] w-full border-0" />
+      {status !== "ready" && <p role="status" className="absolute inset-0 grid place-items-center bg-surface-0 text-xs text-ink-3">
+        {status === "error" ? "Interactive plot unavailable. Download the replay below." : "Loading plot…"}
+      </p>}
+    </>
+  );
 }
 
 export function StringLab({ onOpenVerification }: { onOpenVerification: () => void }) {
@@ -104,11 +129,6 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
     if (!selected) return;
     setFrame(0);
     setPlaying(true);
-    // Warm the cache so the scrubber responds immediately on this run.
-    for (let index = 0; index < selected.frames; index += 1) {
-      const image = new Image();
-      image.src = frameUrl(selected, index);
-    }
   }, [selected]);
 
   useEffect(() => {
@@ -171,7 +191,6 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
     );
   }
 
-  const currentUrl = frameUrl(selected, frame);
   const currentSeconds = frame / selected.fps;
   const phase = phaseLabel(selected, frame);
 
@@ -228,13 +247,8 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
         </div>
 
         <div className="overflow-hidden rounded-lg border border-line bg-surface-0">
-          <div className="relative bg-[#101116]">
-            <img
-              src={currentUrl}
-              alt={selected.title + " simulation frame " + (frame + 1)}
-              draggable={false}
-              className="mx-auto block aspect-[12/7] max-h-[46vh] w-full select-none object-contain"
-            />
+          <div className="ov-study-view relative">
+            <SimulationPlot key={selected.id} scene={selected.id} title={selected.title} frame={frame} />
             <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-md border border-line/80 bg-ground/70 px-2.5 py-1.5 text-[10px] backdrop-blur-md">
               <span className="font-medium text-ink">{selected.title}</span>
               <span className="text-ink-4">·</span>
@@ -252,7 +266,7 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
                 onClick={() => setPlaying((value) => !value)}
                 aria-label={playing ? "Pause simulation" : "Play simulation"}
                 title={playing ? "Pause (Space)" : "Play (Space)"}
-                className="flex size-8 items-center justify-center rounded-md bg-copper text-[#111119] hover:bg-copper-2"
+                className="flex size-8 items-center justify-center rounded-md bg-copper text-primary-foreground hover:bg-copper-2"
               >
                 {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
               </button>
@@ -331,7 +345,11 @@ export function StringLab({ onOpenVerification }: { onOpenVerification: () => vo
         </div>
 
         <div className="flex flex-wrap items-start justify-between gap-3 text-[10.5px] leading-relaxed text-ink-3">
-          <p className="max-w-3xl">{selected.description}</p>
+          <p className="max-w-3xl">{selected.id === "filament"
+            ? "The plot follows the cable nodes as the pads pull the cable."
+            : selected.id === "bread-tear"
+              ? "Colors distinguish the two main fragments and crumbs. The plot shows material points only."
+              : selected.description} Scroll to zoom or drag to pan. Dense frames show a sampled projection.</p>
           <div className="flex shrink-0 items-center gap-3 text-ink-4">
             <span className="hidden sm:inline">Space play/pause · ←/→ step · Home/End jump</span>
             <a

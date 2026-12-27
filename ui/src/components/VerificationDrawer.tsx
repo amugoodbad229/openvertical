@@ -185,6 +185,11 @@ function checkEvidence(check: VerificationCheck): string {
         fmt(pec.reflection_ratio, 2) + " · boundary " + fmt(pec.boundary_max_abs_ez, 1)
       );
     }
+    case "rigid_contact": {
+      const data = asRec(m.rigid_contact);
+      return "Peak contacts " + fmtInt(data.peak_contacts) + " · settled at " +
+        fmt(data.sphere_final_m, 3) + " / " + fmt(data.block_final_m, 3) + " m";
+    }
     case "mujoco_contact": {
       const data = asRec(m.mujoco_contact);
       return (
@@ -219,7 +224,8 @@ function buildCoverage(report: VerificationReport | null): CoverageRow[] {
   const kelvinAudit = asRec(report?.checks.find((item) => item.key === "kelvin_pcb_drc")?.measurements?.kelvin_pcb_audit);
   const openfoam = asRec(asRec(report?.checks.find((item) => item.key === "openfoam_cfd_heat")?.measurements?.openfoam_cfd_heat).metrics);
   const fdtd = asRec(report?.checks.find((item) => item.key === "fdtd_electromagnetics")?.measurements?.fdtd_electromagnetics);
-  const contact = asRec(report?.checks.find((item) => item.key === "mujoco_contact")?.measurements?.mujoco_contact);
+  const contactKey = report?.checks.some((item) => item.key === "rigid_contact") ? "rigid_contact" : "mujoco_contact";
+  const contactCheck = report?.checks.find((item) => item.key === contactKey);
   return [
     { domain: "Vibrating strings", checkKey: "string_solver", status: state("string_solver"), detail: "Four-chain film cases and A4 harp. Compare the results with reference cases." },
     { domain: "Embodied physics", checkKey: "string_world_mpm", status: state("string_world_mpm"), detail: "Bread tear, dam break, water pour, and filament contact. Reference snowball/high-res runs were not attempted." },
@@ -233,7 +239,7 @@ function buildCoverage(report: VerificationReport | null): CoverageRow[] {
     { domain: "Aero, magnetic and RF", checkKey: "aero_emag", status: state("aero_emag"), detail: "Blade polar, coil force and microstrip estimates; CFD and FDTD are verified separately." },
     { domain: "CFD and heat transfer", checkKey: "openfoam_cfd_heat", status: state("openfoam_cfd_heat"), detail: "Laminar channel flow + transient conduction · peak velocity " + fmt(openfoam.velocity_ratio, 2) + "× inlet · mean T " + fmt(openfoam.mean_temperature_k, 1) + " K" },
     { domain: "FDTD electromagnetics", checkKey: "fdtd_electromagnetics", status: state("fdtd_electromagnetics"), detail: "Vacuum pulse speed " + fmt(asRec(fdtd.vacuum_pulse).speed_ratio, 3) + "× c · PEC reflection " + fmt(asRec(fdtd.pec_reflection).reflection_ratio, 2) },
-    { domain: "Multi-body contact", checkKey: "mujoco_contact", status: state("mujoco_contact"), detail: "Sphere-plane contact · " + fmtInt(contact.contact_steps) + " contact steps · peak " + fmt(contact.max_contact_force_n, 1) + " N · settled " + fmt(contact.final_center_z_m, 3) + " m" },
+    { domain: "Multi-body contact", checkKey: contactKey, status: state(contactKey), detail: contactCheck ? checkEvidence(contactCheck) : "No contact result in this report." },
   ];
 }
 

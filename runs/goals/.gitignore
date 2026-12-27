@@ -1,0 +1,3 @@
+# Each goal directory contains private input and generated output.
+*
+!.gitignore

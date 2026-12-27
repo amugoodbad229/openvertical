@@ -1,0 +1,30 @@
+[FAIL] Check 1: CAD & Parametric B-Rep (build123d / agentcad) (21/22 assertions, 4.86s)
+       -> AssertionError: Assertion failed: run_002 agentcad_report.json exists | D:\Projects\openvertical\runs\run_002\agentcad_report.json
+[PASS] Check 2: GPU Geometry & DFA Verification (runout) (44/44 assertions, 14.71s)
+[PASS] Check 3: ECAD & Cross-Domain Coupling (kicad-happy + manifest) (86/86 assertions, 8.11s)
+[PASS] Check 4: Thermal & Structural FEA (Warp + field_exporter) (87/87 assertions, 1.17s)
+[PASS] Check 5: Aero & Electromagnetics (NeuralFoil/AeroSandbox + Magpylib) (102/102 assertions, 10.22s)
+[PASS] Check 6: Mesh Independence & GCI (gpu_dispatcher) (43/43 assertions, 0.86s)
+[FAIL] Check 7: STRING · Four-chain film and A4 harp (0/1 assertions, 0.00s)
+       -> AssertionError: Assertion failed: run_002 audit.json embeds STRING World results
+[FAIL] Check 9: Kelvin PCB audit and SVG export (5/6 assertions, 1.00s)
+       -> AssertionError: Assertion failed: run_001: Kelvin DRC has zero findings and no unconnected items | {'violations': 23, 'unconnected_items': 15, 'exit_code': 5}
+[PASS] Check 10: CFD and heat transfer (OpenFOAM 2506) (9/9 assertions, 18.95s)
+[PASS] Check 11: FDTD electromagnetics (2D Yee grid) (7/7 assertions, 1.63s)
+[PASS] Check 12: Rigid-body contact (MuJoCo) (7/7 assertions, 1.61s)
+[PASS] Check 13: STRING World simulations (MPM + FEM) (10/10 assertions, 0.01s)
+==============================================================================
+OpenVertical Phase 6 verification: FAIL (9/12 checks passed) in 63.597s
+  Check 1 [FAIL] CAD & Parametric B-Rep (build123d / agentcad) - 21/22 assertions, 4.855s
+  Check 2 [PASS] GPU Geometry & DFA Verification (runout) - 44/44 assertions, 14.71s
+  Check 3 [PASS] ECAD & Cross-Domain Coupling (kicad-happy + manifest) - 86/86 assertions, 8.109s
+  Check 4 [PASS] Thermal & Structural FEA (Warp + field_exporter) - 87/87 assertions, 1.169s
+  Check 5 [PASS] Aero & Electromagnetics (NeuralFoil/AeroSandbox + Magpylib) - 102/102 assertions, 10.22s
+  Check 6 [PASS] Mesh Independence & GCI (gpu_dispatcher) - 43/43 assertions, 0.86s
+  Check 7 [FAIL] STRING · Four-chain film and A4 harp - 0/1 assertions, 0.001s
+  Check 9 [FAIL] Kelvin PCB audit and SVG export - 5/6 assertions, 0.999s
+  Check 10 [PASS] CFD and heat transfer (OpenFOAM 2506) - 9/9 assertions, 18.947s
+  Check 11 [PASS] FDTD electromagnetics (2D Yee grid) - 7/7 assertions, 1.63s
+  Check 12 [PASS] Rigid-body contact (MuJoCo) - 7/7 assertions, 1.608s
+  Check 13 [PASS] STRING World simulations (MPM + FEM) - 10/10 assertions, 0.014s
+Report: D:\Projects\openvertical\runs\_demo_all_report.json

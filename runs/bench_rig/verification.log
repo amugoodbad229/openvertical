@@ -1,0 +1,33 @@
+OpenVertical mission | GPU: NVIDIA GeForce RTX 3060 Laptop GPU (5.9 GB free, fp16_mixed) | h-refinement cells/fin: [8, 16, 32]
+[run_001] status=FAIL pareto=False clearance=0.02mm wall=1.0mm Tj=96.94C GCI=0.112% drc=0 glb=1357588B[run_002] status=PASS pareto=True clearance=0.12mm wall=1.4995mm Tj=52.92C GCI=0.082% drc=0 glb=1378096B
+
+[run_001] failed constraints: min_clearance_mm=0.02 (req >= 0.05), min_wall_mm=1.0 (req >= 1.2), max_junction_temp_c=96.94 (req < 55.0)
+[PASS] Check 1: CAD & Parametric B-Rep (build123d / agentcad) (86/86 assertions, 6.18s)
+[PASS] Check 2: GPU Geometry & DFA Verification (runout) (44/44 assertions, 10.04s)
+[PASS] Check 3: ECAD & Cross-Domain Coupling (kicad-happy + manifest) (86/86 assertions, 6.51s)
+[PASS] Check 4: Thermal & Structural FEA (Warp + field_exporter) (87/87 assertions, 4.27s)
+[PASS] Check 5: Aero & Electromagnetics (NeuralFoil/AeroSandbox + Magpylib) (102/102 assertions, 12.16s)
+[PASS] Check 6: Mesh Independence & GCI (gpu_dispatcher) (43/43 assertions, 0.06s)
+[PASS] Check 7: STRING · Four-chain film and A4 harp (9/9 assertions, 0.00s)
+[PASS] Check 8: Parallel candidate evaluation (1/1 assertions, 0.00s)
+[PASS] Check 9: Kelvin PCB audit and SVG export (7/7 assertions, 0.32s)
+[PASS] Check 10: CFD and heat transfer (OpenFOAM 2506) (9/9 assertions, 17.87s)
+[PASS] Check 11: FDTD electromagnetics (2D Yee grid) (7/7 assertions, 1.31s)
+[PASS] Check 12: Rigid-body contact (7/7 assertions, 8.40s)
+[PASS] Check 13: STRING World simulations (MPM + FEM) (10/10 assertions, 0.03s)
+==============================================================================
+OpenVertical Phase 6 verification: PASS (13/13 checks passed, 0 skipped; full) in 115.009s
+  Check 1 [PASS] CAD & Parametric B-Rep (build123d / agentcad) - 86/86 assertions, 6.178s
+  Check 2 [PASS] GPU Geometry & DFA Verification (runout) - 44/44 assertions, 10.037s
+  Check 3 [PASS] ECAD & Cross-Domain Coupling (kicad-happy + manifest) - 86/86 assertions, 6.514s
+  Check 4 [PASS] Thermal & Structural FEA (Warp + field_exporter) - 87/87 assertions, 4.27s
+  Check 5 [PASS] Aero & Electromagnetics (NeuralFoil/AeroSandbox + Magpylib) - 102/102 assertions, 12.159s
+  Check 6 [PASS] Mesh Independence & GCI (gpu_dispatcher) - 43/43 assertions, 0.062s
+  Check 7 [PASS] STRING · Four-chain film and A4 harp - 9/9 assertions, 0.001s
+  Check 8 [PASS] Parallel candidate evaluation - 1/1 assertions, 0.0s
+  Check 9 [PASS] Kelvin PCB audit and SVG export - 7/7 assertions, 0.319s
+  Check 10 [PASS] CFD and heat transfer (OpenFOAM 2506) - 9/9 assertions, 17.867s
+  Check 11 [PASS] FDTD electromagnetics (2D Yee grid) - 7/7 assertions, 1.31s
+  Check 12 [PASS] Rigid-body contact - 7/7 assertions, 8.4s
+  Check 13 [PASS] STRING World simulations (MPM + FEM) - 10/10 assertions, 0.026s
+Report: D:\Projects\openvertical\runs\bench_rig\verification.json

@@ -198,6 +198,12 @@ export interface MissionStatus {
   message: string;
   active_run_id: string | null;
   runs: Record<string, RunStatus | "QUEUED" | "RUNNING" | "ERROR">;
+  tasks?: Record<string, {
+    status: "queued" | "running" | "completed" | "failed" | "blocked";
+    depends_on: string[];
+    started_at?: string;
+    finished_at?: string;
+  }>;
   pareto_run: string | null;
   execution: string;
   started_at: string;

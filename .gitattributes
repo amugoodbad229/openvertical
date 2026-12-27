@@ -1,4 +1,5 @@
 scripts/verify-string-linux.sh text eol=lf
+benchmarks/validation/*.json -text
 runs/mounting_tab/mounting_tab.step binary
 runs/mounting_tab/mounting_tab.stl binary
 runs/mounting_tab/mounting_tab.glb binary

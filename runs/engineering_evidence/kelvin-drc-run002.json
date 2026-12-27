@@ -1,0 +1,792 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-20T09:59:00",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "board.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 1.5
+                    },
+                    "uuid": "c416df11-c442-5fd1-b658-0cf82dc2ce4d"
+                },
+                {
+                    "description": "Track [GND] on F.Cu, length 1.0000 mm",
+                    "pos": {
+                        "x": -1.8,
+                        "y": -4.2
+                    },
+                    "uuid": "dac0df66-bc12-5738-b09c-af976db48793"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 6 [GND] of U2 on F.Cu",
+                    "pos": {
+                        "x": -5.15,
+                        "y": -8.4
+                    },
+                    "uuid": "5d4ae0e9-6b9b-5b9f-8042-164e1bd73af3"
+                },
+                {
+                    "description": "Track [GND] on F.Cu, length 1.0000 mm",
+                    "pos": {
+                        "x": -1.8,
+                        "y": -4.2
+                    },
+                    "uuid": "dac0df66-bc12-5738-b09c-af976db48793"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad S [GND] of Q4 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 2.65
+                    },
+                    "uuid": "5bddb541-690c-5aca-997c-e4b873255405"
+                },
+                {
+                    "description": "Pad S [GND] of Q2 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -4.95
+                    },
+                    "uuid": "6a9eadc3-71bd-56d9-890a-4cfd0f6df58b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad S [GND] of Q4 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 2.65
+                    },
+                    "uuid": "5bddb541-690c-5aca-997c-e4b873255405"
+                },
+                {
+                    "description": "Pad 5 [GND] of U1 on F.Cu",
+                    "pos": {
+                        "x": 4.0,
+                        "y": 5.55
+                    },
+                    "uuid": "6a7f1df8-0693-5f6d-883b-4f42940e1a64"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.7500 mm",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 12.0
+                    },
+                    "uuid": "80f8f338-4cea-5a1d-a3e4-c692dffd7ab8"
+                },
+                {
+                    "description": "Pad S [GND] of Q4 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 2.65
+                    },
+                    "uuid": "5bddb541-690c-5aca-997c-e4b873255405"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 7 [VIN] of U2 on F.Cu",
+                    "pos": {
+                        "x": -5.15,
+                        "y": -7.4
+                    },
+                    "uuid": "4064e814-29d1-5f89-a0f8-ab1420d006f8"
+                },
+                {
+                    "description": "Track [VIN] on F.Cu, length 5.3000 mm",
+                    "pos": {
+                        "x": 1.8,
+                        "y": -16.8
+                    },
+                    "uuid": "60337ec7-42d4-5f9d-84e2-44c030e52188"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [VIN] on F.Cu, length 5.3000 mm",
+                    "pos": {
+                        "x": 1.8,
+                        "y": -16.8
+                    },
+                    "uuid": "60337ec7-42d4-5f9d-84e2-44c030e52188"
+                },
+                {
+                    "description": "Pad 4 [VIN] of U1 on F.Cu",
+                    "pos": {
+                        "x": 4.0,
+                        "y": -5.55
+                    },
+                    "uuid": "a8b6c3d8-f23b-5add-827b-45ddb439a735"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [PWM_U] of U2 on F.Cu",
+                    "pos": {
+                        "x": -10.85,
+                        "y": -9.4
+                    },
+                    "uuid": "12a6c026-cba7-5ac6-a583-b32ddc4b2bbc"
+                },
+                {
+                    "description": "Pad 3 [PWM_U] of J1 on F.Cu",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 5.1
+                    },
+                    "uuid": "bfb09ff4-74b9-594d-a030-cb97b51068f5"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [PWM_U] of U1 on F.Cu",
+                    "pos": {
+                        "x": 1.55,
+                        "y": 0.9
+                    },
+                    "uuid": "0c3e2c95-4215-5905-a2dc-5d2371ca9dc8"
+                },
+                {
+                    "description": "Pad 1 [PWM_U] of U2 on F.Cu",
+                    "pos": {
+                        "x": -10.85,
+                        "y": -9.4
+                    },
+                    "uuid": "12a6c026-cba7-5ac6-a583-b32ddc4b2bbc"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [PWM_V] of U2 on F.Cu",
+                    "pos": {
+                        "x": -10.85,
+                        "y": -8.4
+                    },
+                    "uuid": "3bca2df2-6974-58cb-8210-59ff70536f6f"
+                },
+                {
+                    "description": "Pad 4 [PWM_V] of J1 on F.Cu",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 6.9
+                    },
+                    "uuid": "d51c97cf-c77e-5b46-9e2a-464625a4c655"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [PWM_V] of U1 on F.Cu",
+                    "pos": {
+                        "x": 1.55,
+                        "y": 0.0
+                    },
+                    "uuid": "b1000b34-f2be-5c40-9461-6b83f35a3e74"
+                },
+                {
+                    "description": "Pad 2 [PWM_V] of U2 on F.Cu",
+                    "pos": {
+                        "x": -10.85,
+                        "y": -8.4
+                    },
+                    "uuid": "3bca2df2-6974-58cb-8210-59ff70536f6f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [PWM_W] of U2 on F.Cu",
+                    "pos": {
+                        "x": -10.85,
+                        "y": -7.4
+                    },
+                    "uuid": "9667a9f2-b2f1-5860-b5ff-b54fa85d010c"
+                },
+                {
+                    "description": "Pad 5 [PWM_W] of J1 on F.Cu",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 8.7
+                    },
+                    "uuid": "869c42f6-7f6f-5a4a-b857-412184b27a30"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [PWM_W] of U1 on F.Cu",
+                    "pos": {
+                        "x": 1.55,
+                        "y": -0.9
+                    },
+                    "uuid": "efbea271-e6be-52f2-9b2b-cd2b65840849"
+                },
+                {
+                    "description": "Pad 3 [PWM_W] of U2 on F.Cu",
+                    "pos": {
+                        "x": -10.85,
+                        "y": -7.4
+                    },
+                    "uuid": "9667a9f2-b2f1-5860-b5ff-b54fa85d010c"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [3V3] of J1 on F.Cu",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 3.3
+                    },
+                    "uuid": "282db3df-5495-50eb-b687-529979908052"
+                },
+                {
+                    "description": "Pad 5 [3V3] of U2 on F.Cu",
+                    "pos": {
+                        "x": -5.15,
+                        "y": -9.4
+                    },
+                    "uuid": "dfc3a0c0-82db-5daf-a596-6b07e237a1cc"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 6 [FAULT] of J1 on F.Cu",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 10.5
+                    },
+                    "uuid": "a6ebcebf-efcf-581a-bfeb-e6454db91d40"
+                },
+                {
+                    "description": "Pad 4 [FAULT] of U2 on F.Cu",
+                    "pos": {
+                        "x": -10.85,
+                        "y": -6.4
+                    },
+                    "uuid": "caf944c2-4bd0-53f5-a8c5-c5af42413e38"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": [
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 0.0,
+                        "y": -16.8
+                    },
+                    "uuid": "0d4e2a1e-d4a0-5705-a68a-1ee1743da704"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint PH",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 16.8
+                    },
+                    "uuid": "1b63334f-2405-554d-be2f-e683bb1c2e6a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 6.0
+                    },
+                    "uuid": "879598fe-f83e-5176-8647-5287e4248e00"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": -8.0,
+                        "y": -8.0
+                    },
+                    "uuid": "43fd446d-c7c1-57e5-99be-853357c05129"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 4.0,
+                        "y": 0.0
+                    },
+                    "uuid": "c5775a42-81a5-53c8-9426-671f82dfb660"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint Q1",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -9.6
+                    },
+                    "uuid": "e53ee5e6-21c3-5a37-8054-453fdd13bacc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint Q2",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -5.8
+                    },
+                    "uuid": "65fdb116-bdbf-5a7f-86b9-0780857dc61a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint Q3",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -2.0
+                    },
+                    "uuid": "86519481-12b9-57f3-83a4-2820b57a66b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint Q4",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 1.8
+                    },
+                    "uuid": "5861bf49-f5a5-5767-9164-d340fa5edfc3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint Q5",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 5.6
+                    },
+                    "uuid": "e5c14485-de81-5e45-9b64-db832818357b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'openvertical'",
+            "items": [
+                {
+                    "description": "Footprint Q6",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 9.4
+                    },
+                    "uuid": "2772e5a6-3920-5cdc-a2e4-c61ac886af34"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint MH1",
+                    "pos": {
+                        "x": -15.25,
+                        "y": -15.25
+                    },
+                    "uuid": "31d39e23-8f77-5ccd-9c04-c1d440fe94b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint MH2",
+                    "pos": {
+                        "x": 15.25,
+                        "y": -15.25
+                    },
+                    "uuid": "fead00c2-960a-52cb-90ee-6e6f3a7f8188"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint MH3",
+                    "pos": {
+                        "x": 15.25,
+                        "y": 15.25
+                    },
+                    "uuid": "4ce1088d-1b5b-59db-9ed5-ac581ce1af30"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint MH4",
+                    "pos": {
+                        "x": -15.25,
+                        "y": 15.25
+                    },
+                    "uuid": "8a20a68e-a043-56c3-98f3-c1dcf4c2c87c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of PH",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 15.3
+                    },
+                    "uuid": "8c98d3d1-5fb1-55af-ba71-353706d09426"
+                },
+                {
+                    "description": "PCB text 'V' on F.Silkscreen",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 15.2
+                    },
+                    "uuid": "f163bcde-d06b-59f5-97b4-e7c549bda088"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of U1",
+                    "pos": {
+                        "x": 4.0,
+                        "y": -5.7
+                    },
+                    "uuid": "6ac184bb-9a0a-5721-87e1-bec80e21940c"
+                },
+                {
+                    "description": "Pad 4 [VIN] of U1 on F.Cu",
+                    "pos": {
+                        "x": 4.0,
+                        "y": -5.55
+                    },
+                    "uuid": "a8b6c3d8-f23b-5add-827b-45ddb439a735"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of Q2",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -7.9
+                    },
+                    "uuid": "065b3fe5-3e48-5130-bff8-7ac9a716f1b4"
+                },
+                {
+                    "description": "Pad S [W] of Q1 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -8.75
+                    },
+                    "uuid": "ad0d84c3-1e83-5ca3-84fe-c0e5f0678445"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of Q3",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -4.1
+                    },
+                    "uuid": "a924dc96-9c24-5345-9a19-6ac882e94ba7"
+                },
+                {
+                    "description": "Pad S [GND] of Q2 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -4.95
+                    },
+                    "uuid": "6a9eadc3-71bd-56d9-890a-4cfd0f6df58b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of Q4",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -0.3
+                    },
+                    "uuid": "7711c704-455b-50a5-8e5f-ddcfed381ce9"
+                },
+                {
+                    "description": "Pad S [V] of Q3 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": -1.15
+                    },
+                    "uuid": "ece60de1-62fc-5422-a9a3-6b9d0506cd49"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of J1",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 0.4
+                    },
+                    "uuid": "5df7241f-86cf-5651-a796-7b04cb52d7d7"
+                },
+                {
+                    "description": "Pad 1 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": -16.0,
+                        "y": 1.5
+                    },
+                    "uuid": "c416df11-c442-5fd1-b658-0cf82dc2ce4d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of Q5",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 3.5
+                    },
+                    "uuid": "2dc2080d-35c5-5c97-8fd0-9f889dffb4f1"
+                },
+                {
+                    "description": "Pad S [GND] of Q4 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 2.65
+                    },
+                    "uuid": "5bddb541-690c-5aca-997c-e4b873255405"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of Q6",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 7.3
+                    },
+                    "uuid": "ee2ff0df-0e35-5e23-ba6a-b75a1c3b66e5"
+                },
+                {
+                    "description": "Pad S [U] of Q5 on F.Cu",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 6.45
+                    },
+                    "uuid": "7d819238-bb24-5cf1-9656-c2360176da38"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

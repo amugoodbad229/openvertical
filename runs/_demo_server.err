@@ -1,0 +1,26 @@
+INFO:     Started server process [26720]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59021 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63634 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:55729 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:57061 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58651 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:60919 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:59184 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:62361 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:54740 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:54803 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:57091 - "WebSocket /ws/stream" [accepted]
+INFO:     connection open

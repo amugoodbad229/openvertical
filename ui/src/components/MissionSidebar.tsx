@@ -7,7 +7,7 @@ interface MissionSidebarProps {
   provider: AuthProviderOption;
   missionStatus: MissionStatus | null;
   onAccepted: (response: MissionResponse) => void;
-  draft?: boolean;
+
 }
 
 const missionStages: Record<string, string> = {
@@ -27,9 +27,9 @@ function describeMission(mission: MissionStatus): string {
   return missionStages[mission.stage] ?? "Running the engineering checks.";
 }
 
-export function MissionSidebar({ provider, missionStatus, onAccepted, draft = false }: MissionSidebarProps) {
+export function MissionSidebar({ provider, missionStatus, onAccepted }: MissionSidebarProps) {
   const preset = PRESET_MISSIONS[0];
-  const [goal, setGoal] = useState(draft ? "" : missionStatus?.goal ?? preset.goal);
+  const goal = preset.goal;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = missionStatus?.status === "RUNNING";
@@ -42,7 +42,7 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
       const response = await fetch(API_BASE + "/api/mission", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goal: goal.trim(), fidelity: preset.fidelity, auth_provider: provider.id }),
+        body: JSON.stringify({ workflow: "cooling-duct-reference", goal: goal.trim(), fidelity: preset.fidelity, auth_provider: provider.id }),
       });
       const result: MissionResponse = await response.json();
       if (!response.ok) throw new Error("The study could not start. Check that the local service is running.");
@@ -54,35 +54,6 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
     }
   }
 
-  if (draft) {
-    return (
-      <section className="grid flex-1 place-items-center overflow-auto p-6">
-        <form className="w-full max-w-2xl space-y-5" onSubmit={(e) => { e.preventDefault(); void launch(); }}>
-          <div>
-            <p className="ov-kicker mb-2">NEW STUDY</p>
-            <h1 className="text-3xl font-semibold tracking-tight">What do you want to check?</h1>
-            <p className="mt-2 text-sm text-ink-3">Write the goal. The work is split into engineering checks and run together.</p>
-          </div>
-          <div className="rounded-xl border border-line-strong bg-surface-1 p-4 focus-within:border-copper">
-            <label className="text-xs font-medium text-ink-2" htmlFor="study-goal">Study goal</label>
-            <textarea id="study-goal" value={goal} onChange={(e) => setGoal(e.target.value)} rows={4}
-              maxLength={2000} required placeholder="Describe what the design should achieve…"
-              className="mt-2 w-full resize-y bg-transparent text-base leading-relaxed text-ink focus:outline-none" />
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-              <p className="max-w-xs text-xs text-ink-3">The goal is saved with the run. OpenVertical divides it into the checks the study needs.</p>
-              <button type="submit" disabled={!goal.trim() || submitting || running}
-                className="flex items-center gap-2 rounded-md bg-copper px-4 py-2 text-xs font-semibold text-[#111119] disabled:opacity-50">
-                {submitting ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
-                {submitting ? "Starting study" : "Run"}
-              </button>
-            </div>
-          </div>
-          {error && <p role="alert" className="text-sm text-fail">{error}</p>}
-        </form>
-      </section>
-    );
-  }
-
   return (
     <aside className="ov-agent flex min-h-0 min-w-0 flex-col bg-surface-0">
       <header className="ov-pane-header"><span>Study brief</span><span className="ov-kicker">LOCAL METHOD</span></header>
@@ -91,7 +62,7 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
           <p className="ov-kicker mb-2">COOLING DUCT</p>
           <h2 className="text-[17px] font-semibold text-ink">Cooling-duct study</h2>
           <p className="mt-2 text-xs leading-relaxed text-ink-3">
-            OpenVertical splits the goal into the engineering checks the study needs and runs them together.
+            This reference uses predefined geometry and constraints. For goal-driven design, open Goal Runs.
           </p>
         </div>
         <div className="rounded-md border border-line bg-ground p-3">
@@ -113,15 +84,11 @@ export function MissionSidebar({ provider, missionStatus, onAccepted, draft = fa
         )}
       </div>
       <form className="space-y-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); void launch(); }}>
-        <label className="text-xs font-medium text-ink-2" htmlFor="study-goal">Study goal</label>
-        <p className="text-[10px] leading-relaxed text-ink-3">Saved with this run. Editing the goal does not change the reference method.</p>
-        <textarea id="study-goal" value={goal} onChange={(e) => setGoal(e.target.value)} rows={3} required
-          className="w-full resize-y rounded-md border border-line-strong bg-ground p-2.5 text-xs leading-relaxed text-ink focus:border-copper focus:outline-none" />
         {error && <p role="alert" className="break-words text-xs text-fail">{error}</p>}
         <button type="submit" disabled={!goal.trim() || submitting || running}
           className="flex h-8 w-full items-center justify-center gap-2 rounded-md bg-copper text-xs font-semibold text-[#111119] hover:bg-copper-2 disabled:opacity-50">
           {submitting || running ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowUp className="size-3.5" />}
-          {submitting ? "Starting study" : running ? "Study running" : "Run"}
+          {submitting ? "Starting study" : running ? "Study running" : "Run reference"}
         </button>
       </form>
     </aside>

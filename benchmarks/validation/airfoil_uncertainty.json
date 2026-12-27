@@ -1,0 +1,42 @@
+{
+  "id": "ladson-tm4074-uncertainty-01",
+  "source": "C. L. Ladson, NASA TM 4074 (1988), pp. 2-3 (PDF pp. 4-5) and Tables X-XIV (PDF pp. 22-26)",
+  "pdf_sha256": "8e466706cbdf54b3c778ea2b089c4f52d87686bf7f6b1bd10d224b42c2d06902",
+  "note": "Primary-source experimental accuracy, zero-angle repeatability, and cross-grit sensitivity transcribed from NASA TM 4074. These supply partial uncertainty diagnostics only; pointwise non-zero-angle bias, 1975 LTPT freestream turbulence level, and 3D sidewall interference remain unquantified.",
+  "instrumentation": {
+    "model_pressure_transducer_pct_reading": 0.25,
+    "wake_rake_transducer_pct_reading": 0.25,
+    "stagnation_static_quartz_pct_fs": [0.01, 0.02],
+    "model_ordinate_tolerance_chords": 0.0002,
+    "wall_correction_approx_pct": 2.0,
+    "wall_correction_method": "Allen & Vincenti (NACA Rep. 782, 1944), already applied to tabulated data",
+    "model_span_in": 36.0,
+    "model_chord_in": 23.66,
+    "reported_zero_alpha_repeatability": {
+      "max_delta_alpha_deg": 0.01,
+      "delta_cd": 0.0002,
+      "delta_cn": 0.004,
+      "delta_cm": 0.0002
+    }
+  },
+  "zero_alpha_repeats": [
+    {"table": "X", "mach": 0.30, "reynolds": 4000000, "grit": 80, "p1": [0.00, -0.0043, 0.00876], "p2": [0.01, -0.0045, 0.00874]},
+    {"table": "X", "mach": 0.30, "reynolds": 6000000, "grit": 80, "p1": [0.00, -0.0058, 0.00824], "p2": [0.04, -0.0023, 0.00826]},
+    {"table": "XI", "mach": 0.15, "reynolds": 3950000, "grit": 120, "p1": [0.03, -0.0080, 0.00865], "p2": [0.05, -0.0048, 0.00874]},
+    {"table": "XI", "mach": 0.15, "reynolds": 6000000, "grit": 120, "p1": [-0.01, -0.0120, 0.00811], "p2": [0.01, -0.0122, 0.00804]},
+    {"table": "XII", "mach": 0.30, "reynolds": 3900000, "grit": 120, "p1": [0.01, -0.0073, 0.00881], "p2": [0.05, -0.0044, 0.00874]},
+    {"table": "XII", "mach": 0.30, "reynolds": 5950000, "grit": 120, "p1": [0.02, -0.0088, 0.00823], "p2": [0.03, -0.0064, 0.00825]},
+    {"table": "XII", "mach": 0.30, "reynolds": 8900000, "grit": 120, "p1": [0.01, -0.0101, 0.00766], "p2": [0.05, -0.0052, 0.00765]},
+    {"table": "XIII", "mach": 0.15, "reynolds": 5950000, "grit": 180, "p1": [-0.03, -0.0115, 0.00803], "p2": [0.04, -0.0013, 0.00811]},
+    {"table": "XIII", "mach": 0.15, "reynolds": 11950000, "grit": 180, "p1": [-0.01, -0.0121, 0.00736], "p2": [0.03, -0.0097, 0.00726]},
+    {"table": "XIV", "mach": 0.30, "reynolds": 8850000, "grit": 180, "p1": [-0.02, -0.0094, 0.00767], "p2": [-0.02, -0.0090, 0.00765]}
+  ],
+  "cross_grit_m030_re6m": [
+    {"nominal_alpha_deg": 0.00, "grit_80": [0.00, -0.0058, 0.00824], "grit_120": [0.02, -0.0088, 0.00823], "grit_180": [0.00, -0.0045, 0.00816]},
+    {"nominal_alpha_deg": 2.06, "grit_80": [2.06, 0.2285, 0.00828], "grit_120": [1.99, 0.2168, 0.00824], "grit_180": [2.09, 0.2321, 0.00819]},
+    {"nominal_alpha_deg": 4.02, "grit_80": [4.02, 0.4527, 0.00832], "grit_120": [4.06, 0.4544, 0.00835], "grit_180": [4.00, 0.4508, 0.00826]},
+    {"nominal_alpha_deg": 6.14, "grit_80": [6.14, 0.6895, 0.00913], "grit_120": [6.21, 0.6975, 0.00903], "grit_180": [6.13, 0.6906, 0.00893]},
+    {"nominal_alpha_deg": 8.11, "grit_80": [8.11, 0.9065, 0.01060], "grit_120": [8.29, 0.9270, 0.01069], "grit_180": [8.08, 0.9074, 0.01043]},
+    {"nominal_alpha_deg": 10.12, "grit_80": [10.12, 1.1231, 0.01420], "grit_120": [10.21, 1.1345, 0.01290], "grit_180": [10.23, 1.1359, 0.01303]}
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "report_version": "1.0",
+  "suite": "backend/tests/test_engineering_analyses.py",
+  "project": "OpenVertical",
+  "generated_at": "2026-12-20T10:09:34.371174+00:00",
+  "duration_s": 22.348,
+  "command": "PYTHONPATH=. uv run --project backend python backend/tests/test_engineering_analyses.py",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.8 (main, Oct  3 2026, 01:05:10) [MSC v.1944 64 bit (AMD64)]",
+    "python_executable": "D:\\Projects\\openvertical\\.venv\\Scripts\\python.exe",
+    "repo_root": "D:\\Projects\\openvertical",
+    "git_head": "1467a33",
+    "git_porcelain": [
+      " M AGENTS.md",
+      " M README.md",
+      " M backend/gpu_dispatcher.py",
+      " M backend/orchestrator.py",
+      " M backend/providers.py",
+      " M backend/run_vertical_slice.py",
+      " M backend/server.py",
+      " M envs/cad-ecad/pyproject.toml",
+      " M envs/cad-ecad/uv.lock",
+      " M openvertical_blueprint.md",
+      " D rakazo/bots.json",
+      " M runs/ledger.json",
+      " M ui/package-lock.json",
+      " M ui/package.json",
+      " M ui/public/favicon.svg",
+      " M ui/src/App.tsx",
+      " M ui/src/components/DetailInspectorModal.tsx",
+      " M ui/src/components/MissionSidebar.tsx",
+      " M ui/src/components/SimulationCanvas.tsx",
+      " M ui/src/components/SubscriptionModal.tsx",
+      " M ui/src/components/TopNavBar.tsx",
+      " M ui/src/components/TradeoffDock.tsx",
+      " M ui/src/components/ui/dialog.tsx",
+      " M ui/src/index.css",
+      " M ui/src/lib/studio.ts",
+      " M ui/src/types/simulation.ts",
+      "?? .taste-skill/",
+      "?? backend/cad_skills.py",
+      "?? backend/tests/",
+      "?? backend/workers/string_worker.py",
+      "?? config/",
+      "?? envs/string-world/",
+      "?? runs/analysis_overview.png",
+      "?? runs/engineering_evidence/",
+      "?? runs/screenshots/",
+      "?? runs/string_world/",
+      "?? runs/verification_report.json",
+      "?? runs/vertical_ref/",
+      "?? ui/KEYLINE-LICENSE.txt",
+      "?? ui/src/components/BotAvatar.tsx",
+      "?? ui/src/components/BrandMark.tsx",
+      "?? ui/src/components/RunQueue.tsx",
+      "?? ui/src/components/ShaderBackdrop.tsx",
+      "?? ui/src/components/VerificationDrawer.tsx",
+      "?? ui/src/components/WorkflowStrip.tsx",
+      "?? ui/src/lib/keyline.tsx"
+    ],
+    "gpu": {
+      "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "vram_total_gb": 6.0,
+      "vram_free_gb": 5.9,
+      "discretization_levels": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "dof_schedule": [
+        500000,
+        1500000,
+        3000000
+      ],
+      "precision": "fp16_mixed"
+    },
+    "h_refinement_plan": {
+      "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "vram_free_gb": 5.9,
+      "precision": "fp16_mixed",
+      "dof_schedule": [
+        500000,
+        1500000,
+        3000000
+      ],
+      "levels": [
+        "coarse",
+        "medium",
+        "fine"
+      ],
+      "cells_per_fin": [
+        8,
+        16,
+        32
+      ]
+    },
+    "tools": {
+      "uv": "C:\\Users\\Ayman\\.local\\bin\\uv.EXE",
+      "nvidia-smi": "C:\\WINDOWS\\system32\\nvidia-smi.EXE",
+      "kelvin": null,
+      "t3code": null,
+      "git": "C:\\Program Files\\Git\\cmd\\git.EXE"
+    },
+    "tools_available": {
+      "uv": true,
+      "nvidia-smi": true,
+      "kelvin": false,
+      "t3code": false,
+      "git": true
+    },
+    "isolated_envs": {
+      "cad-ecad": {
+        "path": "D:\\Projects\\openvertical\\envs\\cad-ecad",
+        "present": true,
+        "pyproject": true
+      },
+      "gpu-sim": {
+        "path": "D:\\Projects\\openvertical\\envs\\gpu-sim",
+        "present": true,
+        "pyproject": true
+      },
+      "aero-emag": {
+        "path": "D:\\Projects\\openvertical\\envs\\aero-emag",
+        "present": true,
+        "pyproject": true
+      },
+      "backend": {
+        "path": "D:\\Projects\\openvertical\\backend",
+        "present": true,
+        "pyproject": true
+      }
+    },
+    "skills": {
+      "cad-mechanical": true,
+      "ecad-pcb": true
+    },
+    "kicad_happy_analyzer": "D:\\Projects\\openvertical\\skills\\ecad-pcb\\skills\\kicad\\scripts\\analyze_pcb.py",
+    "kicad_happy_analyzer_present": true
+  },
+  "pipeline": {
+    "regenerated": false,
+    "duration_s": 21.619,
+    "run_ids": [],
+    "runs": {},
+    "error": "RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\Projects\\openvertical\\backend\\tests\\test_engineering_analyses.py\", line 2100, in run_suite\n    result = rv.execute_mission()\n  File \"D:\\Projects\\openvertical\\backend\\run_vertical_slice.py\", line 1925, in execute_mission\n    cad_results = build_cad_artifacts(cad_jobs)\n  File \"D:\\Projects\\openvertical\\backend\\run_vertical_slice.py\", line 564, in build_cad_artifacts\n    return {run_id: future.result() for run_id, future in builds.items()}\n                    ~~~~~~~~~~~~~^^\n  File \"C:\\Users\\Ayman\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none\\Lib\\concurrent\\futures\\_base.py\", line 454, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\Ayman\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none\\Lib\\concurrent\\futures\\_base.py\", line 396, in __get_result\n    raise self._exception\n  File \"C:\\Users\\Ayman\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none\\Lib\\concurrent\\futures\\thread.py\", line 86, in run\n    result = ctx.run(self.task)\n  File \"C:\\Users\\Ayman\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none\\Lib\\concurrent\\futures\\thread.py\", line 73, in run\n    return fn(*args, **kwargs)\n  File \"D:\\Projects\\openvertical\\backend\\run_vertical_slice.py\", line 452, in _build_cad_with_agentcad\n    raise RuntimeError(\n        f\"agentcad run failed for {run_id} (exit {run_proc.returncode}).\\nSTDOUT:\\n{run_proc.stdout[-1500:]}\\nSTDERR:\\n{run_proc.stderr[-1500:]}\"\n    )\nRuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still \n",
+    "ledger": {
+      "synced": true,
+      "run_ids": [
+        "run_001",
+        "run_002"
+      ],
+      "statuses": {
+        "run_001": "FAIL",
+        "run_002": "PASS"
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": 1,
+      "key": "cad_parametric_brep",
+      "name": "CAD & Parametric B-Rep (build123d / agentcad)",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    },
+    {
+      "id": 2,
+      "key": "gpu_geometry_dfa",
+      "name": "GPU Geometry & DFA Verification (runout)",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    },
+    {
+      "id": 3,
+      "key": "ecad_cross_domain_coupling",
+      "name": "ECAD & Cross-Domain Coupling (kicad-happy + manifest)",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    },
+    {
+      "id": 4,
+      "key": "thermal_structural_fea",
+      "name": "Thermal & Structural FEA (Warp + field_exporter)",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    },
+    {
+      "id": 5,
+      "key": "aero_emag",
+      "name": "Aero & Electromagnetics (NeuralFoil/AeroSandbox + Magpylib)",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    },
+    {
+      "id": 6,
+      "key": "mesh_independence_gci",
+      "name": "Mesh Independence & GCI (gpu_dispatcher)",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    },
+    {
+      "id": 7,
+      "key": "string_solver",
+      "name": "STRING \u00b7 Four-chain film and A4 harp",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    },
+    {
+      "id": 8,
+      "key": "parallel_candidates",
+      "name": "Parallel candidate evaluation",
+      "status": "FAIL",
+      "duration_s": 0.0,
+      "assertions_total": 0,
+      "assertions_passed": 0,
+      "assertions": [],
+      "measurements": {},
+      "error": "Prerequisite failure: RuntimeError: agentcad run failed for run_001 (exit 1).\nSTDOUT:\n\nSTDERR:\nwarning: `VIRTUAL_ENV=D:\\Projects\\openvertical\\.venv` does not match the project environment path `D:\\Projects\\openvertical\\envs\\cad-ecad\\.venv` and will be ignored; use `--active` to target the active environment instead\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still failed after 10 retries, giving up.\nOpenBLAS error: Memory allocation still ",
+      "traceback": null
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 0,
+    "failed": 8,
+    "status": "FAIL"
+  }
+}

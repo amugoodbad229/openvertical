@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@keyline-icons/react": "^3.9.1",
     "@number-flow/react": "^0.6.2",
     "@react-three/drei": "^10.7.9",
@@ -25,6 +27,8 @@
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.7.3",
     "three": "^0.187.0"
   },

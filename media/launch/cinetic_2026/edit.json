@@ -1,0 +1,112 @@
+[
+  {
+    "frame": 0,
+    "kind": "copy",
+    "label": "Prompt types in real Desk Press Dimmer goal",
+    "line": "One goal in.",
+    "role": "promise",
+    "readable": 18,
+    "read_until": 140,
+    "carry": "the prompt lifts as the assembled hardware opens beneath it"
+  },
+  {
+    "frame": 72,
+    "kind": "action",
+    "label": "Real GPU path-traced Desk Press Dimmer assembly opens",
+    "feature": "Parametric CAD & Studio Renderer",
+    "readable": 86
+  },
+  {
+    "frame": 144,
+    "kind": "effect",
+    "label": "26 physical parts explode cleanly in exact assembly order",
+    "line": "26 real parts. CAD, PCB, firmware.",
+    "role": "proof",
+    "readable": 170,
+    "read_until": 320,
+    "carry": "hardware motion carries into the laid-out bench"
+  },
+  {
+    "frame": 324,
+    "kind": "action",
+    "label": "Hard cut on motion to knolling flat-lay bench",
+    "feature": "Exploded & Knolling Teardown",
+    "readable": 332
+  },
+  {
+    "frame": 432,
+    "kind": "copy",
+    "label": "Macro of routed STM32G030 + TLV62569 + USB-C 2-layer PCB",
+    "line": "Routed, checked, ready for fab.",
+    "role": "proof",
+    "readable": 448,
+    "read_until": 570,
+    "carry": "hardware board enters the live verification loop"
+  },
+  {
+    "frame": 576,
+    "kind": "copy",
+    "label": "Live OpenVertical Workflow catches -0.045 mm clearance failure",
+    "line": "Clearance missed: -0.045 mm.",
+    "role": "exception",
+    "readable": 594,
+    "read_until": 718,
+    "carry": "shared subject holds on the same baseline as Simulate sends failure back to Design"
+  },
+  {
+    "frame": 720,
+    "kind": "copy",
+    "label": "Closed feedback loop sends measured failure back to Design and resolves to +0.15 mm",
+    "line": "Sent back to Design. Fixed to +0.15 mm.",
+    "role": "proof",
+    "readable": 736,
+    "read_until": 858,
+    "carry": "verified loop lifts into parallel GPU physics on the musical drop"
+  },
+  {
+    "frame": 864,
+    "kind": "copy",
+    "label": "Live 6-field WebGPU multi-physics simulation wall on the musical lift",
+    "line": "Six GPU physics fields. Solved in parallel.",
+    "role": "proof",
+    "readable": 880,
+    "read_until": 1004,
+    "carry": "aero tile opens full-frame into live 20.4M-cell vortex wake"
+  },
+  {
+    "frame": 1008,
+    "kind": "copy",
+    "label": "Live 20.4M-cell turbulent Q-criterion vortex wake",
+    "line": "20.4M-cell wakes on one laptop GPU.",
+    "role": "proof",
+    "readable": 1024,
+    "read_until": 1148,
+    "carry": "wake solver cuts into quantitative 5-equation and GCI verification evidence"
+  },
+  {
+    "frame": 1152,
+    "kind": "copy",
+    "label": "Iris 4-panel verification figure shows 5-equation convergence and honest GCI misses",
+    "line": "Five equations. Every miss stays visible.",
+    "role": "proof",
+    "readable": 1168,
+    "read_until": 1434,
+    "carry": "honest evidence returns to the physical hardware snapping closed"
+  },
+  {
+    "frame": 1440,
+    "kind": "effect",
+    "label": "26 physical parts reassemble and latch shut",
+    "feature": "Closed Hardware Return",
+    "readable": 1512
+  },
+  {
+    "frame": 1548,
+    "kind": "brand",
+    "label": "OpenVertical BrandMark and wordmark lock centered over composed decay",
+    "line": "OpenVertical — Design. Simulate. Verify.",
+    "role": "signature",
+    "readable": 1572,
+    "read_until": 1727
+  }
+]

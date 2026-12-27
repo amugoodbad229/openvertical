@@ -1,0 +1,5559 @@
+{
+  "status": "development",
+  "validated": false,
+  "certified": false,
+  "scope": "NACA 0012 subsonic section verification, code-to-code benchmarking, transfer and partial uncertainty study",
+  "source_sha256": "8e466706cbdf54b3c778ea2b089c4f52d87686bf7f6b1bd10d224b42c2d06902",
+  "evidence": {
+    "ladson.json": "8828bdb114f2115c8372cf2a3598da2140f3c94bfbdea70de198adaf3e95b2f9",
+    "airfoil_development.json": "24917197ceeffcf947dd5521b28980f9e5d9c40640cf859dd2c8d81ae84b2a88",
+    "airfoil_challenge.json": "c743b87d88266bfd0acdd903ac5b1138337c5b163a579d063bfec0343d548cc8",
+    "airfoil_review.json": "655738f0273b482a4f7dc6eecf27a763fa47bebaa8e9c82e03eb15d8080dfe3b",
+    "airfoil_low_mach.json": "79723528e50821c2990b1ecf237b9641a8076485a73ca2418f81feb42a280326",
+    "airfoil_transfer.json": "a1599128f4036b5beed43e1b575efbf529c950e4e7cd118370bec66fb01c1ff6",
+    "airfoil_tmr.json": "f4360d5e221ce70289bd52a749fba5273f2393ba0a9cafa877466df9321b63af",
+    "airfoil_uncertainty.json": "cac787d8f504ed20ae8ee8355f8278ad98f30e2f8bc9f5144225ecee71d31a33",
+    "airfoil_followup_handbook.json": "5237c816c14617911abafa735440d2cf438db0b5e0c2075b584814bffeb512f8"
+  },
+  "su2_low_mach": {
+    "metadata": {
+      "started": "2026-12-27T16:24:02.663320+00:00",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "solver_sha256": "01f22d0c9de2e9a5feea666f67adf3957f503d2e14ca6fd998a9a28a11417bf7",
+      "plan_sha256": "79723528e50821c2990b1ecf237b9641a8076485a73ca2418f81feb42a280326",
+      "threads": 3,
+      "jobs": 4,
+      "refine": true,
+      "refine_all": true,
+      "sources": {
+        "scripts/run_su2_development.py": "2bc517607c3fe60a475415a7e78bc8fb55c5fc61bc4917076086398177ecb2ce",
+        "scripts/crosscheck_airfoil.py": "42b23fc4ce4084c881045654a4a4f9c84ec1d0deb1faa27c9ef71ea4213216d3",
+        "backend/agent_kit/ovflow.py": "5636e5f12c487fb644d9b36dc9ec254236232fe244b566ea98aa9ef44015f304",
+        "backend/agent_kit/ovflow_gpu.py": "caef791a35e45cd7a76487aa955fc7a98c5addb6ad2fb4762d39d79df9209e32"
+      },
+      "finished": "2026-12-27T17:14:58.916004+00:00"
+    },
+    "manifest_sha256": "56185ee6ead0f7f10fe843fe55d904ca02a6e0766f85ca931fc254f1d19b7dbf",
+    "cases": [
+      {
+        "case": "2.06",
+        "angle": 2.06,
+        "level": 0,
+        "files": {
+          "flow.cfg": "22e2fa84b092cf0cde4573dbf05b0ee6b78ca68b7193e9476b7ccfef32abe8ad",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "5b72218406966c7927813a64c95ad949cee7d19210e3c4c054258ee4716275f0",
+          "surface.csv": "f4c5273aaf26d9bba351e40aad6b937e57c5aee88d9ce0d2445286ee335bb658",
+          "restart.csv": "307664284874c4c9af270e02ace04f40d81baa528cf315aac249e62be472f555",
+          "log.txt": "fad99cc2a4ac80b97ae1ad5251b8ac995e7f87b98093f9933c9db04af9dca032",
+          "result.json": "69059b5937afb63b1df855271df51c940bf4133b1ba114f9ae3200bd09ee5151"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 1435,
+        "seconds": 163.8,
+        "y_plus": 0.4789777503024853,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 4.849659162283611e-08,
+          "energy_fraction": 2.1989930087002876e-07,
+          "max_static_over_p0": 0.9992106890609626,
+          "peak_xy_chords": [
+            0.0004205926460034852,
+            -0.004351006123507077
+          ],
+          "above_p0": 0,
+          "min_density": 0.9351619683110339,
+          "min_temperature": 0.9858212603633061
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.160277371,
+          "momentum_x": 8.329537147,
+          "momentum_y": 8.809026509,
+          "energy": 9.019808833,
+          "sa": 6.043561906000001
+        },
+        "means": {
+          "lift": 0.237095216008,
+          "drag": 0.00879288583066
+        },
+        "ranges": {
+          "lift": 7.507532339559378e-08,
+          "drag": 8.779825141160513e-08
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 3.761582498030625,
+          "drag": 6.194273317149762
+        }
+      },
+      {
+        "case": "2.06",
+        "angle": 2.06,
+        "level": 1,
+        "files": {
+          "flow.cfg": "22e2fa84b092cf0cde4573dbf05b0ee6b78ca68b7193e9476b7ccfef32abe8ad",
+          "grid.bin": "867987aa59e3e5ec0aae1aa70e8f5883a07d1c3dc9bca99ab5ea262597a93485",
+          "mesh.su2": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+          "history.csv": "1332ba34b94e40f166e633161018dc03deea71760286dbfacbc201e0c5113383",
+          "surface.csv": "77993faf4f85dc024d2f00441af60d14edf686f6e60b84138237678db331375a",
+          "restart.csv": "617c9f3a42c6c23184e3a6d989033c5781613d3a754193a9cc210aba33be663e",
+          "log.txt": "e0805d0e8838bef91668f704b164eb33139d09a5a52a09f66fbfcd7de6d4c202",
+          "result.json": "333d2ef13ee26120d75052a75c2d71c27ba8f36b9594d8e874e5d42f07c34b55"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 19008,
+          "shape": [
+            264,
+            72
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.26,
+          "non_orthogonality_mean_deg": 0.68,
+          "aspect_ratio_core_max": 33957.48,
+          "aspect_ratio_bl_max": 33957.5,
+          "volume_ratio_max": 3.79,
+          "passed": true
+        },
+        "cells": 19008,
+        "grid_sha256": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+        "steps": 1670,
+        "seconds": 678.9,
+        "y_plus": 0.3251717216251553,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 1.5570070542460548e-08,
+          "energy_fraction": 1.4328449427965e-07,
+          "max_static_over_p0": 0.9999068217313445,
+          "peak_xy_chords": [
+            0.0010697329424386786,
+            -0.005721827568658581
+          ],
+          "above_p0": 0,
+          "min_density": 0.9354799699164261,
+          "min_temperature": 0.9855848896309745
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.985937959000001,
+          "momentum_x": 8.050321681,
+          "momentum_y": 8.434209024,
+          "energy": 8.832609971,
+          "sa": 5.8239097310000005
+        },
+        "means": {
+          "lift": 0.238599266662,
+          "drag": 0.00852239800452
+        },
+        "ranges": {
+          "lift": 2.808055571470467e-08,
+          "drag": 2.6471422777538944e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 4.419810355361041,
+          "drag": 2.9275121318840616
+        }
+      },
+      {
+        "case": "2.06",
+        "angle": 2.06,
+        "level": 2,
+        "files": {
+          "flow.cfg": "22e2fa84b092cf0cde4573dbf05b0ee6b78ca68b7193e9476b7ccfef32abe8ad",
+          "grid.bin": "6c832f0eee97acbf514d3fc83446a47e9ab9bfa164566414a15225ab60f85cc9",
+          "mesh.su2": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+          "history.csv": "314c0c75eaf072bb5604a0c1d007ef9a83b585ac96a8f274c0a841a31d71fb95",
+          "surface.csv": "bc3f5984da9818ddbfb4b89bcdde516ae8dc33be1a0305982dd89e99b5800810",
+          "restart.csv": "6cae0cce49f507b7eb0b566d039cf43787c5f121c77ad9744f9d6bf378aeaa60",
+          "log.txt": "9ad33e515ce287b7f70440f21499eef6e856be535c09aa2e24be02a27300a37a",
+          "result.json": "9c060900e08232c19699df27312f9ec5d4d273def184dfa1ed531b7f929b79e4"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 42768,
+          "shape": [
+            396,
+            108
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 52.82,
+          "non_orthogonality_mean_deg": 0.38,
+          "aspect_ratio_core_max": 50450.88,
+          "aspect_ratio_bl_max": 50450.9,
+          "volume_ratio_max": 8.68,
+          "passed": true
+        },
+        "cells": 42768,
+        "grid_sha256": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+        "steps": 1856,
+        "seconds": 1487.1,
+        "y_plus": 0.2192634541820043,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 7.2198998437657025e-09,
+          "energy_fraction": 1.3581620392952562e-07,
+          "max_static_over_p0": 0.9999585516369676,
+          "peak_xy_chords": [
+            0.0010699895192939834,
+            -0.005721746470851568
+          ],
+          "above_p0": 0,
+          "min_density": 0.9356147606611636,
+          "min_temperature": 0.9854704865279801
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.776530962,
+          "momentum_x": 7.995676926,
+          "momentum_y": 8.132499437,
+          "energy": 8.627751665,
+          "sa": 5.5480920529999995
+        },
+        "means": {
+          "lift": 0.239274243892,
+          "drag": 0.00841562424304
+        },
+        "ranges": {
+          "lift": 1.5087290408390833e-07,
+          "drag": 1.2691869121846073e-06
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 4.715205204376363,
+          "drag": 1.6379739497584596
+        }
+      },
+      {
+        "case": "4.02",
+        "angle": 4.02,
+        "level": 0,
+        "files": {
+          "flow.cfg": "0e5fef670ae185664cdfea552c90287b0c77276a873df91ae3c5bdb11a47e003",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "242ef2d9aba608cbf8a3c71349238a2c2839223a07013d3b6da73c97b1558eec",
+          "surface.csv": "b114d2c0df6d1b5a52475c17d19cd64c259604edfec4ca1b5d83a67835bafade",
+          "restart.csv": "ad0782bc14abf69b2fb20d38ebec5499862cd045f2822ff83222cd6f85ddd405",
+          "log.txt": "7110c66a5d04aab54623d5e30fb16a77d973bd877757f42f6dc686a5681575af",
+          "result.json": "e5b59c9a781fbbda71d1b06abdf70f371d5c2983fd08354d19e5725676a3c2f9"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 1087,
+        "seconds": 178.2,
+        "y_plus": 0.5444668601910989,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 1.20701007470634e-07,
+          "energy_fraction": 2.793373647931963e-07,
+          "max_static_over_p0": 0.9987330054563146,
+          "peak_xy_chords": [
+            0.005400499622052352,
+            -0.012639895448802542
+          ],
+          "above_p0": 0,
+          "min_density": 0.8941037609446592,
+          "min_temperature": 0.973197377867089
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.069709926,
+          "momentum_x": 8.176314249,
+          "momentum_y": 8.668825245,
+          "energy": 8.930264248,
+          "sa": 6.7865781169999995
+        },
+        "means": {
+          "lift": 0.460814160224,
+          "drag": 0.0096153566475
+        },
+        "ranges": {
+          "lift": 1.3128936881349933e-07,
+          "drag": 1.3260038573157283e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 1.7923923622708244,
+          "drag": 15.569190474759626
+        }
+      },
+      {
+        "case": "4.02",
+        "angle": 4.02,
+        "level": 1,
+        "files": {
+          "flow.cfg": "0e5fef670ae185664cdfea552c90287b0c77276a873df91ae3c5bdb11a47e003",
+          "grid.bin": "867987aa59e3e5ec0aae1aa70e8f5883a07d1c3dc9bca99ab5ea262597a93485",
+          "mesh.su2": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+          "history.csv": "87b54f264b9898903f829ca1565b1328ba9f0b8c17037712311229d5d96813d7",
+          "surface.csv": "cc6ea2aa2845d6f073d5ce057df04ca6c838e52da0d2917c3375f00d305d4efd",
+          "restart.csv": "677a26bc86a2016a94aa3f889f47e639ee15b1425dd5990f4d44bb6245cc8199",
+          "log.txt": "081e122531eaed8e34bf2e2f21097cb21660ff31d1ec19801b8951208951e963",
+          "result.json": "28b3bd3702a792fde71c896336879c5a4cee5fb63cdb34c5d7b7bc26c8695bc4"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 19008,
+          "shape": [
+            264,
+            72
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.26,
+          "non_orthogonality_mean_deg": 0.68,
+          "aspect_ratio_core_max": 33957.48,
+          "aspect_ratio_bl_max": 33957.5,
+          "volume_ratio_max": 3.79,
+          "passed": true
+        },
+        "cells": 19008,
+        "grid_sha256": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+        "steps": 1450,
+        "seconds": 638.5,
+        "y_plus": 0.3738816445018657,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 8.768913206964375e-09,
+          "energy_fraction": 3.992319357216108e-07,
+          "max_static_over_p0": 0.9997722610552069,
+          "peak_xy_chords": [
+            0.004276866139219369,
+            -0.011272473145530244
+          ],
+          "above_p0": 0,
+          "min_density": 0.8941751209809796,
+          "min_temperature": 0.9729888016082503
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.003907416,
+          "momentum_x": 8.082061686,
+          "momentum_y": 8.403852437,
+          "energy": 8.856424269,
+          "sa": 6.168405304
+        },
+        "means": {
+          "lift": 0.46398890657400005,
+          "drag": 0.00923767173986
+        },
+        "ranges": {
+          "lift": 3.556119499808227e-08,
+          "drag": 3.144471731292184e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 2.4936838025182366,
+          "drag": 11.029708411778865
+        }
+      },
+      {
+        "case": "4.02",
+        "angle": 4.02,
+        "level": 2,
+        "files": {
+          "flow.cfg": "0e5fef670ae185664cdfea552c90287b0c77276a873df91ae3c5bdb11a47e003",
+          "grid.bin": "6c832f0eee97acbf514d3fc83446a47e9ab9bfa164566414a15225ab60f85cc9",
+          "mesh.su2": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+          "history.csv": "4572ad4e3d7385c0199e41804e27e2c36949bcbafbd684be9ff719b36ba1feb6",
+          "surface.csv": "7335b3c629f36fc796677901b53472d18f67f4c590e3525c8fc20d5aad32b282",
+          "restart.csv": "1a385278c560e71729a0e4354e7f66aa275f81ed61aba3c67a9a55f78120c7c1",
+          "log.txt": "af37649f2175e35340d0672233dba3714e84f39f398bd890cf451476ccb08fed",
+          "result.json": "ca7c85517074800c24911daa2cd7446025a3ee1e24de5a07ff2704523c19f7b0"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 42768,
+          "shape": [
+            396,
+            108
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 52.82,
+          "non_orthogonality_mean_deg": 0.38,
+          "aspect_ratio_core_max": 50450.88,
+          "aspect_ratio_bl_max": 50450.9,
+          "volume_ratio_max": 8.68,
+          "passed": true
+        },
+        "cells": 42768,
+        "grid_sha256": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+        "steps": 1779,
+        "seconds": 1892.1,
+        "y_plus": 0.254281579271786,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 1.1666187736812385e-07,
+          "energy_fraction": 4.942891209016055e-07,
+          "max_static_over_p0": 0.9998241106089665,
+          "peak_xy_chords": [
+            0.004277097310370778,
+            -0.01127232223389775
+          ],
+          "above_p0": 0,
+          "min_density": 0.8941856477890165,
+          "min_temperature": 0.9726916128929339
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.813215514,
+          "momentum_x": 8.00847172,
+          "momentum_y": 8.065190497,
+          "energy": 8.653848116,
+          "sa": 5.859352864
+        },
+        "means": {
+          "lift": 0.46548010411600005,
+          "drag": 0.00906917411644
+        },
+        "ranges": {
+          "lift": 1.5253068710570665e-07,
+          "drag": 1.1047733218155243e-06
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 2.8230846291142164,
+          "drag": 9.004496591826925
+        }
+      },
+      {
+        "case": "6.14",
+        "angle": 6.14,
+        "level": 0,
+        "files": {
+          "flow.cfg": "93b1f23e04ce0a8bc57e27d5be0f7c420857a414e74b176b1eb251be20debc3e",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "7d0f034f6241269531b015600583aa95e5c78366ae7046ee3bc42a1305578dd8",
+          "surface.csv": "6989093c9a7ab5a2a4c51e567f6a2b10e3e0fed5e128549576f6a38657afa73a",
+          "restart.csv": "6fd955223541ba60f7917c1f786dd55c99fc3224670f382044f66bff7c152828",
+          "log.txt": "fde65365115fd03dfa884efb892e1543b914b6ed706c9282e9cf2704b16c8558",
+          "result.json": "8faff074d77211a7dedf5a840b4adfcf4a6dbe702f5cf5c843e764b1532e9d7b"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 857,
+        "seconds": 162.3,
+        "y_plus": 0.6159637705191494,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 4.0378241563846157e-07,
+          "energy_fraction": 3.7524842981137185e-07,
+          "max_static_over_p0": 0.9996611637058153,
+          "peak_xy_chords": [
+            0.009600978784983644,
+            -0.01664420520227662
+          ],
+          "above_p0": 0,
+          "min_density": 0.8268555077364846,
+          "min_temperature": 0.951624118318473
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.997225464000001,
+          "momentum_x": 8.214090401,
+          "momentum_y": 8.570471914999999,
+          "energy": 8.841239366,
+          "sa": 7.329915886
+        },
+        "means": {
+          "lift": 0.698238625458,
+          "drag": 0.0112048318976
+        },
+        "ranges": {
+          "lift": 6.387501126747259e-08,
+          "drag": 1.1529009884222414e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 1.267385853226972,
+          "drag": 22.725431518072295
+        }
+      },
+      {
+        "case": "6.14",
+        "angle": 6.14,
+        "level": 1,
+        "files": {
+          "flow.cfg": "93b1f23e04ce0a8bc57e27d5be0f7c420857a414e74b176b1eb251be20debc3e",
+          "grid.bin": "867987aa59e3e5ec0aae1aa70e8f5883a07d1c3dc9bca99ab5ea262597a93485",
+          "mesh.su2": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+          "history.csv": "539d6d424aae7cabbbebaab3784dd0495a4a1e1a2f432cc6675ce601d0211dfe",
+          "surface.csv": "64f02a449d80e573d958534e76f93fb360bb02c6d35351c49a9479e1c140820f",
+          "restart.csv": "82a1bff1f22a44f3c2948a7fd348e18603c263c4c32e454932423874f3111a05",
+          "log.txt": "e4cd0b692e3e2bea40a991a5662ca6fb64e554352c09539ab3406ca055515da5",
+          "result.json": "83413147a60330d1220a251f7050280864ca3ce19b0997b5390f2addc73b2a21"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 19008,
+          "shape": [
+            264,
+            72
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.26,
+          "non_orthogonality_mean_deg": 0.68,
+          "aspect_ratio_core_max": 33957.48,
+          "aspect_ratio_bl_max": 33957.5,
+          "volume_ratio_max": 3.79,
+          "passed": true
+        },
+        "cells": 19008,
+        "grid_sha256": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+        "steps": 1235,
+        "seconds": 556.2,
+        "y_plus": 0.4264173780007763,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 5.6046223901536546e-08,
+          "energy_fraction": 8.247514117022211e-07,
+          "max_static_over_p0": 0.9997660383158062,
+          "peak_xy_chords": [
+            0.009606775512482794,
+            -0.016638170459841645
+          ],
+          "above_p0": 0,
+          "min_density": 0.8245969774763131,
+          "min_temperature": 0.9499812211668397
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.025504764,
+          "momentum_x": 8.088645015,
+          "momentum_y": 8.371803231000001,
+          "energy": 8.856198716,
+          "sa": 6.4567960630000005
+        },
+        "means": {
+          "lift": 0.70400918666,
+          "drag": 0.0106119626026
+        },
+        "ranges": {
+          "lift": 4.6306213998093474e-08,
+          "drag": 2.443149938639413e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 2.1043055344452513,
+          "drag": 16.231791923329695
+        }
+      },
+      {
+        "case": "6.14",
+        "angle": 6.14,
+        "level": 2,
+        "files": {
+          "flow.cfg": "93b1f23e04ce0a8bc57e27d5be0f7c420857a414e74b176b1eb251be20debc3e",
+          "grid.bin": "6c832f0eee97acbf514d3fc83446a47e9ab9bfa164566414a15225ab60f85cc9",
+          "mesh.su2": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+          "history.csv": "4712371641fa13a2ff6c5bc94475aac430703468fdf4fffdf656fc05dc8def47",
+          "surface.csv": "683321b090879b424a7e3cb8d3e5bb7b5f478f3b37c42482eccd59ef961dd37e",
+          "restart.csv": "422127424cb9601045732845a3568567577ac9c84799ce1d25273300c15601e1",
+          "log.txt": "b0cb140b6daa45b8cb5bc220fef14fa68878a7a6ab1457c1e24402a8a0cf6631",
+          "result.json": "716a0086b93e68ffcf3146cc650cfe4d607948e1a71c4d3c828925197d9d0451"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 42768,
+          "shape": [
+            396,
+            108
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 52.82,
+          "non_orthogonality_mean_deg": 0.38,
+          "aspect_ratio_core_max": 50450.88,
+          "aspect_ratio_bl_max": 50450.9,
+          "volume_ratio_max": 8.68,
+          "passed": true
+        },
+        "cells": 42768,
+        "grid_sha256": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+        "steps": 1631,
+        "seconds": 1740.1,
+        "y_plus": 0.2925237351357432,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 3.1009716209584695e-07,
+          "energy_fraction": 1.0505963193351642e-06,
+          "max_static_over_p0": 0.9998266920634239,
+          "peak_xy_chords": [
+            0.00960697312151936,
+            -0.01663796709788757
+          ],
+          "above_p0": 0,
+          "min_density": 0.8241369564153014,
+          "min_temperature": 0.9499267482462095
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.861405474000001,
+          "momentum_x": 7.983734854999999,
+          "momentum_y": 8.058287023000002,
+          "energy": 8.666211566000001,
+          "sa": 6.027794663
+        },
+        "means": {
+          "lift": 0.706773063832,
+          "drag": 0.0103214644554
+        },
+        "ranges": {
+          "lift": 1.7303998488302014e-07,
+          "drag": 7.604987070600588e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 2.5051579161711386,
+          "drag": 13.049994035049293
+        }
+      },
+      {
+        "case": "8.11",
+        "angle": 8.11,
+        "level": 0,
+        "files": {
+          "flow.cfg": "ba5d132d9a4f9402ffc883582e6b8d52be2f9ce73d06e99260e251d1197b204f",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "a3243e861bbd83e0c3f48344bae7a8a7a4cac347bcc0a2c53211da3a73aefab3",
+          "surface.csv": "510b2bd7497508b13736edfb1a9a66be456baa952f128480c8588aec7ab139f9",
+          "restart.csv": "e042f709bfa7e46b617ce0876214c96314860da77dd1fdb06328c74d357b8fc6",
+          "log.txt": "b4fae7ea0e7135ad1f0306145b6516f04f5535754262c8a5a5a6797151a1066d",
+          "result.json": "2b9364a8d120af1b380f3fa6ab43519ddc51a9103038b0b51bd2043948f86b51"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 743,
+        "seconds": 156.2,
+        "y_plus": 0.6703165709442243,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 7.215089318530163e-07,
+          "energy_fraction": 5.176252841004892e-07,
+          "max_static_over_p0": 0.9997789380948886,
+          "peak_xy_chords": [
+            0.014971394239756214,
+            -0.020547136030101963
+          ],
+          "above_p0": 0,
+          "min_density": 0.7392064477814031,
+          "min_temperature": 0.9201675544054675
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.177644639,
+          "momentum_x": 8.352622299,
+          "momentum_y": 8.637201346000001,
+          "energy": 8.969200971000001,
+          "sa": 7.608526856000001
+        },
+        "means": {
+          "lift": 0.911530328038,
+          "drag": 0.013494418759199999
+        },
+        "ranges": {
+          "lift": 2.3038180316798153e-08,
+          "drag": 5.101311332209768e-08
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 0.554917599338122,
+          "drag": 27.30583735094339
+        }
+      },
+      {
+        "case": "8.11",
+        "angle": 8.11,
+        "level": 1,
+        "files": {
+          "flow.cfg": "ba5d132d9a4f9402ffc883582e6b8d52be2f9ce73d06e99260e251d1197b204f",
+          "grid.bin": "867987aa59e3e5ec0aae1aa70e8f5883a07d1c3dc9bca99ab5ea262597a93485",
+          "mesh.su2": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+          "history.csv": "eb163ca9fea6657a8ad4be2d368ef38c6841c4b3d3cd537dead1fc882b7736b2",
+          "surface.csv": "009101e9d3dbe66dc8c3389a64e3729fa9923d05575dedadffe10112248e6006",
+          "restart.csv": "78c484807364ab89bd52348d679c6014867c11d66bbee34f24d08b5fb7343e28",
+          "log.txt": "5186769b05e7cfac72f9128ac827d7e0efd716a7416b0f8239425fc82c3b3b3f",
+          "result.json": "54caebb5294b70e5d499e53fdbb976e66a40366ba2654b68b64cb4c71f6b827b"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 19008,
+          "shape": [
+            264,
+            72
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.26,
+          "non_orthogonality_mean_deg": 0.68,
+          "aspect_ratio_core_max": 33957.48,
+          "aspect_ratio_bl_max": 33957.5,
+          "volume_ratio_max": 3.79,
+          "passed": true
+        },
+        "cells": 19008,
+        "grid_sha256": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+        "steps": 1043,
+        "seconds": 472.6,
+        "y_plus": 0.4672714339508943,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 1.2258814198505924e-07,
+          "energy_fraction": 1.335001552522001e-06,
+          "max_static_over_p0": 0.999634441238001,
+          "peak_xy_chords": [
+            0.017036610158151763,
+            -0.02180061705821544
+          ],
+          "above_p0": 0,
+          "min_density": 0.73584204720759,
+          "min_temperature": 0.9188039093520585
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.040743583000001,
+          "momentum_x": 8.072174417,
+          "momentum_y": 8.320465613,
+          "energy": 8.818324846,
+          "sa": 7.038104561000001
+        },
+        "means": {
+          "lift": 0.9211516374500001,
+          "drag": 0.012572582211000001
+        },
+        "ranges": {
+          "lift": 5.916506892994932e-08,
+          "drag": 2.0843473800139247e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 1.6162865361279743,
+          "drag": 18.609266141509444
+        }
+      },
+      {
+        "case": "8.11",
+        "angle": 8.11,
+        "level": 2,
+        "files": {
+          "flow.cfg": "ba5d132d9a4f9402ffc883582e6b8d52be2f9ce73d06e99260e251d1197b204f",
+          "grid.bin": "6c832f0eee97acbf514d3fc83446a47e9ab9bfa164566414a15225ab60f85cc9",
+          "mesh.su2": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+          "history.csv": "190f56d77563a43a8db729b88ccc256d3be9566ebbfd4b16c427b5c8041c11c3",
+          "surface.csv": "8aa2bf4a1f2a5d39dd5abe23a39ef309e0a3abe4fe39019d5ef21d24f7b94cab",
+          "restart.csv": "f0d4c1bbb7f9ba6036b58a0011fcf97cbd81f7aff92595e592bb8b9cd2954533",
+          "log.txt": "70216872aa71fd739da52fc19d71b0bdd0bafdb1844473c4c2a140f96097b1e3",
+          "result.json": "42796f6a52da856a00f4c9ff96e5539f114bbe8d2c9d40bd3eac982a0f483bdb"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 42768,
+          "shape": [
+            396,
+            108
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 52.82,
+          "non_orthogonality_mean_deg": 0.38,
+          "aspect_ratio_core_max": 50450.88,
+          "aspect_ratio_bl_max": 50450.9,
+          "volume_ratio_max": 8.68,
+          "passed": true
+        },
+        "cells": 42768,
+        "grid_sha256": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+        "steps": 1461,
+        "seconds": 1558.9,
+        "y_plus": 0.3222737468614137,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 5.422391940155656e-07,
+          "energy_fraction": 1.6757723203372698e-06,
+          "max_static_over_p0": 0.9998985765916213,
+          "peak_xy_chords": [
+            0.014328629369777895,
+            -0.020103455478149596
+          ],
+          "above_p0": 0,
+          "min_density": 0.734152129575994,
+          "min_temperature": 0.918438630697113
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.902327576,
+          "momentum_x": 7.964932619,
+          "momentum_y": 8.069955336,
+          "energy": 8.674891798,
+          "sa": 6.111839896000001
+        },
+        "means": {
+          "lift": 0.925722118724,
+          "drag": 0.012102618705799999
+        },
+        "ranges": {
+          "lift": 1.9455082350554666e-07,
+          "drag": 6.000720846255518e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 2.120476417429679,
+          "drag": 14.17564816792452
+        }
+      },
+      {
+        "case": "10.12",
+        "angle": 10.12,
+        "level": 0,
+        "files": {
+          "flow.cfg": "c5871b23f9bd178338f195e443861c2d59ccc3babe7f0d54f8f96496e7c8bb4a",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "c99b18f21c625503ed89c77ab7e206f0770cb51bc5db78e8a274f19579b990fc",
+          "surface.csv": "6074dfa3598910798276b9d5a6d5b8121707e144a666f253c8e96f615fc1fd67",
+          "restart.csv": "6aa89433becf1a6928e2cb1e7bc10296c9c56c05064b720026e8eb152b8e77e6",
+          "log.txt": "addc154abb4159f64c6a69d202b1fa6b370d26af7900035c624324b6709301d6",
+          "result.json": "34fb014cfb35e3e4d749d94ea5b9c6b9daed48ae82b781a1ef82edc59a5185d5"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 734,
+        "seconds": 157.1,
+        "y_plus": 0.7041559608081924,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 1.0850408629805935e-06,
+          "energy_fraction": 7.074973122014922e-07,
+          "max_static_over_p0": 0.9997280436349829,
+          "peak_xy_chords": [
+            0.02151327084301795,
+            -0.024326201902965416
+          ],
+          "above_p0": 0,
+          "min_density": 0.6325280051693734,
+          "min_temperature": 0.8773590113988389
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.268561895,
+          "momentum_x": 8.891982264,
+          "momentum_y": 8.898773875,
+          "energy": 9.538569157,
+          "sa": 9.508476918
+        },
+        "means": {
+          "lift": 1.11704020704,
+          "drag": 0.0169432653894
+        },
+        "ranges": {
+          "lift": 6.266560388053052e-09,
+          "drag": 1.7009235559965768e-08
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": -0.5395595191879549,
+          "drag": 19.318770347887327
+        }
+      },
+      {
+        "case": "10.12",
+        "angle": 10.12,
+        "level": 1,
+        "files": {
+          "flow.cfg": "c5871b23f9bd178338f195e443861c2d59ccc3babe7f0d54f8f96496e7c8bb4a",
+          "grid.bin": "867987aa59e3e5ec0aae1aa70e8f5883a07d1c3dc9bca99ab5ea262597a93485",
+          "mesh.su2": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+          "history.csv": "3c2bab778b42bbba7b997b57b3fdfa6f48133e3d198a639bb4778ebca2e21633",
+          "surface.csv": "961e335cb62859e2024957f5a60798602303cf60ebe2dcea51523c7d07b57cb1",
+          "restart.csv": "4b0c0ac2cbe3bc37d218384f34c51dd00c86569148270e61a5a3f0e770bd21d4",
+          "log.txt": "cec837e1dcae259f89b3d5e4c769602c3da68c6b4cd917bd64992641ff5e83ca",
+          "result.json": "177936b5fc87f2ddf065d36f87ea4f97fd3e31e242e2f702c18c3360787c44e2"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 19008,
+          "shape": [
+            264,
+            72
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.26,
+          "non_orthogonality_mean_deg": 0.68,
+          "aspect_ratio_core_max": 33957.48,
+          "aspect_ratio_bl_max": 33957.5,
+          "volume_ratio_max": 3.79,
+          "passed": true
+        },
+        "cells": 19008,
+        "grid_sha256": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+        "steps": 1044,
+        "seconds": 488.0,
+        "y_plus": 0.49653554254406,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 2.2125985130161213e-07,
+          "energy_fraction": 1.9424125777051977e-06,
+          "max_static_over_p0": 0.9998088402938808,
+          "peak_xy_chords": [
+            0.02152940202610907,
+            -0.024298810461660696
+          ],
+          "above_p0": 0,
+          "min_density": 0.6202867841828055,
+          "min_temperature": 0.8737546167304387
+        },
+        "original": null,
+        "drops": {
+          "mass": 9.159975311,
+          "momentum_x": 8.745697174,
+          "momentum_y": 9.115036704,
+          "energy": 9.492836213,
+          "sa": 8.646473709999999
+        },
+        "means": {
+          "lift": 1.133153777,
+          "drag": 0.015483440343199999
+        },
+        "ranges": {
+          "lift": 4.412463754787136e-09,
+          "drag": 1.7208608717764466e-08
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 0.8951809277891538,
+          "drag": 9.038312276056326
+        }
+      },
+      {
+        "case": "10.12",
+        "angle": 10.12,
+        "level": 2,
+        "files": {
+          "flow.cfg": "c5871b23f9bd178338f195e443861c2d59ccc3babe7f0d54f8f96496e7c8bb4a",
+          "grid.bin": "6c832f0eee97acbf514d3fc83446a47e9ab9bfa164566414a15225ab60f85cc9",
+          "mesh.su2": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+          "history.csv": "a7efe1d50bc8800898fb2c14297b6664de33e6d8cf70660074a28464e0c1afb1",
+          "surface.csv": "f2c6f4e9efcd3e6cb06abb6592c20f231b8aaa238377dc3c965dad6e304c69c7",
+          "restart.csv": "f92ed56d0f1af0c8f24eaaf7f72bf0304e8628fcf316128cbdedf750c747ca58",
+          "log.txt": "3c19c56d743246de7af0b8deaac69fb7156f35c7a9736815b79476a915cf04f3",
+          "result.json": "da566a90a6d5247c3f5acd02df32aefac356d982bd0ff40ccbc63587c3f02032"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 42768,
+          "shape": [
+            396,
+            108
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 52.82,
+          "non_orthogonality_mean_deg": 0.38,
+          "aspect_ratio_core_max": 50450.88,
+          "aspect_ratio_bl_max": 50450.9,
+          "volume_ratio_max": 8.68,
+          "passed": true
+        },
+        "cells": 42768,
+        "grid_sha256": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+        "steps": 1475,
+        "seconds": 1572.2,
+        "y_plus": 0.3428875003424158,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 8.311673304674964e-07,
+          "energy_fraction": 2.3828009804751084e-06,
+          "max_static_over_p0": 0.999935026480044,
+          "peak_xy_chords": [
+            0.02314125255018256,
+            -0.02511824309836147
+          ],
+          "above_p0": 0,
+          "min_density": 0.6153535024614609,
+          "min_temperature": 0.8726757058509118
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.998962170999999,
+          "momentum_x": 8.597727267,
+          "momentum_y": 8.854000251,
+          "energy": 9.328849264,
+          "sa": 7.268668356999999
+        },
+        "means": {
+          "lift": 1.14066536466,
+          "drag": 0.01473102019
+        },
+        "ranges": {
+          "lift": 2.980716450388982e-08,
+          "drag": 8.416140525798206e-08
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 1.5640071819072234,
+          "drag": 3.7395788028168906
+        }
+      }
+    ],
+    "refinement": {
+      "lift": {
+        "counts": [
+          42768,
+          19008,
+          8448
+        ],
+        "values": [
+          0.239274243892,
+          0.238599266662,
+          0.237095216008
+        ],
+        "r21": 1.5,
+        "r32": 1.5,
+        "r_ok": true,
+        "change_fine_pct": 0.2820935588473423,
+        "change_med_pct": 0.6303668385245458,
+        "passed": true,
+        "gci_fine_pct": 0.28707760289941986,
+        "limit_pct": 1.5,
+        "kind": "monotonic",
+        "apparent_order_p": 1.9760966121897297,
+        "used_order": 1.9760966121897297,
+        "extrapolated": 0.2398237661029767,
+        "gci_med_pct": 0.6415041934681068,
+        "asymptotic_ratio": 1.0028289157776673
+      },
+      "drag": {
+        "counts": [
+          42768,
+          19008,
+          8448
+        ],
+        "values": [
+          0.00841562424304,
+          0.00852239800452,
+          0.00879288583066
+        ],
+        "r21": 1.5,
+        "r32": 1.5,
+        "r_ok": true,
+        "change_fine_pct": 1.2687562846963523,
+        "change_med_pct": 3.173846445525568,
+        "passed": true,
+        "gci_fine_pct": 1.2687562846963525,
+        "limit_pct": 1.5,
+        "kind": "monotonic",
+        "apparent_order_p": 2.292465754370781,
+        "used_order": 2.0,
+        "extrapolated": 0.008330205233855999,
+        "gci_med_pct": 3.1738464455255686,
+        "asymptotic_ratio": 1.1117962032961912
+      }
+    },
+    "refinement_by_angle": {
+      "2.06": {
+        "lift": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.239274243892,
+            0.238599266662,
+            0.237095216008
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 0.2820935588473423,
+          "change_med_pct": 0.6303668385245458,
+          "passed": true,
+          "gci_fine_pct": 0.28707760289941986,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.9760966121897297,
+          "used_order": 1.9760966121897297,
+          "extrapolated": 0.2398237661029767,
+          "gci_med_pct": 0.6415041934681068,
+          "asymptotic_ratio": 1.0028289157776673
+        },
+        "drag": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.00841562424304,
+            0.00852239800452,
+            0.00879288583066
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 1.2687562846963523,
+          "change_med_pct": 3.173846445525568,
+          "passed": true,
+          "gci_fine_pct": 1.2687562846963525,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 2.292465754370781,
+          "used_order": 2.0,
+          "extrapolated": 0.008330205233855999,
+          "gci_med_pct": 3.1738464455255686,
+          "asymptotic_ratio": 1.1117962032961912
+        }
+      },
+      "4.02": {
+        "lift": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.46548010411600005,
+            0.46398890657400005,
+            0.460814160224
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 0.3203568807375677,
+          "change_med_pct": 0.6842289341445075,
+          "passed": true,
+          "gci_fine_pct": 0.3546937508201415,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.8636578281774767,
+          "used_order": 1.8636578281774767,
+          "extrapolated": 0.4668009271884885,
+          "gci_med_pct": 0.7575667690128154,
+          "asymptotic_ratio": 1.0032138646439008
+        },
+        "drag": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.00906917411644,
+            0.00923767173986,
+            0.0096153566475
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 1.8579158505134457,
+          "change_med_pct": 4.088529212510458,
+          "passed": false,
+          "gci_fine_pct": 1.8706586689360711,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.9906487853762198,
+          "used_order": 1.9906487853762198,
+          "extrapolated": 0.008933451482991926,
+          "gci_med_pct": 4.116571055932067,
+          "asymptotic_ratio": 0.9817597303557623
+        }
+      },
+      "6.14": {
+        "lift": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.706773063832,
+            0.70400918666,
+            0.698238625458
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 0.3910558159948452,
+          "change_med_pct": 0.8196712928388131,
+          "passed": true,
+          "gci_fine_pct": 0.44934478981732634,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.8155319821403353,
+          "used_order": 1.8155319821403353,
+          "extrapolated": 0.7093137421825291,
+          "gci_med_pct": 0.9418477100588827,
+          "asymptotic_ratio": 1.0039259106619232
+        },
+        "drag": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.0103214644554,
+            0.0106119626026,
+            0.0112048318976
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 2.8145051359259132,
+          "change_med_pct": 5.586801586115113,
+          "passed": false,
+          "gci_fine_pct": 3.3799873649492724,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.7594035811752358,
+          "used_order": 1.7594035811752358,
+          "extrapolated": 0.010042373099823799,
+          "gci_med_pct": 6.70928559714119,
+          "asymptotic_ratio": 0.9726254079402029
+        }
+      },
+      "8.11": {
+        "lift": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.925722118724,
+            0.9211516374500001,
+            0.911530328038
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 0.49372065132243187,
+          "change_med_pct": 1.0444870334958565,
+          "passed": true,
+          "gci_fine_pct": 0.5584581700768724,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.8358222275721836,
+          "used_order": 1.8358222275721836,
+          "extrapolated": 0.9298579353673784,
+          "gci_med_pct": 1.1814420074038634,
+          "asymptotic_ratio": 1.0049617034679028
+        },
+        "drag": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.012102618705799999,
+            0.012572582211000001,
+            0.013494418759199999
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 3.883155510590274,
+          "change_med_pct": 7.332117879439794,
+          "passed": false,
+          "gci_fine_pct": 5.0482690969953605,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.661580421052574,
+          "used_order": 1.661580421052574,
+          "extrapolated": 0.011613840497758335,
+          "gci_med_pct": 9.532068444170175,
+          "asymptotic_ratio": 0.9626199696042697
+        }
+      },
+      "10.12": {
+        "lift": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            1.14066536466,
+            1.133153777,
+            1.11704020704
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 0.658526846937185,
+          "change_med_pct": 1.4220108768167576,
+          "passed": true,
+          "gci_fine_pct": 0.7188142751165872,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.8823196048834436,
+          "used_order": 1.8823196048834436,
+          "extrapolated": 1.1472247770379895,
+          "gci_med_pct": 1.552194450964338,
+          "asymptotic_ratio": 1.0066289216984183
+        },
+        "drag": {
+          "counts": [
+            42768,
+            19008,
+            8448
+          ],
+          "values": [
+            0.01473102019,
+            0.015483440343199999,
+            0.0169432653894
+          ],
+          "r21": 1.5,
+          "r32": 1.5,
+          "r_ok": true,
+          "change_fine_pct": 5.107726033196074,
+          "change_med_pct": 9.428298968718062,
+          "passed": false,
+          "gci_fine_pct": 6.790941161190495,
+          "limit_pct": 1.5,
+          "kind": "monotonic",
+          "apparent_order_p": 1.6346091947487054,
+          "used_order": 1.6346091947487054,
+          "extrapolated": 0.013930720259163205,
+          "gci_med_pct": 12.535328467218816,
+          "asymptotic_ratio": 0.9514048469511853
+        }
+      }
+    },
+    "counts": {
+      "equations": 15,
+      "stationarity": 15,
+      "wall_resolution": 15,
+      "mesh": 15,
+      "mass": 15,
+      "physical_states": 15,
+      "cases": 15,
+      "converged": 15,
+      "angles": 5,
+      "pressure_flags": 0,
+      "max_pressure_excess_pct": 0.0,
+      "mesh_studies_total": 10,
+      "mesh_studies_passed": 6,
+      "lift_gci_passed": 5,
+      "drag_gci_passed": 1
+    }
+  },
+  "tmr_verification": {
+    "manifest_sha256": "d4ec77f9e394697a99c6d78403c64f6770a205b05204553b4039aa5d1e2d1f7d",
+    "solver_sha256": "01f22d0c9de2e9a5feea666f67adf3957f503d2e14ca6fd998a9a28a11417bf7",
+    "counts": {
+      "equations": 4,
+      "stationarity": 7,
+      "wall_resolution": 7,
+      "mesh": 7,
+      "mass": 7,
+      "physical_states": 7,
+      "cases": 7,
+      "converged": 4,
+      "pressure_flags": 0,
+      "max_pressure_excess_pct": 0.0
+    },
+    "cases": {
+      "alpha_0.0_grid_0_far500": {
+        "case": "0.0_far500",
+        "angle": 0.0,
+        "level": 0,
+        "farfield": 500.0,
+        "files": {
+          "flow.cfg": "6933364cdc4cde0e8bf265bf9f1df5b5fa6f72389bab9d622c9891a76457c0da",
+          "grid.bin": "e2da6e45d5585c31573da66a8866268787b916f20db1048d86684f7868dca003",
+          "mesh.su2": "73776bb9edd99dc0c983d2ed5e6c9e7c4cf6b32af02e87bf44c2f2b26714182c",
+          "history.csv": "75e4bf2ad3468a08e13da98a2d9b25029b0fff6110b26079f11faeda74151cc9",
+          "surface.csv": "23b3a05082ac2fb4f457f20776de4a5c29352b0d9cfd8e98f21316d87dcedf51",
+          "restart.csv": "a76511c782c9125cec7de6cb7d877be7bdf1dcdf610164b636dcf40d3c6cab15",
+          "log.txt": "db18333a6cf01995f2f90bbe1974200d3dd796df37074ed0987c980448c20a72",
+          "result.json": "25fb99d563f35c5b8ad98b559a54ef30b3971912efb58a9f8c3fd009ee1c2904"
+        },
+        "gates": {
+          "equations": false,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": false,
+        "mesh": {
+          "cells": 11264,
+          "shape": [
+            176,
+            64
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.47,
+          "non_orthogonality_mean_deg": 1.26,
+          "aspect_ratio_core_max": 385761.59,
+          "aspect_ratio_bl_max": 2097031.2,
+          "volume_ratio_max": 2.97,
+          "passed": true
+        },
+        "cells": 11264,
+        "grid_sha256": "73776bb9edd99dc0c983d2ed5e6c9e7c4cf6b32af02e87bf44c2f2b26714182c",
+        "steps": 3200,
+        "seconds": 448.2,
+        "y_plus": 0.4337230951115797,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 9.923761127959035e-08,
+          "energy_fraction": 9.359007241809299e-08,
+          "max_static_over_p0": 0.9999223727270721,
+          "peak_xy_chords": [
+            -0.00021964988632115865,
+            4.336808689942018e-18
+          ],
+          "above_p0": 0,
+          "min_density": 0.9896545108532877,
+          "min_temperature": 0.9981880555357158
+        },
+        "drops": {
+          "mass": 4.790168619,
+          "momentum_x": 3.1274136530000005,
+          "momentum_y": 4.921766535999999,
+          "energy": 4.63702893,
+          "sa": -0.6649356169999994
+        },
+        "means": {
+          "lift": -2.87617773754e-10,
+          "drag": 0.0084043641664
+        },
+        "ranges": {
+          "lift": 5.9133210240778993e-08,
+          "drag": 2.5723541574884638e-06
+        },
+        "force": true,
+        "equations": false
+      },
+      "alpha_0.0_grid_1_far500": {
+        "case": "0.0_far500",
+        "angle": 0.0,
+        "level": 1,
+        "farfield": 500.0,
+        "files": {
+          "flow.cfg": "6933364cdc4cde0e8bf265bf9f1df5b5fa6f72389bab9d622c9891a76457c0da",
+          "grid.bin": "627c8c3225187fe263e8bf0b0de73909d61e426462064d8c54e8220231d3345a",
+          "mesh.su2": "95b6fa3b9bf04fec2f4c1efe32c3d7c017050f8e3d0f6e50dafd6dd4559afdbd",
+          "history.csv": "51f717be09927ae207831bc10e306b8f26d4e4d6bff8ddd528199fbfb50b0d54",
+          "surface.csv": "84c4cbd0520f14fcc8e5ceb1ccb0c4596783fbc6cff9e1c88e6aa16d16cf8274",
+          "restart.csv": "37751aa9f214aae5d8e52b00fe3cd0357b98ae33eba62c0a27d6e9fc5ebef06f",
+          "log.txt": "3affb33627099bd476ab52a08fda4681358b1d5de1cec76f87dd29b5ddb86da2",
+          "result.json": "ab779a28e4fa81176f57eebe2090ed7c69c543a179f8134b698cf049c087e314"
+        },
+        "gates": {
+          "equations": false,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": false,
+        "mesh": {
+          "cells": 25344,
+          "shape": [
+            264,
+            96
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 17.37,
+          "non_orthogonality_mean_deg": 0.61,
+          "aspect_ratio_core_max": 532129.06,
+          "aspect_ratio_bl_max": 532129.1,
+          "volume_ratio_max": 3.83,
+          "passed": true
+        },
+        "cells": 25344,
+        "grid_sha256": "95b6fa3b9bf04fec2f4c1efe32c3d7c017050f8e3d0f6e50dafd6dd4559afdbd",
+        "steps": 3200,
+        "seconds": 2218.2,
+        "y_plus": 0.2913690740658751,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 3.9055234659223286e-08,
+          "energy_fraction": 3.6945564954531194e-08,
+          "max_static_over_p0": 0.9999725139542028,
+          "peak_xy_chords": [
+            -8.464953238872784e-07,
+            0.0
+          ],
+          "above_p0": 0,
+          "min_density": 0.9896997177942433,
+          "min_temperature": 0.9981752286777682
+        },
+        "drops": {
+          "mass": 4.87328367,
+          "momentum_x": 3.117901773,
+          "momentum_y": 5.108667563999999,
+          "energy": 4.717686487,
+          "sa": -0.3812849570000001
+        },
+        "means": {
+          "lift": 2.41456149614e-10,
+          "drag": 0.0082272634215
+        },
+        "ranges": {
+          "lift": 8.093442676303023e-08,
+          "drag": 1.3366534677344929e-06
+        },
+        "force": true,
+        "equations": false
+      },
+      "alpha_0.0_grid_2_far500": {
+        "case": "0.0_far500",
+        "angle": 0.0,
+        "level": 2,
+        "farfield": 500.0,
+        "files": {
+          "flow.cfg": "6933364cdc4cde0e8bf265bf9f1df5b5fa6f72389bab9d622c9891a76457c0da",
+          "grid.bin": "0c7cbfe2cb09b8447da6e51203d81abc4713733ebe4ef817a6f8b784c1a834ab",
+          "mesh.su2": "611981829bba7c20363b4b7cb34b3d994febda6262dafdc9275783b03a1e9920",
+          "history.csv": "ff3225567ef4b716b3c543fa72d9fa118850af31d753c2a09e3df97896d43a4c",
+          "surface.csv": "c0b1109084bec956f91c5d240bfe4e004cff390f0c762c8ac3f39c8b67662980",
+          "restart.csv": "5092bef236d3009eaa08c2b3b1357f84ccb509b31a078c9f4cba3d9ac056324d",
+          "log.txt": "6bca46fee928fd0a97e8509937cadb55e3d801dc3e7b5b87352c524145d88b3b",
+          "result.json": "5cf661cba27e6c71fc4b6cb9e5da6910d69e09cf638e54facf79520f1c7323d7"
+        },
+        "gates": {
+          "equations": false,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": false,
+        "mesh": {
+          "cells": 57024,
+          "shape": [
+            396,
+            144
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 51.18,
+          "non_orthogonality_mean_deg": 0.34,
+          "aspect_ratio_core_max": 810708.64,
+          "aspect_ratio_bl_max": 810708.6,
+          "volume_ratio_max": 8.69,
+          "passed": true
+        },
+        "cells": 57024,
+        "grid_sha256": "611981829bba7c20363b4b7cb34b3d994febda6262dafdc9275783b03a1e9920",
+        "steps": 3200,
+        "seconds": 1528.7,
+        "y_plus": 0.1946911208859319,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 7.734300636140854e-09,
+          "energy_fraction": 6.5618530351525826e-09,
+          "max_static_over_p0": 0.9999917535141083,
+          "peak_xy_chords": [
+            -5.805405097689933e-07,
+            -4.336808689942018e-19
+          ],
+          "above_p0": 0,
+          "min_density": 0.9897131968236,
+          "min_temperature": 0.9981720742674808
+        },
+        "drops": {
+          "mass": 4.600261401000001,
+          "momentum_x": 2.9796490580000006,
+          "momentum_y": 5.418378053999999,
+          "energy": 4.5669662220000005,
+          "sa": -0.484042882999999
+        },
+        "means": {
+          "lift": 4.0351000566399995e-09,
+          "drag": 0.00816369659396
+        },
+        "ranges": {
+          "lift": 5.127047546495048e-07,
+          "drag": 2.36155285225951e-06
+        },
+        "force": true,
+        "equations": false
+      },
+      "alpha_10.0_grid_0_far500": {
+        "case": "10.0_far500",
+        "angle": 10.0,
+        "level": 0,
+        "farfield": 500.0,
+        "files": {
+          "flow.cfg": "bb6569c57a7e62a6b530ad32bf6878841d8b11d9d5fdf16e53fc6f20ebf1f9e9",
+          "grid.bin": "e2da6e45d5585c31573da66a8866268787b916f20db1048d86684f7868dca003",
+          "mesh.su2": "73776bb9edd99dc0c983d2ed5e6c9e7c4cf6b32af02e87bf44c2f2b26714182c",
+          "history.csv": "8735dc349992612e1ca74f062d2c65890abdc895be2f6786d8a889250301bc72",
+          "surface.csv": "031dfcd946657bef87d6b2f6325ab7ec3876aa54cbaebb13a03a2ea94c8de969",
+          "restart.csv": "1b0932794dd9bb3198a967d443e3787494f5f2a8a3974becc5b9fa531a31d54b",
+          "log.txt": "7f001d5b7ef85435a858f2bed975b798c27bc0680acb896000264a44468b954b",
+          "result.json": "4eddd98dd1ae34e24c17a167e941429aa624bd7787d8829b1df251ab59a2db55"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 11264,
+          "shape": [
+            176,
+            64
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.47,
+          "non_orthogonality_mean_deg": 1.26,
+          "aspect_ratio_core_max": 385761.59,
+          "aspect_ratio_bl_max": 2097031.2,
+          "volume_ratio_max": 2.97,
+          "passed": true
+        },
+        "cells": 11264,
+        "grid_sha256": "73776bb9edd99dc0c983d2ed5e6c9e7c4cf6b32af02e87bf44c2f2b26714182c",
+        "steps": 1191,
+        "seconds": 330.1,
+        "y_plus": 0.8642876990348723,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 1.261573590837246e-07,
+          "energy_fraction": 9.363954844719987e-08,
+          "max_static_over_p0": 0.9999011283350402,
+          "peak_xy_chords": [
+            0.021504081115191608,
+            -0.02434183124760287
+          ],
+          "above_p0": 0,
+          "min_density": 0.9118002831339158,
+          "min_temperature": 0.9741763129731837
+        },
+        "drops": {
+          "mass": 9.140378834,
+          "momentum_x": 8.515730094999999,
+          "momentum_y": 8.971461819,
+          "energy": 9.34873442,
+          "sa": 7.5310310309999995
+        },
+        "means": {
+          "lift": 1.07922804114,
+          "drag": 0.014446130105999998
+        },
+        "ranges": {
+          "lift": 2.131152917598771e-08,
+          "drag": 2.7334352763443185e-08
+        },
+        "force": true,
+        "equations": true
+      },
+      "alpha_10.0_grid_1_far500": {
+        "case": "10.0_far500",
+        "angle": 10.0,
+        "level": 1,
+        "farfield": 500.0,
+        "files": {
+          "flow.cfg": "bb6569c57a7e62a6b530ad32bf6878841d8b11d9d5fdf16e53fc6f20ebf1f9e9",
+          "grid.bin": "627c8c3225187fe263e8bf0b0de73909d61e426462064d8c54e8220231d3345a",
+          "mesh.su2": "95b6fa3b9bf04fec2f4c1efe32c3d7c017050f8e3d0f6e50dafd6dd4559afdbd",
+          "history.csv": "62f65436b3119eb86ee29749e53e14e0a617caec933fd94d92a431a36dabc9e0",
+          "surface.csv": "ac8d444178b17a6165f32e77782b3d2c312da74da55a7ca66b8ef492072161f7",
+          "restart.csv": "0e7a648126fd71107d16cfe8265ab03f04c75de9136cfff98a8356e584bd228d",
+          "log.txt": "5fcf6ff0a3f39ad64d426cc5c2c07f287b08a3112b4491ef1f1b71900d28443d",
+          "result.json": "eb2ef6d3bb68f27b4f2d6a749709fd5be45a1550759d31bf81e0d9d8133cb082"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 25344,
+          "shape": [
+            264,
+            96
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 17.37,
+          "non_orthogonality_mean_deg": 0.61,
+          "aspect_ratio_core_max": 532129.06,
+          "aspect_ratio_bl_max": 532129.1,
+          "volume_ratio_max": 3.83,
+          "passed": true
+        },
+        "cells": 25344,
+        "grid_sha256": "95b6fa3b9bf04fec2f4c1efe32c3d7c017050f8e3d0f6e50dafd6dd4559afdbd",
+        "steps": 1628,
+        "seconds": 1062.4,
+        "y_plus": 0.604790438156252,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 6.588283801933852e-08,
+          "energy_fraction": 3.359938791680983e-08,
+          "max_static_over_p0": 0.9999245630591405,
+          "peak_xy_chords": [
+            0.02152940202610907,
+            -0.024298810461660696
+          ],
+          "above_p0": 0,
+          "min_density": 0.910746504054521,
+          "min_temperature": 0.9741695880396027
+        },
+        "drops": {
+          "mass": 8.890326739999999,
+          "momentum_x": 8.255933566,
+          "momentum_y": 8.911528044,
+          "energy": 9.176596575,
+          "sa": 7.51232697
+        },
+        "means": {
+          "lift": 1.0895521643800001,
+          "drag": 0.0134132430622
+        },
+        "ranges": {
+          "lift": 1.468493250735107e-08,
+          "drag": 1.0095891063776702e-08
+        },
+        "force": true,
+        "equations": true
+      },
+      "alpha_10.0_grid_2_far500": {
+        "case": "10.0_far500",
+        "angle": 10.0,
+        "level": 2,
+        "farfield": 500.0,
+        "files": {
+          "flow.cfg": "bb6569c57a7e62a6b530ad32bf6878841d8b11d9d5fdf16e53fc6f20ebf1f9e9",
+          "grid.bin": "0c7cbfe2cb09b8447da6e51203d81abc4713733ebe4ef817a6f8b784c1a834ab",
+          "mesh.su2": "611981829bba7c20363b4b7cb34b3d994febda6262dafdc9275783b03a1e9920",
+          "history.csv": "d2a0a7e0e155d100eb567de9e31a28b7aff1ee8c189b200543b3201330a4a6ba",
+          "surface.csv": "5afcdfb073acc50010574b1a1180fd85b12200affbdbfdab2773329dcad2970a",
+          "restart.csv": "820546c7c21607529b1133346d5c90da5db647b8cf30f151dd40fada21b60326",
+          "log.txt": "70cb8d33fe0e9fa6abdbeef6ea12f861e4ce4cee30072cd81bfb446f22c8f8f2",
+          "result.json": "59a50ee0a355a5029228a2f91aeb33b0eec90071b95bac20bca083c02ca57efb"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 57024,
+          "shape": [
+            396,
+            144
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 51.18,
+          "non_orthogonality_mean_deg": 0.34,
+          "aspect_ratio_core_max": 810708.64,
+          "aspect_ratio_bl_max": 810708.6,
+          "volume_ratio_max": 8.69,
+          "passed": true
+        },
+        "cells": 57024,
+        "grid_sha256": "611981829bba7c20363b4b7cb34b3d994febda6262dafdc9275783b03a1e9920",
+        "steps": 2261,
+        "seconds": 3136.9,
+        "y_plus": 0.4143369952716492,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 4.391101838512725e-08,
+          "energy_fraction": 1.4319788071781726e-08,
+          "max_static_over_p0": 0.999979778228607,
+          "peak_xy_chords": [
+            0.02314125255018256,
+            -0.02511824309836147
+          ],
+          "above_p0": 0,
+          "min_density": 0.9101094007202789,
+          "min_temperature": 0.9741490397578537
+        },
+        "drops": {
+          "mass": 8.726229287,
+          "momentum_x": 8.022079015,
+          "momentum_y": 8.810496902,
+          "energy": 9.047041592,
+          "sa": 7.2314827799999986
+        },
+        "means": {
+          "lift": 1.094496623,
+          "drag": 0.0128589232994
+        },
+        "ranges": {
+          "lift": 1.827323996627934e-09,
+          "drag": 5.2078735406429626e-08
+        },
+        "force": true,
+        "equations": true
+      },
+      "alpha_10.0_grid_2_far40": {
+        "case": "10.0_far40",
+        "angle": 10.0,
+        "level": 2,
+        "farfield": 40.0,
+        "files": {
+          "flow.cfg": "bb6569c57a7e62a6b530ad32bf6878841d8b11d9d5fdf16e53fc6f20ebf1f9e9",
+          "grid.bin": "47080952ae2f198575e19a3cd6166decfd07df07984697c9e0b5862ae2bf84ff",
+          "mesh.su2": "b97fe92e1c518a38a0c2ec722270215170e5183d6e2b7e2f429064a590ad0b87",
+          "history.csv": "88f3912187f466e9bb6b8983fc67a1a9247b3b4cd8c9efddb980d4fb2914b137",
+          "surface.csv": "c5aa225d5de937daa3b23ce161588331d06dad5a5ae39ebfa03bc367839ccd1a",
+          "restart.csv": "4c35569783730f686a88b6d27fc3c04e4d2c762aceb70f2051828e4e6ac6035e",
+          "log.txt": "24d4d89435fa2d7d05b92f0faf11186c5781a4a367e4e427f77c48cacd5d7b6f",
+          "result.json": "0ddf3e19a1fac5d9569a40c99beea03430efa796ab0eab6854e5e2f363fba285"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 57024,
+          "shape": [
+            396,
+            144
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 53.37,
+          "non_orthogonality_mean_deg": 0.31,
+          "aspect_ratio_core_max": 50452.42,
+          "aspect_ratio_bl_max": 50452.4,
+          "volume_ratio_max": 8.71,
+          "passed": true
+        },
+        "cells": 57024,
+        "grid_sha256": "b97fe92e1c518a38a0c2ec722270215170e5183d6e2b7e2f429064a590ad0b87",
+        "steps": 2385,
+        "seconds": 3301.8,
+        "y_plus": 0.4135284567930983,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 5.751120100427531e-07,
+          "energy_fraction": 2.250400081000932e-07,
+          "max_static_over_p0": 0.9999833286602199,
+          "peak_xy_chords": [
+            0.02314125255018256,
+            -0.02511824309836147
+          ],
+          "above_p0": 0,
+          "min_density": 0.9104769261734946,
+          "min_temperature": 0.9742619649123018
+        },
+        "drops": {
+          "mass": 8.733580707,
+          "momentum_x": 7.90111884,
+          "momentum_y": 8.772048879,
+          "energy": 8.993748042,
+          "sa": 7.273191349999999
+        },
+        "means": {
+          "lift": 1.09212343228,
+          "drag": 0.013383005429600001
+        },
+        "ranges": {
+          "lift": 9.156474110033395e-09,
+          "drag": 4.5782370804310185e-08
+        },
+        "force": true,
+        "equations": true
+      }
+    },
+    "refinement": {
+      "alpha_0.0_drag": {
+        "counts": [
+          57024,
+          25344,
+          11264
+        ],
+        "values": [
+          0.00816369659396,
+          0.0082272634215,
+          0.0084043641664
+        ],
+        "r21": 1.5,
+        "r32": 1.5,
+        "r_ok": true,
+        "change_fine_pct": 0.7786524990043108,
+        "change_med_pct": 2.152608173906159,
+        "passed": false,
+        "gci_fine_pct": null,
+        "limit_pct": 1.5,
+        "kind": "convergence unverified"
+      },
+      "alpha_10.0_lift": {
+        "counts": [
+          57024,
+          25344,
+          11264
+        ],
+        "values": [
+          1.094496623,
+          1.0895521643800001,
+          1.07922804114
+        ],
+        "r21": 1.5,
+        "r32": 1.5,
+        "r_ok": true,
+        "change_fine_pct": 0.45175640710951875,
+        "change_med_pct": 0.9475565812743857,
+        "passed": true,
+        "gci_fine_pct": 0.519012573053449,
+        "limit_pct": 1.5,
+        "kind": "monotonic",
+        "apparent_order_p": 1.8157314291622155,
+        "used_order": 1.8157314291622155,
+        "extrapolated": 1.0990410830680122,
+        "gci_med_pct": 1.0886260197339566,
+        "asymptotic_ratio": 1.004538065070811
+      },
+      "alpha_10.0_drag": {
+        "counts": [
+          57024,
+          25344,
+          11264
+        ],
+        "values": [
+          0.0128589232994,
+          0.0134132430622,
+          0.014446130105999998
+        ],
+        "r21": 1.5,
+        "r32": 1.5,
+        "r_ok": true,
+        "change_fine_pct": 4.310778981206492,
+        "change_med_pct": 7.700501951767263,
+        "passed": false,
+        "gci_fine_pct": 6.241415985837145,
+        "limit_pct": 1.5,
+        "kind": "monotonic",
+        "apparent_order_p": 1.5349567535223776,
+        "used_order": 1.5349567535223776,
+        "extrapolated": 0.01221686018386777,
+        "gci_med_pct": 11.149269352537956,
+        "asymptotic_ratio": 0.9586736958221436
+      }
+    },
+    "code_comparison": {
+      "alpha_0_cd": {
+        "su2_fine": 0.00816369659396,
+        "su2_extrapolated": null,
+        "cfl3d": 0.00819,
+        "seven_code_range": [
+          0.00812,
+          0.0083
+        ],
+        "fine_diff_vs_cfl3d_pct": -0.3211649089132917,
+        "fine_inside_seven_code": true
+      },
+      "alpha_10_cl": {
+        "su2_fine": 1.094496623,
+        "su2_extrapolated": 1.0990410830680122,
+        "diskin_family2_mean": 1.09094,
+        "diskin_family2_range": [
+          1.09085,
+          1.09103
+        ],
+        "seven_code_range": [
+          1.0891,
+          1.1
+        ],
+        "fine_diff_vs_diskin_pct": 0.3260145379214187,
+        "fine_inside_seven_code": true
+      },
+      "alpha_10_cd": {
+        "su2_fine": 0.0128589232994,
+        "su2_extrapolated": 0.01221686018386777,
+        "diskin_family2_mean": 0.012272749999999999,
+        "diskin_family2_range": [
+          0.0122715,
+          0.012274
+        ],
+        "seven_code_range": [
+          0.01225,
+          0.01245
+        ],
+        "fine_diff_vs_diskin_pct": 4.776218039151796,
+        "fine_inside_seven_code": false
+      }
+    },
+    "farfield_sensitivity": {
+      "angle_deg": 10.0,
+      "far_short_chords": 40.0,
+      "far_long_chords": 500.0,
+      "lift_short": 1.09212343228,
+      "lift_long": 1.094496623,
+      "delta_lift": -0.0023731907199999736,
+      "delta_lift_pct": -0.2168294236938887,
+      "drag_short": 0.013383005429600001,
+      "drag_long": 0.0128589232994,
+      "delta_drag": 0.0005240821302000005,
+      "delta_drag_pct": 4.075629957482165
+    },
+    "surface_cp": {
+      "alpha_0": {
+        "stations_compared": 24,
+        "stations_excluded_outside_chord": 1,
+        "mae": 0.030356897143905895,
+        "rmse": 0.061467917761529586,
+        "max_abs_diff": 0.22630565385007362,
+        "su2_cp_min": -0.4128218736940941,
+        "exp_cp_min": -0.41941
+      },
+      "alpha_10": {
+        "stations_compared": 24,
+        "stations_excluded_outside_chord": 0,
+        "mae": 0.06553998421870144,
+        "rmse": 0.1352885113518432,
+        "max_abs_diff": 0.5854709863556895,
+        "su2_cp_min": -5.660521595909883,
+        "exp_cp_min": -5.24068
+      }
+    },
+    "gregory_out_of_facility": {
+      "source": "Gregory & O'Reilly, NPL R&M 3726 (Jan 1970), digitized via NASA TMR (Re = 2.88 million, tripped, M = 0.15)",
+      "reynolds": 2880000,
+      "mach": 0.15,
+      "lift_scale_from_ladson": 0.9232422364075201,
+      "points": 6,
+      "raw_inside_limit": 6,
+      "calibrated_inside_limit": 5,
+      "raw_mae_gregory": 0.019548233333333345,
+      "calibrated_mae_gregory": 0.03328138755485701,
+      "raw_mae_mccroskey": 0.034566034069064396,
+      "calibrated_mae_mccroskey": 0.012292508454072983,
+      "rows": [
+        {
+          "angle_deg": 0.09,
+          "gregory_cl": 0.0257134,
+          "mccroskey_cl": 0.009533385577127424,
+          "xfoil_values": [
+            0.0104,
+            0.0104,
+            0.0104
+          ],
+          "panel_spread": 0.0,
+          "raw_cl": 0.0104,
+          "raw_error_gregory": -0.015313400000000001,
+          "raw_error_mccroskey": 0.0008666144228725754,
+          "calibrated_cl": 0.00960171925863821,
+          "calibrated_error_gregory": -0.01611168074136179,
+          "calibrated_error_mccroskey": 6.833368151078559e-05,
+          "raw_inside": true,
+          "calibrated_inside": true
+        },
+        {
+          "angle_deg": 1.97,
+          "gregory_cl": 0.231092,
+          "mccroskey_cl": 0.20867521763267805,
+          "xfoil_values": [
+            0.2271,
+            0.2272,
+            0.2271
+          ],
+          "panel_spread": 0.00010000000000001674,
+          "raw_cl": 0.2271,
+          "raw_error_gregory": -0.0039919999999999956,
+          "raw_error_mccroskey": 0.01842478236732195,
+          "calibrated_cl": 0.20966831188814783,
+          "calibrated_error_gregory": -0.021423688111852163,
+          "calibrated_error_mccroskey": 0.0009930942554697841,
+          "raw_inside": true,
+          "calibrated_inside": true
+        },
+        {
+          "angle_deg": 2.89,
+          "gregory_cl": 0.333789,
+          "mccroskey_cl": 0.30612760353220286,
+          "xfoil_values": [
+            0.333,
+            0.333,
+            0.3329
+          ],
+          "panel_spread": 0.0001000000000000445,
+          "raw_cl": 0.3329,
+          "raw_error_gregory": -0.0008890000000000287,
+          "raw_error_mccroskey": 0.02677239646779711,
+          "calibrated_cl": 0.3073473405000634,
+          "calibrated_error_gregory": -0.0264416594999366,
+          "calibrated_error_mccroskey": 0.0012197369678605408,
+          "raw_inside": true,
+          "calibrated_inside": true
+        },
+        {
+          "angle_deg": 5.94,
+          "gregory_cl": 0.658169,
+          "mccroskey_cl": 0.6292034480904101,
+          "xfoil_values": [
+            0.6818,
+            0.6817,
+            0.6813
+          ],
+          "panel_spread": 0.0004999999999999449,
+          "raw_cl": 0.6813,
+          "raw_error_gregory": 0.023131000000000013,
+          "raw_error_mccroskey": 0.05209655190958995,
+          "calibrated_cl": 0.6290049356644435,
+          "calibrated_error_gregory": -0.029164064335556517,
+          "calibrated_error_mccroskey": -0.00019851242596657936,
+          "raw_inside": true,
+          "calibrated_inside": true
+        },
+        {
+          "angle_deg": 9.04,
+          "gregory_cl": 0.984876,
+          "mccroskey_cl": 0.9575756179692434,
+          "xfoil_values": [
+            1.0205,
+            1.0205,
+            1.0201
+          ],
+          "panel_spread": 0.00039999999999995595,
+          "raw_cl": 1.0201,
+          "raw_error_gregory": 0.03522400000000003,
+          "raw_error_mccroskey": 0.06252438203075661,
+          "calibrated_cl": 0.9417994053593113,
+          "calibrated_error_gregory": -0.04307659464068869,
+          "calibrated_error_mccroskey": -0.015776212609932116,
+          "raw_inside": true,
+          "calibrated_inside": true
+        },
+        {
+          "angle_deg": 12.13,
+          "gregory_cl": 1.29286,
+          "mccroskey_cl": 1.2848885227839517,
+          "xfoil_values": [
+            1.3319,
+            1.332,
+            1.3316
+          ],
+          "panel_spread": 0.000400000000000178,
+          "raw_cl": 1.3316,
+          "raw_error_gregory": 0.03874,
+          "raw_error_mccroskey": 0.04671147721604818,
+          "calibrated_cl": 1.2293893620002536,
+          "calibrated_error_gregory": -0.06347063799974628,
+          "calibrated_error_mccroskey": -0.0554991607836981,
+          "raw_inside": true,
+          "calibrated_inside": false
+        }
+      ]
+    }
+  },
+  "transfer": {
+    "manifest_sha256": "8e9cfe7559e60c36df92ad5d541925200dc40a95171c05af74402b9d8930d926",
+    "executable_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+    "attempts": 151,
+    "retry": {
+      "id": "m0.30_re6000000_a10.12_x1.000_n120",
+      "startup_warnings": 1,
+      "CL": 1.2233,
+      "CD": 0.01104,
+      "Top_Xtr": 0.0122,
+      "Bot_Xtr": 0.9999,
+      "rms": 4.943e-05,
+      "warnings": []
+    },
+    "scales": [
+      0.9232422364075201,
+      0.9186954912334818,
+      0.9277784759360999
+    ],
+    "limits": {
+      "lift": 0.05,
+      "drag": 0.001
+    },
+    "groups": {
+      "retrospective": [
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 2.09,
+          "lift": {
+            "target": 0.2165,
+            "values": [
+              0.2418,
+              0.2419,
+              0.2418
+            ],
+            "raw_error": 0.02529999999999999,
+            "estimate": 0.22323997276333835,
+            "error": 0.006739972763338348,
+            "panel_spread": 0.00010000000000001674,
+            "error_range": [
+              0.0056405697802559,
+              0.00792961332894257
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00867,
+            "values": [
+              0.00859,
+              0.00861,
+              0.00862
+            ],
+            "raw_error": -5.000000000000143e-05,
+            "estimate": 0.00862,
+            "error": -5.000000000000143e-05,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              -8.000000000000021e-05,
+              -5.000000000000143e-05
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 4.09,
+          "lift": {
+            "target": 0.4336,
+            "values": [
+              0.4726,
+              0.4726,
+              0.4724
+            ],
+            "raw_error": 0.0388,
+            "estimate": 0.4361396324789125,
+            "error": 0.0025396324789125346,
+            "panel_spread": 0.00020000000000003348,
+            "error_range": [
+              0.0003917500586967937,
+              0.004868107727400817
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00872,
+            "values": [
+              0.00887,
+              0.0089,
+              0.00892
+            ],
+            "raw_error": 0.00020000000000000052,
+            "estimate": 0.00892,
+            "error": 0.00020000000000000052,
+            "panel_spread": 5.000000000000143e-05,
+            "error_range": [
+              0.0001499999999999991,
+              0.00020000000000000052
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 6.05,
+          "lift": {
+            "target": 0.6448,
+            "values": [
+              0.6968,
+              0.6967,
+              0.6964
+            ],
+            "raw_error": 0.05159999999999998,
+            "estimate": 0.6429458934341971,
+            "error": -0.001854106565802982,
+            "panel_spread": 0.00039999999999995595,
+            "error_range": [
+              -0.005020459905003327,
+              0.0016760420322743386
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00924,
+            "values": [
+              0.00942,
+              0.00947,
+              0.00948
+            ],
+            "raw_error": 0.00024000000000000063,
+            "estimate": 0.00948,
+            "error": 0.00024000000000000063,
+            "panel_spread": 6.0000000000001025e-05,
+            "error_range": [
+              0.0001799999999999996,
+              0.00024000000000000063
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 8.19,
+          "lift": {
+            "target": 0.8703,
+            "values": [
+              0.9339,
+              0.9338,
+              0.9333
+            ],
+            "raw_error": 0.06300000000000006,
+            "estimate": 0.8616619792391386,
+            "error": -0.008638020760861398,
+            "panel_spread": 0.0005999999999999339,
+            "error_range": [
+              -0.012881498031791394,
+              -0.0038476813232763973
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.011,
+            "values": [
+              0.01085,
+              0.01089,
+              0.01091
+            ],
+            "raw_error": -8.99999999999998e-05,
+            "estimate": 0.01091,
+            "error": -8.99999999999998e-05,
+            "panel_spread": 5.999999999999929e-05,
+            "error_range": [
+              -0.0001499999999999991,
+              -8.99999999999998e-05
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 10.08,
+          "lift": {
+            "target": 1.0623,
+            "values": [
+              1.1371,
+              1.1367,
+              1.1362
+            ],
+            "raw_error": 0.07390000000000008,
+            "estimate": 1.0489878290062244,
+            "error": -0.013312170993775574,
+            "panel_spread": 0.0008999999999999009,
+            "error_range": [
+              -0.018478182860517833,
+              -0.007323095013060943
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01272,
+            "values": [
+              0.01254,
+              0.0126,
+              0.01261
+            ],
+            "raw_error": -0.00011000000000000072,
+            "estimate": 0.01261,
+            "error": -0.00011000000000000072,
+            "panel_spread": 6.999999999999888e-05,
+            "error_range": [
+              -0.0001799999999999996,
+              -0.00011000000000000072
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 2.15,
+          "lift": {
+            "target": 0.2236,
+            "values": [
+              0.2499,
+              0.2499,
+              0.2498
+            ],
+            "raw_error": 0.0262,
+            "estimate": 0.23062591065459853,
+            "error": 0.007025910654598538,
+            "panel_spread": 0.00010000000000001674,
+            "error_range": [
+              0.005890133710123757,
+              0.008251841136431376
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00823,
+            "values": [
+              0.008,
+              0.00803,
+              0.00804
+            ],
+            "raw_error": -0.0001899999999999992,
+            "estimate": 0.00804,
+            "error": -0.0001899999999999992,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              -0.0002299999999999993,
+              -0.0001899999999999992
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 4.11,
+          "lift": {
+            "target": 0.4397,
+            "values": [
+              0.4771,
+              0.4771,
+              0.4769
+            ],
+            "raw_error": 0.03720000000000001,
+            "estimate": 0.44029422254274636,
+            "error": 0.000594222542746381,
+            "panel_spread": 0.00020000000000003348,
+            "error_range": [
+              -0.0015741202307524849,
+              0.002943110869113308
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00879,
+            "values": [
+              0.00825,
+              0.00829,
+              0.0083
+            ],
+            "raw_error": -0.0004899999999999991,
+            "estimate": 0.0083,
+            "error": -0.0004899999999999991,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              -0.0005399999999999988,
+              -0.0004899999999999991
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 6.01,
+          "lift": {
+            "target": 0.6487,
+            "values": [
+              0.6951,
+              0.6951,
+              0.6948
+            ],
+            "raw_error": 0.04609999999999992,
+            "estimate": 0.641468705855945,
+            "error": -0.0072312941440551,
+            "panel_spread": 0.000300000000000078,
+            "error_range": [
+              -0.010390372690976868,
+              -0.0038011813768169533
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00842,
+            "values": [
+              0.00881,
+              0.00884,
+              0.00886
+            ],
+            "raw_error": 0.0004399999999999994,
+            "estimate": 0.00886,
+            "error": 0.0004399999999999994,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              0.0003899999999999997,
+              0.0004399999999999994
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 8.08,
+          "lift": {
+            "target": 0.8701,
+            "values": [
+              0.9265,
+              0.9266,
+              0.9264
+            ],
+            "raw_error": 0.05630000000000002,
+            "estimate": 0.8552916078079267,
+            "error": -0.014808392192073305,
+            "panel_spread": 0.00019999999999997797,
+            "error_range": [
+              -0.019020496921302477,
+              -0.010420464197609891
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00995,
+            "values": [
+              0.01006,
+              0.01008,
+              0.01007
+            ],
+            "raw_error": 0.00012000000000000031,
+            "estimate": 0.01007,
+            "error": 0.00012000000000000031,
+            "panel_spread": 2.000000000000092e-05,
+            "error_range": [
+              0.00010999999999999899,
+              0.0001299999999999999
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 10.1,
+          "lift": {
+            "target": 1.0775,
+            "values": [
+              1.1471,
+              1.1471,
+              1.1463
+            ],
+            "raw_error": 0.0688000000000002,
+            "estimate": 1.0583125755939404,
+            "error": -0.019187424406059472,
+            "panel_spread": 0.0007999999999999119,
+            "error_range": [
+              -0.0243993583990596,
+              -0.013245310253699794
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01175,
+            "values": [
+              0.01161,
+              0.01164,
+              0.01168
+            ],
+            "raw_error": -7.000000000000062e-05,
+            "estimate": 0.01168,
+            "error": -7.000000000000062e-05,
+            "panel_spread": 6.999999999999888e-05,
+            "error_range": [
+              -0.0001399999999999995,
+              -7.000000000000062e-05
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": 1.97,
+          "lift": {
+            "target": 0.205,
+            "values": [
+              0.2298,
+              0.2299,
+              0.2298
+            ],
+            "raw_error": 0.024800000000000016,
+            "estimate": 0.21216106592644812,
+            "error": 0.007161065926448135,
+            "panel_spread": 9.999999999998899e-05,
+            "error_range": [
+              0.006116223885454131,
+              0.00829627161770935
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00776,
+            "values": [
+              0.00749,
+              0.00751,
+              0.00752
+            ],
+            "raw_error": -0.00024000000000000063,
+            "estimate": 0.00752,
+            "error": -0.00024000000000000063,
+            "panel_spread": 2.9999999999999645e-05,
+            "error_range": [
+              -0.0002700000000000003,
+              -0.00024000000000000063
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": 4.01,
+          "lift": {
+            "target": 0.4329,
+            "values": [
+              0.4673,
+              0.4674,
+              0.4672
+            ],
+            "raw_error": 0.0343,
+            "estimate": 0.43133877284959343,
+            "error": -0.0015612271504065744,
+            "panel_spread": 0.00019999999999997797,
+            "error_range": [
+              -0.003685466495717271,
+              0.0007436596525330352
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00765,
+            "values": [
+              0.00771,
+              0.00774,
+              0.00776
+            ],
+            "raw_error": 0.00011000000000000072,
+            "estimate": 0.00776,
+            "error": 0.00011000000000000072,
+            "panel_spread": 5.0000000000000565e-05,
+            "error_range": [
+              6.000000000000016e-05,
+              0.00011000000000000072
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": 6.13,
+          "lift": {
+            "target": 0.6659,
+            "values": [
+              0.711,
+              0.7111,
+              0.7108
+            ],
+            "raw_error": 0.04489999999999994,
+            "estimate": 0.6562405816384653,
+            "error": -0.009659418361534722,
+            "panel_spread": 0.00029999999999996696,
+            "error_range": [
+              -0.012891244831241155,
+              -0.006156725761839454
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00823,
+            "values": [
+              0.00838,
+              0.0084,
+              0.00841
+            ],
+            "raw_error": 0.00018000000000000134,
+            "estimate": 0.00841,
+            "error": 0.00018000000000000134,
+            "panel_spread": 3.0000000000000512e-05,
+            "error_range": [
+              0.00015000000000000083,
+              0.00018000000000000134
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": 8.21,
+          "lift": {
+            "target": 0.892,
+            "values": [
+              0.9455,
+              0.9454,
+              0.945
+            ],
+            "raw_error": 0.052999999999999936,
+            "estimate": 0.8724639134051064,
+            "error": -0.019536086594893587,
+            "panel_spread": 0.000500000000000056,
+            "error_range": [
+              -0.023832760784359697,
+              -0.014785451002417571
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00929,
+            "values": [
+              0.00948,
+              0.00952,
+              0.00953
+            ],
+            "raw_error": 0.00024000000000000063,
+            "estimate": 0.00953,
+            "error": 0.00024000000000000063,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              0.00019000000000000093,
+              0.00024000000000000063
+            ],
+            "stable_inside": true
+          }
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": 10.08,
+          "lift": {
+            "target": 1.0852,
+            "values": [
+              1.151,
+              1.151,
+              1.1506
+            ],
+            "raw_error": 0.06540000000000012,
+            "estimate": 1.0622825172104926,
+            "error": -0.022917482789507337,
+            "panel_spread": 0.00039999999999995595,
+            "error_range": [
+              -0.028148967786755685,
+              -0.017326974197549028
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01108,
+            "values": [
+              0.01087,
+              0.01089,
+              0.0109
+            ],
+            "raw_error": -0.0001799999999999996,
+            "estimate": 0.0109,
+            "error": -0.0001799999999999996,
+            "panel_spread": 3.0000000000000512e-05,
+            "error_range": [
+              -0.00021000000000000012,
+              -0.0001799999999999996
+            ],
+            "stable_inside": true
+          }
+        }
+      ],
+      "new": [
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": -4.13,
+          "lift": {
+            "target": -0.4508,
+            "values": [
+              -0.4772,
+              -0.4772,
+              -0.4769
+            ],
+            "raw_error": -0.026100000000000012,
+            "estimate": -0.44029422254274636,
+            "error": 0.010505777457253618,
+            "panel_spread": 0.00030000000000002247,
+            "error_range": [
+              0.008064111283293096,
+              0.012674120230752484
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00924,
+            "values": [
+              0.00888,
+              0.00891,
+              0.00893
+            ],
+            "raw_error": -0.0003099999999999995,
+            "estimate": 0.00893,
+            "error": -0.0003099999999999995,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              -0.0003599999999999992,
+              -0.0003099999999999995
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": -2.0,
+          "lift": {
+            "target": -0.2251,
+            "values": [
+              -0.2315,
+              -0.2315,
+              -0.2313
+            ],
+            "raw_error": -0.006200000000000011,
+            "estimate": -0.21354592928105942,
+            "error": 0.011554070718940573,
+            "panel_spread": 0.00020000000000000573,
+            "error_range": [
+              0.010319282820792863,
+              0.012605732877695647
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00857,
+            "values": [
+              0.00858,
+              0.0086,
+              0.00861
+            ],
+            "raw_error": 4.0000000000000105e-05,
+            "estimate": 0.00861,
+            "error": 4.0000000000000105e-05,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              1.0000000000001327e-05,
+              4.0000000000000105e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 0.03,
+          "lift": {
+            "target": -0.008,
+            "values": [
+              0.0035,
+              0.0035,
+              0.0035
+            ],
+            "raw_error": 0.0115,
+            "estimate": 0.0032313478274263205,
+            "error": 0.011231347827426321,
+            "panel_spread": 0.0,
+            "error_range": [
+              0.011215434219317186,
+              0.011247224665776349
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00865,
+            "values": [
+              0.00849,
+              0.00851,
+              0.00852
+            ],
+            "raw_error": -0.0001299999999999999,
+            "estimate": 0.00852,
+            "error": -0.0001299999999999999,
+            "panel_spread": 3.0000000000000512e-05,
+            "error_range": [
+              -0.00016000000000000042,
+              -0.0001299999999999999
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 0.05,
+          "lift": {
+            "target": -0.0048,
+            "values": [
+              0.0058,
+              0.0058,
+              0.0058
+            ],
+            "raw_error": 0.010599999999999998,
+            "estimate": 0.005354804971163616,
+            "error": 0.010154804971163615,
+            "panel_spread": 0.0,
+            "error_range": [
+              0.010128433849154194,
+              0.010181115160429379
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00874,
+            "values": [
+              0.00849,
+              0.00851,
+              0.00852
+            ],
+            "raw_error": -0.0002199999999999997,
+            "estimate": 0.00852,
+            "error": -0.0002199999999999997,
+            "panel_spread": 3.0000000000000512e-05,
+            "error_range": [
+              -0.0002500000000000002,
+              -0.0002199999999999997
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": -4.01,
+          "lift": {
+            "target": -0.4466,
+            "values": [
+              -0.4655,
+              -0.4656,
+              -0.4652
+            ],
+            "raw_error": -0.018600000000000005,
+            "estimate": -0.4294922883767784,
+            "error": 0.01710771162322161,
+            "panel_spread": 0.00040000000000001146,
+            "error_range": [
+              0.014626341604151882,
+              0.019222857478184252
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00843,
+            "values": [
+              0.00824,
+              0.00827,
+              0.00828
+            ],
+            "raw_error": -0.00015000000000000083,
+            "estimate": 0.00828,
+            "error": -0.00015000000000000083,
+            "panel_spread": 3.999999999999837e-05,
+            "error_range": [
+              -0.0001899999999999992,
+              -0.00015000000000000083
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": -2.12,
+          "lift": {
+            "target": -0.2425,
+            "values": [
+              -0.2464,
+              -0.2464,
+              -0.2463
+            ],
+            "raw_error": -0.003799999999999998,
+            "estimate": -0.2273945628271722,
+            "error": 0.015105437172827807,
+            "panel_spread": 0.00010000000000001674,
+            "error_range": [
+              0.013895383529344968,
+              0.016225300509193435
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00789,
+            "values": [
+              0.008,
+              0.00802,
+              0.00804
+            ],
+            "raw_error": 0.00015000000000000083,
+            "estimate": 0.00804,
+            "error": 0.00015000000000000083,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              0.00011000000000000072,
+              0.00015000000000000083
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": -0.01,
+          "lift": {
+            "target": -0.012,
+            "values": [
+              -0.0012,
+              -0.0012,
+              -0.0011
+            ],
+            "raw_error": 0.0109,
+            "estimate": -0.0010155664600482721,
+            "error": 0.010984433539951727,
+            "panel_spread": 9.999999999999983e-05,
+            "error_range": [
+              0.010886665828876681,
+              0.01098943495964317
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00811,
+            "values": [
+              0.00791,
+              0.00793,
+              0.00794
+            ],
+            "raw_error": -0.00017,
+            "estimate": 0.00794,
+            "error": -0.00017,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              -0.0001999999999999988,
+              -0.00017
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 0.01,
+          "lift": {
+            "target": -0.0122,
+            "values": [
+              0.0011,
+              0.0012,
+              0.0012
+            ],
+            "raw_error": 0.0134,
+            "estimate": 0.001107890683689024,
+            "error": 0.013307890683689025,
+            "panel_spread": 9.999999999999983e-05,
+            "error_range": [
+              0.013210565040356831,
+              0.01331333417112332
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00804,
+            "values": [
+              0.00791,
+              0.00793,
+              0.00794
+            ],
+            "raw_error": -0.00010000000000000113,
+            "estimate": 0.00794,
+            "error": -0.00010000000000000113,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              -0.0001299999999999999,
+              -0.00010000000000000113
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": -3.99,
+          "lift": {
+            "target": -0.4503,
+            "values": [
+              -0.465,
+              -0.4651,
+              -0.4648
+            ],
+            "raw_error": -0.014500000000000013,
+            "estimate": -0.42912299148221533,
+            "error": 0.021177008517784646,
+            "panel_spread": 0.00030000000000002247,
+            "error_range": [
+              0.018790230842119948,
+              0.023290335674677642
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00806,
+            "values": [
+              0.00771,
+              0.00774,
+              0.00776
+            ],
+            "raw_error": -0.00029999999999999905,
+            "estimate": 0.00776,
+            "error": -0.00029999999999999905,
+            "panel_spread": 5.0000000000000565e-05,
+            "error_range": [
+              -0.0003499999999999996,
+              -0.00029999999999999905
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": -2.01,
+          "lift": {
+            "target": -0.2339,
+            "values": [
+              -0.2345,
+              -0.2346,
+              -0.2344
+            ],
+            "raw_error": -0.0005000000000000004,
+            "estimate": -0.2164079802139227,
+            "error": 0.017492019786077284,
+            "panel_spread": 0.00020000000000000573,
+            "error_range": [
+              0.016243169545390956,
+              0.018557776854871866
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00745,
+            "values": [
+              0.00749,
+              0.00751,
+              0.00753
+            ],
+            "raw_error": 8.000000000000021e-05,
+            "estimate": 0.00753,
+            "error": 8.000000000000021e-05,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              4.0000000000000105e-05,
+              8.000000000000021e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": -0.01,
+          "lift": {
+            "target": -0.0138,
+            "values": [
+              -0.0012,
+              -0.0012,
+              -0.0011
+            ],
+            "raw_error": 0.0127,
+            "estimate": -0.0010155664600482721,
+            "error": 0.012784433539951727,
+            "panel_spread": 9.999999999999983e-05,
+            "error_range": [
+              0.01268666582887668,
+              0.01278943495964317
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00761,
+            "values": [
+              0.00742,
+              0.00744,
+              0.00745
+            ],
+            "raw_error": -0.00015999999999999955,
+            "estimate": 0.00745,
+            "error": -0.00015999999999999955,
+            "panel_spread": 2.9999999999999645e-05,
+            "error_range": [
+              -0.0001899999999999992,
+              -0.00015999999999999955
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": -4.06,
+          "lift": {
+            "target": -0.461,
+            "values": [
+              -0.49,
+              -0.49,
+              -0.4897
+            ],
+            "raw_error": -0.028700000000000003,
+            "estimate": -0.45211172316876264,
+            "error": 0.008888276831237385,
+            "panel_spread": 0.00029999999999996696,
+            "error_range": [
+              0.006388546791311123,
+              0.011114817942963928
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00936,
+            "values": [
+              0.00897,
+              0.009,
+              0.00902
+            ],
+            "raw_error": -0.00034,
+            "estimate": 0.00902,
+            "error": -0.00034,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              -0.0003899999999999997,
+              -0.00034
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": -1.93,
+          "lift": {
+            "target": -0.2252,
+            "values": [
+              -0.2329,
+              -0.2329,
+              -0.2327
+            ],
+            "raw_error": -0.007499999999999979,
+            "estimate": -0.21483846841202991,
+            "error": 0.010361531587970096,
+            "panel_spread": 0.00020000000000000573,
+            "error_range": [
+              0.00912039295448236,
+              0.011419559189968814
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00853,
+            "values": [
+              0.00863,
+              0.00866,
+              0.00867
+            ],
+            "raw_error": 0.00014000000000000123,
+            "estimate": 0.00867,
+            "error": 0.00014000000000000123,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              0.00010000000000000113,
+              0.00014000000000000123
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 0.01,
+          "lift": {
+            "target": -0.0073,
+            "values": [
+              0.0012,
+              0.0012,
+              0.0012
+            ],
+            "raw_error": 0.0085,
+            "estimate": 0.001107890683689024,
+            "error": 0.008407890683689023,
+            "panel_spread": 0.0,
+            "error_range": [
+              0.008402434589480179,
+              0.00841333417112332
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00881,
+            "values": [
+              0.00854,
+              0.00856,
+              0.00857
+            ],
+            "raw_error": -0.00024000000000000063,
+            "estimate": 0.00857,
+            "error": -0.00024000000000000063,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              -0.0002699999999999994,
+              -0.00024000000000000063
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 0.05,
+          "lift": {
+            "target": -0.0044,
+            "values": [
+              0.006,
+              0.006,
+              0.0061
+            ],
+            "raw_error": 0.0105,
+            "estimate": 0.005631777642085873,
+            "error": 0.010031777642085873,
+            "panel_spread": 0.00010000000000000026,
+            "error_range": [
+              0.00991217294740089,
+              0.010059448703210211
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00874,
+            "values": [
+              0.00854,
+              0.00856,
+              0.00857
+            ],
+            "raw_error": -0.00017,
+            "estimate": 0.00857,
+            "error": -0.00017,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              -0.0001999999999999988,
+              -0.00017
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 2.05,
+          "lift": {
+            "target": 0.2205,
+            "values": [
+              0.2473,
+              0.2474,
+              0.2472
+            ],
+            "raw_error": 0.0267,
+            "estimate": 0.228225480839939,
+            "error": 0.007725480839938986,
+            "panel_spread": 0.00020000000000000573,
+            "error_range": [
+              0.0066015254329166995,
+              0.00903239494659111
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00876,
+            "values": [
+              0.00865,
+              0.00867,
+              0.00868
+            ],
+            "raw_error": -8.000000000000021e-05,
+            "estimate": 0.00868,
+            "error": -8.000000000000021e-05,
+            "panel_spread": 3.0000000000000512e-05,
+            "error_range": [
+              -0.00011000000000000072,
+              -8.000000000000021e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 4.13,
+          "lift": {
+            "target": 0.4565,
+            "values": [
+              0.4985,
+              0.4985,
+              0.4982
+            ],
+            "raw_error": 0.04169999999999996,
+            "estimate": 0.4599592821782265,
+            "error": 0.003459282178226497,
+            "panel_spread": 0.00030000000000002247,
+            "error_range": [
+              0.001194093732520607,
+              0.005997570254145768
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00889,
+            "values": [
+              0.00899,
+              0.00902,
+              0.00903
+            ],
+            "raw_error": 0.0001399999999999995,
+            "estimate": 0.00903,
+            "error": 0.0001399999999999995,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              9.99999999999994e-05,
+              0.0001399999999999995
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 6.09,
+          "lift": {
+            "target": 0.6745,
+            "values": [
+              0.7338,
+              0.7336,
+              0.7333
+            ],
+            "raw_error": 0.05879999999999996,
+            "estimate": 0.6770135319576345,
+            "error": 0.002513531957634485,
+            "panel_spread": 0.000500000000000056,
+            "error_range": [
+              -0.0008205962784878507,
+              0.006303845641910111
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00952,
+            "values": [
+              0.00973,
+              0.00978,
+              0.00979
+            ],
+            "raw_error": 0.0002699999999999994,
+            "estimate": 0.00979,
+            "error": 0.0002699999999999994,
+            "panel_spread": 5.999999999999929e-05,
+            "error_range": [
+              0.00021000000000000012,
+              0.0002699999999999994
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0404,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 8.19,
+          "lift": {
+            "target": 0.9025,
+            "values": [
+              0.9801,
+              0.98,
+              0.9792
+            ],
+            "raw_error": 0.07669999999999999,
+            "estimate": 0.9040387978902437,
+            "error": 0.0015387978902436927,
+            "panel_spread": 0.0009000000000000119,
+            "error_range": [
+              -0.002913374984174655,
+              0.006815684264971478
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.0116,
+            "values": [
+              0.01142,
+              0.01144,
+              0.01148
+            ],
+            "raw_error": -0.00011999999999999858,
+            "estimate": 0.01148,
+            "error": -0.00011999999999999858,
+            "panel_spread": 6.0000000000001025e-05,
+            "error_range": [
+              -0.0001799999999999996,
+              -0.00011999999999999858
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0209,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 10.17,
+          "lift": {
+            "target": 1.1102,
+            "values": [
+              1.2051,
+              1.205,
+              1.2042
+            ],
+            "raw_error": 0.09399999999999986,
+            "estimate": 1.1117683010819357,
+            "error": 0.0015683010819356191,
+            "panel_spread": 0.0009000000000001229,
+            "error_range": [
+              -0.003906889456641416,
+              0.007865841350593872
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01397,
+            "values": [
+              0.01379,
+              0.0138,
+              0.01383
+            ],
+            "raw_error": -0.0001399999999999995,
+            "estimate": 0.01383,
+            "error": -0.0001399999999999995,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              -0.0001799999999999996,
+              -0.0001399999999999995
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.014,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": -4.02,
+          "lift": {
+            "target": -0.4646,
+            "values": [
+              -0.4877,
+              -0.4877,
+              -0.4874
+            ],
+            "raw_error": -0.022799999999999987,
+            "estimate": -0.4499882660250253,
+            "error": 0.014611733974974728,
+            "panel_spread": 0.00030000000000002247,
+            "error_range": [
+              0.012122437285964072,
+              0.016827817572800996
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00876,
+            "values": [
+              0.00832,
+              0.00835,
+              0.00837
+            ],
+            "raw_error": -0.0003899999999999997,
+            "estimate": 0.00837,
+            "error": -0.0003899999999999997,
+            "panel_spread": 5.000000000000143e-05,
+            "error_range": [
+              -0.00044000000000000115,
+              -0.0003899999999999997
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": -2.08,
+          "lift": {
+            "target": -0.2472,
+            "values": [
+              -0.2522,
+              -0.2522,
+              -0.252
+            ],
+            "raw_error": -0.004799999999999999,
+            "estimate": -0.23265704357469508,
+            "error": 0.014542956425304926,
+            "panel_spread": 0.00019999999999997797,
+            "error_range": [
+              0.01321426836891565,
+              0.015688736209162585
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00799,
+            "values": [
+              0.00805,
+              0.00807,
+              0.00808
+            ],
+            "raw_error": 8.99999999999998e-05,
+            "estimate": 0.00808,
+            "error": 8.99999999999998e-05,
+            "panel_spread": 3.0000000000000512e-05,
+            "error_range": [
+              5.999999999999929e-05,
+              8.99999999999998e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 0.02,
+          "lift": {
+            "target": -0.0088,
+            "values": [
+              0.0024,
+              0.0024,
+              0.0025
+            ],
+            "raw_error": 0.011300000000000001,
+            "estimate": 0.0023081055910188003,
+            "error": 0.0111081055910188,
+            "panel_spread": 0.00010000000000000026,
+            "error_range": [
+              0.011004869178960357,
+              0.01111944618984025
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00823,
+            "values": [
+              0.00795,
+              0.00797,
+              0.00798
+            ],
+            "raw_error": -0.0002500000000000002,
+            "estimate": 0.00798,
+            "error": -0.0002500000000000002,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              -0.000279999999999999,
+              -0.0002500000000000002
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 0.03,
+          "lift": {
+            "target": -0.0064,
+            "values": [
+              0.0036,
+              0.0036,
+              0.0037
+            ],
+            "raw_error": 0.010100000000000001,
+            "estimate": 0.0034159962747078248,
+            "error": 0.009815996274707825,
+            "panel_spread": 0.00010000000000000026,
+            "error_range": [
+              0.009707303768440534,
+              0.00983278036096357
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00825,
+            "values": [
+              0.00795,
+              0.00797,
+              0.00798
+            ],
+            "raw_error": -0.00027000000000000114,
+            "estimate": 0.00798,
+            "error": -0.00027000000000000114,
+            "panel_spread": 2.9999999999998778e-05,
+            "error_range": [
+              -0.0002999999999999999,
+              -0.00027000000000000114
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 1.99,
+          "lift": {
+            "target": 0.2168,
+            "values": [
+              0.2413,
+              0.2413,
+              0.2412
+            ],
+            "raw_error": 0.024400000000000005,
+            "estimate": 0.22268602742149385,
+            "error": 0.005886027421493856,
+            "panel_spread": 9.999999999998899e-05,
+            "error_range": [
+              0.004789352485515819,
+              0.007072946243380895
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00824,
+            "values": [
+              0.00804,
+              0.00806,
+              0.00807
+            ],
+            "raw_error": -0.00017,
+            "estimate": 0.00807,
+            "error": -0.00017,
+            "panel_spread": 3.0000000000000512e-05,
+            "error_range": [
+              -0.00020000000000000052,
+              -0.00017
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 4.06,
+          "lift": {
+            "target": 0.4544,
+            "values": [
+              0.4926,
+              0.4926,
+              0.4923
+            ],
+            "raw_error": 0.03789999999999999,
+            "estimate": 0.4545121529834222,
+            "error": 0.00011215298342215352,
+            "panel_spread": 0.00029999999999996696,
+            "error_range": [
+              -0.0021262096657569396,
+              0.0026236772461227242
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00835,
+            "values": [
+              0.00833,
+              0.00836,
+              0.00838
+            ],
+            "raw_error": 3.0000000000000512e-05,
+            "estimate": 0.00838,
+            "error": 3.0000000000000512e-05,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              -1.9999999999999185e-05,
+              3.0000000000000512e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 6.21,
+          "lift": {
+            "target": 0.6975,
+            "values": [
+              0.7516,
+              0.7516,
+              0.7512
+            ],
+            "raw_error": 0.05369999999999997,
+            "estimate": 0.6935395679893291,
+            "error": -0.003960432010670867,
+            "panel_spread": 0.00040000000000006697,
+            "error_range": [
+              -0.007375946985408444,
+              -0.00018169748642726802
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00903,
+            "values": [
+              0.00918,
+              0.0092,
+              0.00922
+            ],
+            "raw_error": 0.00019000000000000093,
+            "estimate": 0.00922,
+            "error": 0.00019000000000000093,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              0.00015000000000000083,
+              0.00019000000000000093
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0338,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 8.29,
+          "lift": {
+            "target": 0.927,
+            "values": [
+              0.9984,
+              0.9983,
+              0.9978
+            ],
+            "raw_error": 0.07079999999999997,
+            "estimate": 0.9212111034874236,
+            "error": -0.005788896512576414,
+            "panel_spread": 0.0005999999999999339,
+            "error_range": [
+              -0.010325638847231922,
+              -0.0007059696253980396
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01069,
+            "values": [
+              0.01067,
+              0.0107,
+              0.01071
+            ],
+            "raw_error": 2.000000000000092e-05,
+            "estimate": 0.01071,
+            "error": 2.000000000000092e-05,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              -1.9999999999999185e-05,
+              2.000000000000092e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0184,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 10.21,
+          "lift": {
+            "target": 1.1345,
+            "values": [
+              1.2215,
+              1.2212,
+              1.2204
+            ],
+            "raw_error": 0.08589999999999987,
+            "estimate": 1.1267248253117375,
+            "error": -0.007775174688262609,
+            "panel_spread": 0.001100000000000101,
+            "error_range": [
+              -0.013324022498658827,
+              -0.0012185916440541344
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.0129,
+            "values": [
+              0.01266,
+              0.0127,
+              0.01272
+            ],
+            "raw_error": -0.0001799999999999996,
+            "estimate": 0.01272,
+            "error": -0.0001799999999999996,
+            "panel_spread": 6.0000000000001025e-05,
+            "error_range": [
+              -0.00024000000000000063,
+              -0.0001799999999999996
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0125,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": -4.07,
+          "lift": {
+            "target": -0.4784,
+            "values": [
+              -0.496,
+              -0.496,
+              -0.4956
+            ],
+            "raw_error": -0.017199999999999993,
+            "estimate": -0.45755885236356697,
+            "error": 0.02084114763643302,
+            "panel_spread": 0.00040000000000001146,
+            "error_range": [
+              0.018221875935694465,
+              0.023094514544686418
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00834,
+            "values": [
+              0.00779,
+              0.00782,
+              0.00784
+            ],
+            "raw_error": -0.0005000000000000004,
+            "estimate": 0.00784,
+            "error": -0.0005000000000000004,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              -0.0005500000000000001,
+              -0.0005000000000000004
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": -2.11,
+          "lift": {
+            "target": -0.2557,
+            "values": [
+              -0.2569,
+              -0.2569,
+              -0.2568
+            ],
+            "raw_error": -0.0010999999999999899,
+            "estimate": -0.23708860630945114,
+            "error": 0.018611393690548844,
+            "panel_spread": 0.0001000000000000445,
+            "error_range": [
+              0.017353709532015926,
+              0.019778997851241875
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00757,
+            "values": [
+              0.00753,
+              0.00756,
+              0.00757
+            ],
+            "raw_error": 0.0,
+            "estimate": 0.00757,
+            "error": 0.0,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              -4.0000000000000105e-05,
+              0.0
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 0.01,
+          "lift": {
+            "target": -0.0101,
+            "values": [
+              0.0012,
+              0.0012,
+              0.0013
+            ],
+            "raw_error": 0.0114,
+            "estimate": 0.0012002149073297762,
+            "error": 0.011300214907329777,
+            "panel_spread": 0.00010000000000000005,
+            "error_range": [
+              0.011202434589480177,
+              0.01130611201871693
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00766,
+            "values": [
+              0.00744,
+              0.00747,
+              0.00748
+            ],
+            "raw_error": -0.00018000000000000047,
+            "estimate": 0.00748,
+            "error": -0.00018000000000000047,
+            "panel_spread": 3.999999999999924e-05,
+            "error_range": [
+              -0.0002199999999999997,
+              -0.00018000000000000047
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 0.05,
+          "lift": {
+            "target": -0.0052,
+            "values": [
+              0.0061,
+              0.0061,
+              0.0061
+            ],
+            "raw_error": 0.011300000000000001,
+            "estimate": 0.005631777642085873,
+            "error": 0.010831777642085873,
+            "panel_spread": 0.0,
+            "error_range": [
+              0.010804042496524238,
+              0.01085944870321021
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00765,
+            "values": [
+              0.00744,
+              0.00747,
+              0.00748
+            ],
+            "raw_error": -0.00017,
+            "estimate": 0.00748,
+            "error": -0.00017,
+            "panel_spread": 3.999999999999924e-05,
+            "error_range": [
+              -0.00020999999999999925,
+              -0.00017
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 2.22,
+          "lift": {
+            "target": 0.2459,
+            "values": [
+              0.2703,
+              0.2704,
+              0.2702
+            ],
+            "raw_error": 0.02429999999999999,
+            "estimate": 0.24946005227731194,
+            "error": 0.0035600522773119314,
+            "panel_spread": 0.00019999999999997797,
+            "error_range": [
+              0.002331521731286784,
+              0.004971299893121395
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00785,
+            "values": [
+              0.00754,
+              0.00757,
+              0.00758
+            ],
+            "raw_error": -0.0002699999999999994,
+            "estimate": 0.00758,
+            "error": -0.0002699999999999994,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              -0.0003099999999999995,
+              -0.0002699999999999994
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 4.15,
+          "lift": {
+            "target": 0.4691,
+            "values": [
+              0.5057,
+              0.5058,
+              0.5055
+            ],
+            "raw_error": 0.03639999999999993,
+            "estimate": 0.4666989505040014,
+            "error": -0.0024010494959986195,
+            "panel_spread": 0.000300000000000078,
+            "error_range": [
+              -0.004699429181474979,
+              0.00017035312847929474
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00778,
+            "values": [
+              0.0078,
+              0.00783,
+              0.00785
+            ],
+            "raw_error": 6.999999999999975e-05,
+            "estimate": 0.00785,
+            "error": 6.999999999999975e-05,
+            "panel_spread": 4.99999999999997e-05,
+            "error_range": [
+              2.0000000000000052e-05,
+              6.999999999999975e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 6.29,
+          "lift": {
+            "target": 0.7238,
+            "values": [
+              0.7644,
+              0.7645,
+              0.7642
+            ],
+            "raw_error": 0.04039999999999999,
+            "estimate": 0.7055417170626269,
+            "error": -0.018258282937373083,
+            "panel_spread": 0.00029999999999996696,
+            "error_range": [
+              -0.021732905599373242,
+              -0.014513355146851703
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00843,
+            "values": [
+              0.00866,
+              0.00869,
+              0.0087
+            ],
+            "raw_error": 0.0002699999999999994,
+            "estimate": 0.0087,
+            "error": 0.0002699999999999994,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              0.0002299999999999993,
+              0.0002699999999999994
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0295,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 8.13,
+          "lift": {
+            "target": 0.9263,
+            "values": [
+              0.9848,
+              0.9851,
+              0.9845
+            ],
+            "raw_error": 0.05820000000000003,
+            "estimate": 0.9089319817432036,
+            "error": -0.017368018256796458,
+            "panel_spread": 0.0005999999999999339,
+            "error_range": [
+              -0.021844288880637164,
+              -0.01234542335534805
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.00976,
+            "values": [
+              0.00986,
+              0.00986,
+              0.00988
+            ],
+            "raw_error": 0.00012000000000000031,
+            "estimate": 0.00988,
+            "error": 0.00012000000000000031,
+            "panel_spread": 1.9999999999999185e-05,
+            "error_range": [
+              0.00010000000000000113,
+              0.00012000000000000031
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0173,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 10.16,
+          "lift": {
+            "target": 1.1468,
+            "values": [
+              1.2253,
+              1.2246,
+              1.224
+            ],
+            "raw_error": 0.07719999999999994,
+            "estimate": 1.1300484973628047,
+            "error": -0.01675150263719538,
+            "panel_spread": 0.0013000000000000789,
+            "error_range": [
+              -0.022316718730218232,
+              -0.009993033435496734
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01204,
+            "values": [
+              0.01165,
+              0.01173,
+              0.01175
+            ],
+            "raw_error": -0.0002900000000000003,
+            "estimate": 0.01175,
+            "error": -0.0002900000000000003,
+            "panel_spread": 9.99999999999994e-05,
+            "error_range": [
+              -0.0003899999999999997,
+              -0.0002900000000000003
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0115,
+            0.05
+          ]
+        }
+      ],
+      "extension": [
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 11.25,
+          "lift": {
+            "target": 1.1722,
+            "values": [
+              1.2569,
+              1.2574,
+              1.2569
+            ],
+            "raw_error": 0.0847,
+            "estimate": 1.160423166940612,
+            "error": -0.011776833059387926,
+            "panel_spread": 0.000500000000000167,
+            "error_range": [
+              -0.017491637068636656,
+              -0.005611344357947967
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01334,
+            "values": [
+              0.01399,
+              0.01394,
+              0.01395
+            ],
+            "raw_error": 0.0006100000000000012,
+            "estimate": 0.01395,
+            "error": 0.0006100000000000012,
+            "panel_spread": 5.000000000000143e-05,
+            "error_range": [
+              0.0005999999999999998,
+              0.0006500000000000013
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0137,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 3950000,
+          "angle": 12.29,
+          "lift": {
+            "target": 1.2659,
+            "values": [
+              1.3615,
+              1.3607,
+              1.3593
+            ],
+            "raw_error": 0.09339999999999993,
+            "estimate": 1.254963171948742,
+            "error": -0.010936828051258063,
+            "panel_spread": 0.0021999999999999797,
+            "error_range": [
+              -0.017117218766328213,
+              -0.002729605013000125
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01396,
+            "values": [
+              0.01524,
+              0.01531,
+              0.01541
+            ],
+            "raw_error": 0.00145,
+            "estimate": 0.01541,
+            "error": 0.00145,
+            "panel_spread": 0.00017,
+            "error_range": [
+              0.0012799999999999999,
+              0.00145
+            ],
+            "stable_inside": false
+          },
+          "transition": [
+            0.0119,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 11.23,
+          "lift": {
+            "target": 1.1849,
+            "values": [
+              1.2666,
+              1.2662,
+              1.2655
+            ],
+            "raw_error": 0.0806,
+            "estimate": 1.1683630501737168,
+            "error": -0.016536949826283287,
+            "panel_spread": 0.0010999999999998789,
+            "error_range": [
+              -0.02229085584402868,
+              -0.009775782379336073
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01248,
+            "values": [
+              0.01272,
+              0.01277,
+              0.01281
+            ],
+            "raw_error": 0.00033000000000000043,
+            "estimate": 0.01281,
+            "error": 0.00033000000000000043,
+            "panel_spread": 8.99999999999998e-05,
+            "error_range": [
+              0.00024000000000000063,
+              0.00033000000000000043
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0124,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 6000000,
+          "angle": 12.13,
+          "lift": {
+            "target": 1.272,
+            "values": [
+              1.3583,
+              1.3575,
+              1.3573
+            ],
+            "raw_error": 0.08529999999999993,
+            "estimate": 1.253116687475927,
+            "error": -0.018883312524073048,
+            "panel_spread": 0.001000000000000112,
+            "error_range": [
+              -0.025054609748795142,
+              -0.011798496135995595
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01282,
+            "values": [
+              0.0138,
+              0.01389,
+              0.01387
+            ],
+            "raw_error": 0.0010500000000000006,
+            "estimate": 0.01387,
+            "error": 0.0010500000000000006,
+            "panel_spread": 8.99999999999998e-05,
+            "error_range": [
+              0.00098,
+              0.0010699999999999998
+            ],
+            "stable_inside": false
+          },
+          "transition": [
+            0.011,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": 11.11,
+          "lift": {
+            "target": 1.1871,
+            "values": [
+              1.2622,
+              1.2615,
+              1.2611
+            ],
+            "raw_error": 0.07400000000000007,
+            "estimate": 1.1643007843335238,
+            "error": -0.022799215666476247,
+            "panel_spread": 0.0010999999999998789,
+            "error_range": [
+              -0.02853311600545605,
+              -0.016058007673454888
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01169,
+            "values": [
+              0.01172,
+              0.01181,
+              0.01181
+            ],
+            "raw_error": 0.00011999999999999858,
+            "estimate": 0.01181,
+            "error": 0.00011999999999999858,
+            "panel_spread": 8.99999999999998e-05,
+            "error_range": [
+              2.9999999999998778e-05,
+              0.00011999999999999858
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0115,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.15,
+          "reynolds": 8900000,
+          "angle": 12.12,
+          "lift": {
+            "target": 1.2839,
+            "values": [
+              1.367,
+              1.3674,
+              1.3664
+            ],
+            "raw_error": 0.08250000000000002,
+            "estimate": 1.2615181918272356,
+            "error": -0.022381808172764472,
+            "panel_spread": 0.0009999999999998899,
+            "error_range": [
+              -0.02859448077857052,
+              -0.015255712004977218
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01249,
+            "values": [
+              0.01284,
+              0.01281,
+              0.01287
+            ],
+            "raw_error": 0.00038000000000000013,
+            "estimate": 0.01287,
+            "error": 0.00038000000000000013,
+            "panel_spread": 5.999999999999929e-05,
+            "error_range": [
+              0.00032000000000000084,
+              0.00038000000000000013
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0101,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 11.15,
+          "lift": {
+            "target": 1.2047,
+            "values": [
+              1.3106,
+              1.3102,
+              1.3092
+            ],
+            "raw_error": 0.10449999999999982,
+            "estimate": 1.2087087359047253,
+            "error": 0.004008735904725169,
+            "panel_spread": 0.0014000000000000679,
+            "error_range": [
+              -0.0019438628771257793,
+              0.011246470561852462
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01502,
+            "values": [
+              0.0154,
+              0.01542,
+              0.01547
+            ],
+            "raw_error": 0.000449999999999999,
+            "estimate": 0.01547,
+            "error": 0.000449999999999999,
+            "panel_spread": 6.999999999999888e-05,
+            "error_range": [
+              0.00038000000000000013,
+              0.000449999999999999
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.012,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 3900000,
+          "angle": 12.15,
+          "lift": {
+            "target": 1.288,
+            "values": [
+              1.4088,
+              1.4076,
+              1.4074
+            ],
+            "raw_error": 0.11939999999999995,
+            "estimate": 1.2993711235199439,
+            "error": 0.011371123519943849,
+            "panel_spread": 0.0014000000000000679,
+            "error_range": [
+              0.004972034362002331,
+              0.019054316898777568
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01702,
+            "values": [
+              0.01757,
+              0.01764,
+              0.01761
+            ],
+            "raw_error": 0.0005900000000000002,
+            "estimate": 0.01761,
+            "error": 0.0005900000000000002,
+            "panel_spread": 7.000000000000062e-05,
+            "error_range": [
+              0.0005499999999999984,
+              0.000619999999999999
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0105,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 11.11,
+          "lift": {
+            "target": 1.2247,
+            "values": [
+              1.3224,
+              1.3212,
+              1.3209
+            ],
+            "raw_error": 0.09620000000000006,
+            "estimate": 1.2195106700706932,
+            "error": -0.005189329929306652,
+            "panel_spread": 0.0015000000000000568,
+            "error_range": [
+              -0.011195125629693825,
+              0.0021942565778985124
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.0138,
+            "values": [
+              0.01391,
+              0.01401,
+              0.01399
+            ],
+            "raw_error": 0.00019000000000000093,
+            "estimate": 0.01399,
+            "error": 0.00019000000000000093,
+            "panel_spread": 9.99999999999994e-05,
+            "error_range": [
+              0.00011000000000000072,
+              0.00021000000000000012
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0108,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 5950000,
+          "angle": 12.22,
+          "lift": {
+            "target": 1.3268,
+            "values": [
+              1.4392,
+              1.4386,
+              1.4379
+            ],
+            "raw_error": 0.11109999999999998,
+            "estimate": 1.3275300117303732,
+            "error": 0.0007300117303732367,
+            "panel_spread": 0.0013000000000000789,
+            "error_range": [
+              -0.005807753155376405,
+              0.008458782567234868
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01591,
+            "values": [
+              0.01594,
+              0.01596,
+              0.01598
+            ],
+            "raw_error": 7.000000000000062e-05,
+            "estimate": 0.01598,
+            "error": 7.000000000000062e-05,
+            "panel_spread": 4.000000000000184e-05,
+            "error_range": [
+              2.9999999999998778e-05,
+              7.000000000000062e-05
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0093,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 11.1,
+          "lift": {
+            "target": 1.2435,
+            "values": [
+              1.3328,
+              1.333,
+              1.332
+            ],
+            "raw_error": 0.08850000000000002,
+            "estimate": 1.2297586588948168,
+            "error": -0.013741341105183214,
+            "panel_spread": 0.0009999999999998899,
+            "error_range": [
+              -0.019797605677002172,
+              -0.006771291577178928
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.0129,
+            "values": [
+              0.01287,
+              0.01285,
+              0.01289
+            ],
+            "raw_error": -9.999999999999593e-06,
+            "estimate": 0.01289,
+            "error": -9.999999999999593e-06,
+            "panel_spread": 4.0000000000000105e-05,
+            "error_range": [
+              -4.99999999999997e-05,
+              -9.999999999999593e-06
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0099,
+            0.05
+          ]
+        },
+        {
+          "mach": 0.3,
+          "reynolds": 8900000,
+          "angle": 12.31,
+          "lift": {
+            "target": 1.357,
+            "values": [
+              1.4677,
+              1.4664,
+              1.4654
+            ],
+            "raw_error": 0.10840000000000005,
+            "estimate": 1.35291917323158,
+            "error": -0.004080826768420032,
+            "panel_spread": 0.0022999999999999687,
+            "error_range": [
+              -0.010743627146455603,
+              0.004700469131413865
+            ],
+            "stable_inside": true
+          },
+          "drag": {
+            "target": 0.01496,
+            "values": [
+              0.01464,
+              0.01473,
+              0.01477
+            ],
+            "raw_error": -0.0001899999999999992,
+            "estimate": 0.01477,
+            "error": -0.0001899999999999992,
+            "panel_spread": 0.0001299999999999999,
+            "error_range": [
+              -0.0003199999999999991,
+              -0.0001899999999999992
+            ],
+            "stable_inside": true
+          },
+          "transition": [
+            0.0083,
+            0.05
+          ]
+        }
+      ]
+    },
+    "startup_warnings": 2,
+    "terminal_warnings": 1,
+    "failures": [],
+    "totals": {
+      "retrospective": {
+        "points": 15,
+        "failed": 0,
+        "raw": {
+          "lift": 8,
+          "drag": 15,
+          "both": 8,
+          "mae": {
+            "lift": 0.047306666666666684,
+            "drag": 0.00019666666666666698
+          }
+        },
+        "adjusted": {
+          "lift": 15,
+          "drag": 15,
+          "both": 15,
+          "mae": {
+            "lift": 0.009517761888334265,
+            "drag": 0.00019666666666666698
+          }
+        },
+        "stable_both": 15
+      },
+      "new": {
+        "points": 38,
+        "failed": 0,
+        "raw": {
+          "lift": 30,
+          "drag": 38,
+          "both": 30,
+          "mae": {
+            "lift": 0.028449999999999986,
+            "drag": 0.00018184210526315798
+          }
+        },
+        "adjusted": {
+          "lift": 38,
+          "drag": 38,
+          "both": 38,
+          "mae": {
+            "lift": 0.01051117689196723,
+            "drag": 0.00018184210526315798
+          }
+        },
+        "stable_both": 38
+      },
+      "extension": {
+        "points": 12,
+        "failed": 0,
+        "raw": {
+          "lift": 0,
+          "drag": 10,
+          "both": 0,
+          "mae": {
+            "lift": 0.09404999999999998,
+            "drag": 0.00045333333333333337
+          }
+        },
+        "adjusted": {
+          "lift": 12,
+          "drag": 10,
+          "both": 10,
+          "mae": {
+            "lift": 0.011869693021516267,
+            "drag": 0.00045333333333333337
+          }
+        },
+        "stable_both": 10
+      }
+    }
+  },
+  "uncertainty": {
+    "partial_only": true,
+    "method": "ASME V&V 20 / NASA-HDBK-7009 partial RSS decomposition of quantified numerical, farfield-sensitivity, cross-grit and zero-angle repeatability terms. Not a complete statistical confidence interval.",
+    "unquantified_sources": [
+      "Pointwise non-zero-angle experimental bias and transducer calibration drift",
+      "Unknown 1975 Langley LTPT freestream turbulence intensity prior to 1984 refurbishment",
+      "3D tunnel sidewall boundary-layer interference (model span/chord = 1.52)",
+      "Exact aerodynamic drag increment of discrete carborundum grit particles vs smooth fully turbulent wall"
+    ],
+    "repeatability": {
+      "pairs_checked": 10,
+      "max_dcl_within_0p02deg": 0.0024000000000000002,
+      "max_dcd_within_0p02deg": 6.999999999999888e-05,
+      "max_dcd_all_pairs": 0.00010000000000000026,
+      "reported_delta_cn": 0.004,
+      "reported_delta_cd": 0.0002,
+      "zero_alpha_cl_range": [
+        -0.013300000000000001,
+        -0.0043
+      ],
+      "zero_alpha_cl_mean": -0.009049999999999999,
+      "implied_flow_angularity_deg": -0.08227272727272726
+    },
+    "cross_grit_m030_re6m": {
+      "0.00": {
+        "nominal_alpha_deg": 0.0,
+        "cd_grit_80": 0.00824,
+        "cd_grit_120": 0.00823,
+        "cd_grit_180": 0.00816,
+        "cd_spread": 8.000000000000021e-05,
+        "cd_spread_pct": 0.9744214372716224
+      },
+      "2.06": {
+        "nominal_alpha_deg": 2.06,
+        "cd_grit_80": 0.00828,
+        "cd_grit_120": 0.00824,
+        "cd_grit_180": 0.00819,
+        "cd_spread": 8.99999999999998e-05,
+        "cd_spread_pct": 1.0926750303520818
+      },
+      "4.02": {
+        "nominal_alpha_deg": 4.02,
+        "cd_grit_80": 0.00832,
+        "cd_grit_120": 0.00835,
+        "cd_grit_180": 0.00826,
+        "cd_spread": 8.99999999999998e-05,
+        "cd_spread_pct": 1.0830324909747269
+      },
+      "6.14": {
+        "nominal_alpha_deg": 6.14,
+        "cd_grit_80": 0.00913,
+        "cd_grit_120": 0.00903,
+        "cd_grit_180": 0.00893,
+        "cd_spread": 0.0001999999999999988,
+        "cd_spread_pct": 2.2148394241417364
+      },
+      "8.11": {
+        "nominal_alpha_deg": 8.11,
+        "cd_grit_80": 0.0106,
+        "cd_grit_120": 0.01069,
+        "cd_grit_180": 0.01043,
+        "cd_spread": 0.0002599999999999998,
+        "cd_spread_pct": 2.4590163934426217
+      },
+      "10.12": {
+        "nominal_alpha_deg": 10.12,
+        "cd_grit_80": 0.0142,
+        "cd_grit_120": 0.0129,
+        "cd_grit_180": 0.01303,
+        "cd_spread": 0.0013000000000000008,
+        "cd_spread_pct": 9.718415150760036
+      }
+    },
+    "per_angle": [
+      {
+        "angle_deg": 2.06,
+        "lift": {
+          "su2_fine": 0.239274243892,
+          "tunnel": 0.2285,
+          "error": 0.01077424389199999,
+          "relative_pct": 4.715205204376363,
+          "inside_screen": true,
+          "gci_fine_pct": 0.28707760289941986,
+          "gci_passed": true,
+          "u_gci": 0.0006869027637208651,
+          "u_iter": 1.80500000242337e-08,
+          "u_farfield_est": 0.0005188169640789333,
+          "u_repeat": 0.004,
+          "u_transducer": 0.00057125,
+          "u_grit_half_spread": 0.0,
+          "u_alpha_repeat": 0.0011140545792279548,
+          "u_partial_rss": 0.004278837531076404,
+          "error_to_partial_u": 2.5180306131627233
+        },
+        "drag": {
+          "su2_fine": 0.00841562424304,
+          "tunnel": 0.00828,
+          "error": 0.00013562424304000044,
+          "relative_pct": 1.6379739497584596,
+          "inside_screen": true,
+          "gci_fine_pct": 1.2687562846963525,
+          "gci_passed": true,
+          "u_gci": 0.00010677376147999984,
+          "u_iter": 5.34050007356493e-09,
+          "u_farfield_est": 2.504738578393514e-05,
+          "u_repeat": 0.0002,
+          "u_transducer": 2.07e-05,
+          "u_grit_half_spread": 4.49999999999999e-05,
+          "u_alpha_repeat": 0.0,
+          "u_partial_rss": 0.00023341271966994024,
+          "error_to_partial_u": 0.5810490672135664
+        }
+      },
+      {
+        "angle_deg": 4.02,
+        "lift": {
+          "su2_fine": 0.46548010411600005,
+          "tunnel": 0.4527,
+          "error": 0.012780104116000057,
+          "relative_pct": 2.8230846291142164,
+          "inside_screen": true,
+          "gci_fine_pct": 0.3546937508201415,
+          "gci_passed": true,
+          "u_gci": 0.0016510288406105403,
+          "u_iter": 3.550000005742468e-08,
+          "u_farfield_est": 0.001009297827164436,
+          "u_repeat": 0.004,
+          "u_transducer": 0.00113175,
+          "u_grit_half_spread": 0.0,
+          "u_alpha_repeat": 0.0011140545792279548,
+          "u_partial_rss": 0.004718744960866783,
+          "error_to_partial_u": 2.7083693274349985
+        },
+        "drag": {
+          "su2_fine": 0.00906917411644,
+          "tunnel": 0.00832,
+          "error": 0.00074917411644,
+          "relative_pct": 9.004496591826925,
+          "inside_screen": true,
+          "gci_fine_pct": 1.8706586689360711,
+          "gci_passed": false,
+          "u_gci": 0.0001696532918100912,
+          "u_iter": 5.009690807371395e-09,
+          "u_farfield_est": 9.479223113295885e-05,
+          "u_repeat": 0.0002,
+          "u_transducer": 2.0799999999999997e-05,
+          "u_grit_half_spread": 4.49999999999999e-05,
+          "u_alpha_repeat": 0.0,
+          "u_partial_rss": 0.0002832409690180099,
+          "error_to_partial_u": 2.645006190444023
+        }
+      },
+      {
+        "angle_deg": 6.14,
+        "lift": {
+          "su2_fine": 0.706773063832,
+          "tunnel": 0.6895,
+          "error": 0.017273063832000002,
+          "relative_pct": 2.5051579161711386,
+          "inside_screen": true,
+          "gci_fine_pct": 0.44934478981732634,
+          "gci_passed": true,
+          "u_gci": 0.003175847938161378,
+          "u_iter": 6.115000014060755e-08,
+          "u_farfield_est": 0.0015324919611305657,
+          "u_repeat": 0.004,
+          "u_transducer": 0.00172375,
+          "u_grit_half_spread": 0.0,
+          "u_alpha_repeat": 0.0011140545792279548,
+          "u_partial_rss": 0.0057137530055990145,
+          "error_to_partial_u": 3.0230679931515767
+        },
+        "drag": {
+          "su2_fine": 0.0103214644554,
+          "tunnel": 0.00913,
+          "error": 0.0011914644554000004,
+          "relative_pct": 13.049994035049293,
+          "inside_screen": false,
+          "gci_fine_pct": 3.3799873649492724,
+          "gci_passed": false,
+          "u_gci": 0.00034886419447025023,
+          "u_iter": 3.9247301866490266e-09,
+          "u_farfield_est": 0.00021853976861858424,
+          "u_repeat": 0.0002,
+          "u_transducer": 2.2825e-05,
+          "u_grit_half_spread": 9.99999999999994e-05,
+          "u_alpha_repeat": 0.0,
+          "u_partial_rss": 0.0004690275442782058,
+          "error_to_partial_u": 2.540286748475646
+        }
+      },
+      {
+        "angle_deg": 8.11,
+        "lift": {
+          "su2_fine": 0.925722118724,
+          "tunnel": 0.9065,
+          "error": 0.019222118724000037,
+          "relative_pct": 2.120476417429679,
+          "inside_screen": true,
+          "gci_fine_pct": 0.5584581700768724,
+          "gci_passed": true,
+          "u_gci": 0.005169770804222903,
+          "u_iter": 9.005000026752682e-08,
+          "u_farfield_est": 0.0020072379350361052,
+          "u_repeat": 0.004,
+          "u_transducer": 0.00226625,
+          "u_grit_half_spread": 0.0,
+          "u_alpha_repeat": 0.0011140545792279548,
+          "u_partial_rss": 0.007289207156622132,
+          "error_to_partial_u": 2.637065775601814
+        },
+        "drag": {
+          "su2_fine": 0.012102618705799999,
+          "tunnel": 0.0106,
+          "error": 0.001502618705799999,
+          "relative_pct": 14.17564816792452,
+          "inside_screen": false,
+          "gci_fine_pct": 5.0482690969953605,
+          "gci_passed": false,
+          "u_gci": 0.0006109727600520812,
+          "u_iter": 3.6312218181088013e-09,
+          "u_farfield_est": 0.00037491410622939275,
+          "u_repeat": 0.0002,
+          "u_transducer": 2.65e-05,
+          "u_grit_half_spread": 0.0001299999999999999,
+          "u_alpha_repeat": 0.0,
+          "u_partial_rss": 0.0007559434837265469,
+          "error_to_partial_u": 1.987739478079227
+        }
+      },
+      {
+        "angle_deg": 10.12,
+        "lift": {
+          "su2_fine": 1.14066536466,
+          "tunnel": 1.1231,
+          "error": 0.017565364660000027,
+          "relative_pct": 1.5640071819072234,
+          "inside_screen": true,
+          "gci_fine_pct": 0.7188142751165872,
+          "gci_passed": true,
+          "u_gci": 0.008199265472486755,
+          "u_iter": 1.7000000084155043e-08,
+          "u_farfield_est": 0.002473298136468072,
+          "u_repeat": 0.004,
+          "u_transducer": 0.00280775,
+          "u_grit_half_spread": 0.0,
+          "u_alpha_repeat": 0.0011140545792279548,
+          "u_partial_rss": 0.009923191806493396,
+          "error_to_partial_u": 1.7701325342220893
+        },
+        "drag": {
+          "su2_fine": 0.01473102019,
+          "tunnel": 0.0142,
+          "error": 0.0005310201899999985,
+          "relative_pct": 3.7395788028168906,
+          "inside_screen": true,
+          "gci_fine_pct": 6.790941161190495,
+          "gci_passed": false,
+          "u_gci": 0.0010003749135459922,
+          "u_iter": 6.19891680037053e-10,
+          "u_farfield_est": 0.0005692289892197733,
+          "u_repeat": 0.0002,
+          "u_transducer": 3.55e-05,
+          "u_grit_half_spread": 0.0006500000000000004,
+          "u_alpha_repeat": 0.0,
+          "u_partial_rss": 0.0013373600337308951,
+          "error_to_partial_u": 0.39706599315562535
+        }
+      }
+    ]
+  },
+  "handbook_counts": {
+    "recorded": 15,
+    "partial": 20,
+    "open": 8
+  },
+  "blockers": [
+    "Grid convergence index exceeded 1.5% in 4/10 angle-response studies.",
+    "Grit-to-smooth wall equivalence and 1975 LTPT freestream turbulence remain unmodeled; cross-grit drag spread reaches 0.00130 at 10.1 deg.",
+    "Out-of-facility Gregory & O'Reilly check confirms the 0.9232 XFOIL lift scale is specific to Ladson LTPT and does not generalize across tunnels.",
+    "Partial RSS uncertainty omits pointwise non-zero-angle experimental bias and 3D sidewall interference; no statistical confidence interval is claimed.",
+    "Independent technical review, personnel competence verification and formal residual-risk acceptance by a governing authority remain open."
+  ]
+}

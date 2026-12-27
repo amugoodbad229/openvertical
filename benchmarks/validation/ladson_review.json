@@ -1,0 +1,1410 @@
+{
+  "id": "ladson-tm4074-x",
+  "source": "C. L. Ladson, NASA TM 4074 (1988), Table X, printed p. 20, PDF p. 22, second block",
+  "url": "https://ntrs.nasa.gov/citations/19880019495",
+  "scope": "Diagnostic comparison only. Transition and tunnel equivalence unverified. No per-point uncertainty budget.",
+  "protocol_sha256": "8828bdb114f2115c8372cf2a3598da2140f3c94bfbdea70de198adaf3e95b2f9",
+  "manifest_sha256": "483cb9490eed3c4fdd9dd1521ada65f39a330cdd9b1c524b03e975038197c94d",
+  "solver_sha256": "7f459796de5ea9a115d541a9db3665fa1f29dbba165929c53e2ba676a302233d",
+  "sources": {
+    "scripts/run_airfoil_validation.py": "bb23011f1e5ed88542bfe0ccf3da82cbcd375085b9d1426577ffa3d26f291efc",
+    "backend/agent_kit/ovflow_gpu.py": "caef791a35e45cd7a76487aa955fc7a98c5addb6ad2fb4762d39d79df9209e32",
+    "solvers/ovflow/src/main.rs": "c607bf25a48585c269348586afb67511729273bc6a020da509e682850aa64e1c",
+    "solvers/ovflow/src/shader.wgsl": "277802bb3c56b686ac6ebe854c1d7a76b1d3612cde552a3c259f8b5adee4d065",
+    "solvers/ovflow/Cargo.lock": "6f665956e77992d87e718a2f266ef7f484a07a35197716d990ee15e5b41c02c1"
+  },
+  "started": "2026-12-27T06:47:07.219611+00:00",
+  "finished": "2026-12-27T06:53:21.993909+00:00",
+  "cases": [
+    {
+      "alpha_deg": 2.06,
+      "grids": [
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.23255153615968677,
+            "drag": 0.009386892466709717
+          },
+          "residual_ratios": {
+            "mass": 0.0038286166587092295,
+            "momentum_x": 0.006980265335980039,
+            "momentum_y": 0.0030337693847473078,
+            "energy": 0.003557029666845168,
+            "sa": 9.853212287974278
+          },
+          "drift_pct_per_100": {
+            "lift": 0.003246524022926531,
+            "drag": 0.01229039429196795
+          },
+          "converged": false,
+          "case": "alpha_2.06",
+          "grid_sha256": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+          "mesh_quality": {
+            "cells": 8448,
+            "shape": [
+              176,
+              48
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 13.37,
+            "non_orthogonality_mean_deg": 1.37,
+            "aspect_ratio_core_max": 5713.63,
+            "aspect_ratio_bl_max": 55103.8,
+            "volume_ratio_max": 2.99,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.9361923933029175,
+            "min_temperature_relative": 0.9852010903894445,
+            "max_static_to_inlet_total": 1.0018243670106455,
+            "cells_above_inlet_total": 17,
+            "peak_cell_ij": [
+              86,
+              5
+            ],
+            "peak_cell_xy_chords": [
+              0.001467070385467524,
+              -0.006426667234117304
+            ]
+          },
+          "cells": 8448,
+          "seconds": 14.933,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "f21b1a53533a59b8931e82a13982b96556528fa554e9292ae45bc19f3c0762ce",
+            "grid.bin": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+            "result.json": "3ed579322adb1cb81bd38817218b0d9555030fd3aa9ab809aaa407444071c8a8",
+            "history.csv": "4fb9aeaab8a78ffd4ca36cb63a0fa2828dbfee2db437d052bcc906c92e34cdb9",
+            "surface.csv": "ce20891f71c42ade320ad168d90ef3de9c35b3dd84c101c82560cf1ec2c7e33a",
+            "state_u.bin": "4c9e5e7dcb575d770670901636271ea4c5b69d3c68d8222ee3982bff0501bfd3"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.23678503933328923,
+            "drag": 0.00894748507655419
+          },
+          "residual_ratios": {
+            "mass": 0.006567541653025543,
+            "momentum_x": 0.007714867786488754,
+            "momentum_y": 0.0043212263480925635,
+            "energy": 0.00598950163568485,
+            "sa": 12.762863993159215
+          },
+          "drift_pct_per_100": {
+            "lift": 0.006152645744444504,
+            "drag": 0.030528394150904466
+          },
+          "converged": false,
+          "case": "alpha_2.06",
+          "grid_sha256": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+          "mesh_quality": {
+            "cells": 19008,
+            "shape": [
+              264,
+              72
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 16.43,
+            "non_orthogonality_mean_deg": 0.65,
+            "aspect_ratio_core_max": 33956.98,
+            "aspect_ratio_bl_max": 33957.0,
+            "volume_ratio_max": 3.8,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.936000645160675,
+            "min_temperature_relative": 0.9855619848723112,
+            "max_static_to_inlet_total": 1.0004176493144767,
+            "cells_above_inlet_total": 22,
+            "peak_cell_ij": [
+              130,
+              7
+            ],
+            "peak_cell_xy_chords": [
+              0.0006344822164729083,
+              -0.004310448665737794
+            ]
+          },
+          "cells": 19008,
+          "seconds": 19.953,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "2f9c56faf2c18de5ebfb35376279a502f2cf0425d63f5ff28f74d762259fd17e",
+            "grid.bin": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+            "result.json": "730062315688caa80fab4cf2ac40a7dd120a6cacae91c59d3adad74dd8fe1aca",
+            "history.csv": "1ec666b03f9302f8c0b58f79ef72c5957af71b4dd7ee1e69626d0983ce31eaef",
+            "surface.csv": "dedb8b0dd575d5b4f5ba5c4b6f852fb60c391a27ed8f1d965c530db269d8e1ec",
+            "state_u.bin": "2cc9f41f9bc7acb3b643e67b718d038fe55fa7d5621b590d009996afa419c9d2"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.24009257715472415,
+            "drag": 0.009083959473506896
+          },
+          "residual_ratios": {
+            "mass": 0.012138440346690293,
+            "momentum_x": 0.025272441963667413,
+            "momentum_y": 0.007924707992571983,
+            "energy": 0.011268996397692804,
+            "sa": 15.344272725184297
+          },
+          "drift_pct_per_100": {
+            "lift": 0.003969025698566419,
+            "drag": 0.07846043562382733
+          },
+          "converged": false,
+          "case": "alpha_2.06",
+          "grid_sha256": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+          "mesh_quality": {
+            "cells": 42768,
+            "shape": [
+              396,
+              108
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 52.91,
+            "non_orthogonality_mean_deg": 0.38,
+            "aspect_ratio_core_max": 50450.32,
+            "aspect_ratio_bl_max": 50450.3,
+            "volume_ratio_max": 8.68,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.9374147057533264,
+            "min_temperature_relative": 0.9853479407323963,
+            "max_static_to_inlet_total": 1.000340673438407,
+            "cells_above_inlet_total": 33,
+            "peak_cell_ij": [
+              195,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.0007725169173814789,
+              -0.0047774032642706535
+            ]
+          },
+          "cells": 42768,
+          "seconds": 34.635,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "0881e3a13389afd11092389105462e2fddaa29210ad8d6d3b352f1516b4d20b3",
+            "grid.bin": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+            "result.json": "03f4b5d960d502f3d0923e621a6250c0808f2504a583d7e22cbbf59f1fd8672a",
+            "history.csv": "e94d85e83f6e63776aa59df1031f97d1850b09ad32ddb155fcb2b20ead2a5a94",
+            "surface.csv": "1fcbd3e01a7b19ff2769f94e7c133c6dae670f19835fb7dc5daeeeadac3e52e7",
+            "state_u.bin": "2d894e510390b07aaab024ce7cd0dcf1f10104e48191a54b2fdf133d9aea4849"
+          }
+        }
+      ],
+      "metrics": {
+        "lift": {
+          "measured": 0.24009257715472415,
+          "reference": 0.2285,
+          "difference": 0.011592577154724143,
+          "relative_pct": 5.073337923292842,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.24009257715472415,
+              0.23678503933328923,
+              0.23255153615968677
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 1.377609362451645,
+            "change_med_pct": 1.7879099057620589,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        },
+        "drag": {
+          "measured": 0.009083959473506896,
+          "reference": 0.00828,
+          "difference": 0.0008039594735068968,
+          "relative_pct": 9.709655477136437,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.009083959473506896,
+              0.00894748507655419,
+              0.009386892466709717
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 1.502366862718066,
+            "change_med_pct": 4.9109597433913725,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        }
+      }
+    },
+    {
+      "alpha_deg": 4.02,
+      "grids": [
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.4494296562783779,
+            "drag": 0.01064086696841453
+          },
+          "residual_ratios": {
+            "mass": 0.003559482287514401,
+            "momentum_x": 0.006125896961476557,
+            "momentum_y": 0.0029637611868278246,
+            "energy": 0.003028049400746486,
+            "sa": 3.498123323860089
+          },
+          "drift_pct_per_100": {
+            "lift": 0.003070786083750075,
+            "drag": 0.007510703229798653
+          },
+          "converged": false,
+          "case": "alpha_4.02",
+          "grid_sha256": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+          "mesh_quality": {
+            "cells": 8448,
+            "shape": [
+              176,
+              48
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 13.37,
+            "non_orthogonality_mean_deg": 1.37,
+            "aspect_ratio_core_max": 5713.63,
+            "aspect_ratio_bl_max": 55103.8,
+            "volume_ratio_max": 2.99,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.8949300646781921,
+            "min_temperature_relative": 0.9730422212514229,
+            "max_static_to_inlet_total": 1.001685370898008,
+            "cells_above_inlet_total": 18,
+            "peak_cell_ij": [
+              85,
+              5
+            ],
+            "peak_cell_xy_chords": [
+              0.0038749148487037615,
+              -0.010596727607921724
+            ]
+          },
+          "cells": 8448,
+          "seconds": 15.23,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "28383a9ac3687dffe5d90102dd77664d4b3ec69e9998ab05e5acb48a48e9713f",
+            "grid.bin": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+            "result.json": "31b5e929b4b9b5564009b5e13ea4decbd660e49744744a646666a5f8122c851e",
+            "history.csv": "9bb635d0abb98297ec6ace2247a0c521b1b1048dc04071302ae347c7920be83a",
+            "surface.csv": "97b6aaaecacaba2a4ea172b174dad3ace14eed6ffe0c034b05544cf6c61197c7",
+            "state_u.bin": "22bbd80ea2995c0237bbf5faa574234e53939cad1877fb785b8a392fcb0021fe"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.45939461147659266,
+            "drag": 0.009841330209117365
+          },
+          "residual_ratios": {
+            "mass": 0.00565696654419477,
+            "momentum_x": 0.007118873112332706,
+            "momentum_y": 0.003156194849628981,
+            "energy": 0.0049768275743307805,
+            "sa": 5.380033934495116
+          },
+          "drift_pct_per_100": {
+            "lift": 0.00652174540485235,
+            "drag": 0.025397880276718885
+          },
+          "converged": false,
+          "case": "alpha_4.02",
+          "grid_sha256": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+          "mesh_quality": {
+            "cells": 19008,
+            "shape": [
+              264,
+              72
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 16.43,
+            "non_orthogonality_mean_deg": 0.65,
+            "aspect_ratio_core_max": 33956.98,
+            "aspect_ratio_bl_max": 33957.0,
+            "volume_ratio_max": 3.8,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.8945146203041077,
+            "min_temperature_relative": 0.9727408245113175,
+            "max_static_to_inlet_total": 1.0006713856758327,
+            "cells_above_inlet_total": 25,
+            "peak_cell_ij": [
+              128,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.0033416891183615342,
+              -0.009895997672946409
+            ]
+          },
+          "cells": 19008,
+          "seconds": 20.779,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "dde12151bf108a2d16a6dff0712a4e45eb400a828cd061ce09a61048336e6403",
+            "grid.bin": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+            "result.json": "0a0caf2ab9573b1caa327b46fa2f0dc4d62d26f26ba89f41c81ac2a0c4e64c60",
+            "history.csv": "0f13269bbbc48be4c774d35850cab27fa3bfa7510d912fea6c775b32d7cafe8b",
+            "surface.csv": "af5900f39ba98dac1ea28d63c2eae0a6c5a503795b2c39cf4c853ea63a2f9ac0",
+            "state_u.bin": "46d11935546fe873ad319fb6c635c263e1ee2f905abcd403f4ac4faef8785699"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.46614455603812444,
+            "drag": 0.009653612047277601
+          },
+          "residual_ratios": {
+            "mass": 0.011265650293297654,
+            "momentum_x": 0.03193169473387016,
+            "momentum_y": 0.008597914890889392,
+            "energy": 0.010522874411210874,
+            "sa": 8.411688623453948
+          },
+          "drift_pct_per_100": {
+            "lift": 0.015956869953258682,
+            "drag": 0.022342408334388348
+          },
+          "converged": false,
+          "case": "alpha_4.02",
+          "grid_sha256": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+          "mesh_quality": {
+            "cells": 42768,
+            "shape": [
+              396,
+              108
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 52.91,
+            "non_orthogonality_mean_deg": 0.38,
+            "aspect_ratio_core_max": 50450.32,
+            "aspect_ratio_bl_max": 50450.3,
+            "volume_ratio_max": 8.68,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.8944641947746277,
+            "min_temperature_relative": 0.9724038064422261,
+            "max_static_to_inlet_total": 0.9998681298122277,
+            "cells_above_inlet_total": 0,
+            "peak_cell_ij": [
+              192,
+              21
+            ],
+            "peak_cell_xy_chords": [
+              0.003462553189008834,
+              -0.010466639791055003
+            ]
+          },
+          "cells": 42768,
+          "seconds": 33.547,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "798d403566c798b55dca04bb83a1130aa99bc6cc2bfb58c4eca47ac2051d6704",
+            "grid.bin": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+            "result.json": "69d0350dc855fd2afd6401e55059c54ef75ac5684fec9090a39ca93c0795e1e1",
+            "history.csv": "5e44bd15f40953e6e2bf72a990b19d27d8db4fa123d674f87d5d9bbbcd9a9bee",
+            "surface.csv": "c92ad406653a673f0fb15f2b8930d705a9cb13574f096a83f54be22ca1fd30c3",
+            "state_u.bin": "3d9b4dd44b7e754dd44a15cd3da2d9270e3994a5155f8ec992525506f5c8bbec"
+          }
+        }
+      ],
+      "metrics": {
+        "lift": {
+          "measured": 0.46614455603812444,
+          "reference": 0.4527,
+          "difference": 0.013444556038124444,
+          "relative_pct": 2.9698599598242645,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.46614455603812444,
+              0.45939461147659266,
+              0.4494296562783779
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 1.4480367675858297,
+            "change_med_pct": 2.169149343346731,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        },
+        "drag": {
+          "measured": 0.009653612047277601,
+          "reference": 0.00832,
+          "difference": 0.0013336120472776016,
+          "relative_pct": 16.02899095285579,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.009653612047277601,
+              0.009841330209117365,
+              0.01064086696841453
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 1.944538074665035,
+            "change_med_pct": 8.124275299252181,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        }
+      }
+    },
+    {
+      "alpha_deg": 6.14,
+      "grids": [
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.6739600084299685,
+            "drag": 0.013183164082021692
+          },
+          "residual_ratios": {
+            "mass": 0.003076687208513862,
+            "momentum_x": 0.004325467023460905,
+            "momentum_y": 0.002419616806091954,
+            "energy": 0.002688846687315516,
+            "sa": 1.4314977735898051
+          },
+          "drift_pct_per_100": {
+            "lift": 0.0031573585520406613,
+            "drag": 0.0036339736845376913
+          },
+          "converged": false,
+          "case": "alpha_6.14",
+          "grid_sha256": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+          "mesh_quality": {
+            "cells": 8448,
+            "shape": [
+              176,
+              48
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 13.37,
+            "non_orthogonality_mean_deg": 1.37,
+            "aspect_ratio_core_max": 5713.63,
+            "aspect_ratio_bl_max": 55103.8,
+            "volume_ratio_max": 2.99,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.828266978263855,
+            "min_temperature_relative": 0.9533455080077876,
+            "max_static_to_inlet_total": 1.001155355238913,
+            "cells_above_inlet_total": 18,
+            "peak_cell_ij": [
+              84,
+              6
+            ],
+            "peak_cell_xy_chords": [
+              0.007464209919369821,
+              -0.014675038037750481
+            ]
+          },
+          "cells": 8448,
+          "seconds": 16.026,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "ed50343108405a404aefe59883f7616c11dc20353c9c1823be399325eb91deb1",
+            "grid.bin": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+            "result.json": "617deb172e9e371d484c841233ab9b3858618368b15e39cf8744ef14d4a5897d",
+            "history.csv": "29f7da5680c65b516c40ed25cf4c9d335f2ab5092b46b97fca89aa834c36456a",
+            "surface.csv": "59d6b5211054d9fad5bbc1ab6ff7ca4be46d315de87fa15b7fcded462e85f0e1",
+            "state_u.bin": "18b3989481508d849dc872780ecf7efc810b0296d7daff314493d8d2baa133a9"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.6938351429818346,
+            "drag": 0.011660866839155334
+          },
+          "residual_ratios": {
+            "mass": 0.005162096908579688,
+            "momentum_x": 0.006168647946968408,
+            "momentum_y": 0.002962069011176161,
+            "energy": 0.004524792862372477,
+            "sa": 6.546213177103172
+          },
+          "drift_pct_per_100": {
+            "lift": 0.007000697383616003,
+            "drag": 0.026625715273701587
+          },
+          "converged": false,
+          "case": "alpha_6.14",
+          "grid_sha256": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+          "mesh_quality": {
+            "cells": 19008,
+            "shape": [
+              264,
+              72
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 16.43,
+            "non_orthogonality_mean_deg": 0.65,
+            "aspect_ratio_core_max": 33956.98,
+            "aspect_ratio_bl_max": 33957.0,
+            "volume_ratio_max": 3.8,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.8248610496520996,
+            "min_temperature_relative": 0.9504439119368281,
+            "max_static_to_inlet_total": 1.000408672030813,
+            "cells_above_inlet_total": 25,
+            "peak_cell_ij": [
+              126,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.008142079551949873,
+              -0.015308982236367114
+            ]
+          },
+          "cells": 19008,
+          "seconds": 20.923,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "d7c52c9af9a3ad5ec8751ca04e72db448f4b44f89a09a9b713489c2d6455eff2",
+            "grid.bin": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+            "result.json": "a074e39a7113d817453bd2f10e61b1206839240e5ae7312a09b5cb91cf38acc8",
+            "history.csv": "cf367c4f0595c17b42c77740e6e1a7615c4760f1a3cd28bdcfa8fbb56ecdaf5e",
+            "surface.csv": "ed2cd121d1c10ebcbb816cccce4dfb8d2397413889509d233c3ad18d02bedcc4",
+            "state_u.bin": "975a222522cdf4d710dab714a5ffe2960eba135b3c22fdd91c4ae41f7e4f3ceb"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": false,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.7064073161378195,
+            "drag": 0.010839599689094455
+          },
+          "residual_ratios": {
+            "mass": 0.012285984115145625,
+            "momentum_x": 0.043132954311635684,
+            "momentum_y": 0.010188660609857923,
+            "energy": 0.012050461444179223,
+            "sa": 5.114109886524822
+          },
+          "drift_pct_per_100": {
+            "lift": 0.025757659687711033,
+            "drag": 0.9923479946467912
+          },
+          "converged": false,
+          "case": "alpha_6.14",
+          "grid_sha256": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+          "mesh_quality": {
+            "cells": 42768,
+            "shape": [
+              396,
+              108
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 52.91,
+            "non_orthogonality_mean_deg": 0.38,
+            "aspect_ratio_core_max": 50450.32,
+            "aspect_ratio_bl_max": 50450.3,
+            "volume_ratio_max": 8.68,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.8238433003425598,
+            "min_temperature_relative": 0.9497284497213021,
+            "max_static_to_inlet_total": 1.0008990247829532,
+            "cells_above_inlet_total": 101,
+            "peak_cell_ij": [
+              189,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.008601240992929502,
+              -0.015754597070444482
+            ]
+          },
+          "cells": 42768,
+          "seconds": 35.309,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "da95585247794e03774ee74c3acd987c07ef3b1d3da939d6692de0fbc3e5b3f5",
+            "grid.bin": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+            "result.json": "0ffe63c8b0f5f2babb109fada02b93d1ecd7039b6592628fa42dc198ea7dc6da",
+            "history.csv": "f9a0a98ecb791483d3d4618ccc0a58495b249a59290de3bdbb20ff56c480dffc",
+            "surface.csv": "4c4033957fbd088b8eaa741319622803cf60325c91dece790ac9bcd3220f6cc4",
+            "state_u.bin": "45008537f87a52d5aea4e22e8d10d533ce98f6dd83df589a8ba55e11dbc1dc68"
+          }
+        }
+      ],
+      "metrics": {
+        "lift": {
+          "measured": 0.7064073161378195,
+          "reference": 0.6895,
+          "difference": 0.016907316137819484,
+          "relative_pct": 2.4521125653110203,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.7064073161378195,
+              0.6938351429818346,
+              0.6739600084299685
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 1.7797342791863286,
+            "change_med_pct": 2.8645326995762197,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        },
+        "drag": {
+          "measured": 0.010839599689094455,
+          "reference": 0.00913,
+          "difference": 0.001709599689094456,
+          "relative_pct": 18.72507874145078,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.010839599689094455,
+              0.011660866839155334,
+              0.013183164082021692
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 7.576545016576053,
+            "change_med_pct": 13.054751965391853,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        }
+      }
+    },
+    {
+      "alpha_deg": 8.11,
+      "grids": [
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.8635549312998732,
+            "drag": 0.01715560023983338
+          },
+          "residual_ratios": {
+            "mass": 0.0028577228685081496,
+            "momentum_x": 0.0037181729189089993,
+            "momentum_y": 0.0021421422053355013,
+            "energy": 0.0025423867480375267,
+            "sa": 0.5543287481493836
+          },
+          "drift_pct_per_100": {
+            "lift": 0.0032360832718241585,
+            "drag": 0.000999318564485784
+          },
+          "converged": false,
+          "case": "alpha_8.11",
+          "grid_sha256": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+          "mesh_quality": {
+            "cells": 8448,
+            "shape": [
+              176,
+              48
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 13.37,
+            "non_orthogonality_mean_deg": 1.37,
+            "aspect_ratio_core_max": 5713.63,
+            "aspect_ratio_bl_max": 55103.8,
+            "volume_ratio_max": 2.99,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.7491208910942078,
+            "min_temperature_relative": 0.9225453055785082,
+            "max_static_to_inlet_total": 1.000681732569778,
+            "cells_above_inlet_total": 18,
+            "peak_cell_ij": [
+              83,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.012294838596046253,
+              -0.018584729091397093
+            ]
+          },
+          "cells": 8448,
+          "seconds": 15.474,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "43139ba1236ee6ea272800c21ba5d1682a29acf5a9b25e30d4207a9e1762944f",
+            "grid.bin": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+            "result.json": "5aa72cd134377a334e339246a6ba63c5d6fbcf57bea0ccefe3b270fa7c7128ba",
+            "history.csv": "5f550366f66c55a5fc6dddc9aab89fc7c6e7f282d9c773b4e1375fb2ca29780f",
+            "surface.csv": "5b6519333b9c51017d942a793e460050000f76552cf6942e127081ebe278a4e1",
+            "state_u.bin": "081365d078d935ddd184f65f0e73cf7a197f7a61f09197e33a0242296ff6a106"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.9011576995776455,
+            "drag": 0.014383200278947081
+          },
+          "residual_ratios": {
+            "mass": 0.0045214846102691565,
+            "momentum_x": 0.006164085128965939,
+            "momentum_y": 0.0029655019228813848,
+            "energy": 0.003804525810203429,
+            "sa": 1.7504779043128098
+          },
+          "drift_pct_per_100": {
+            "lift": 0.0071739328979094205,
+            "drag": 0.0013046817663161202
+          },
+          "converged": false,
+          "case": "alpha_8.11",
+          "grid_sha256": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+          "mesh_quality": {
+            "cells": 19008,
+            "shape": [
+              264,
+              72
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 16.43,
+            "non_orthogonality_mean_deg": 0.65,
+            "aspect_ratio_core_max": 33956.98,
+            "aspect_ratio_bl_max": 33957.0,
+            "volume_ratio_max": 3.8,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.7378334999084473,
+            "min_temperature_relative": 0.9214514495174456,
+            "max_static_to_inlet_total": 1.0001901651669745,
+            "cells_above_inlet_total": 25,
+            "peak_cell_ij": [
+              124,
+              8
+            ],
+            "peak_cell_xy_chords": [
+              0.015021732985463731,
+              -0.02056246980258015
+            ]
+          },
+          "cells": 19008,
+          "seconds": 20.983,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "7c776aa3335ae0f9956b68eb1f96a3afc34162c04f839b143459caf6bfb97cd9",
+            "grid.bin": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+            "result.json": "04bf8e8d8339525237ba820cec15a952f1058fbfbb292c0e66d383b9ef8381d4",
+            "history.csv": "041983940b2e6d7c7c4306937c10ae142e01800728b4d6767b72f5ffd81818e6",
+            "surface.csv": "936597b328bca14201d480a23a46d796df631cdcd3913fe63d3715d4c32f5007",
+            "state_u.bin": "12556cba5a8be561a80f47d9c4d431864990aa0da1d980c704ed0559e6e14047"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": false,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 0.9219895217181202,
+            "drag": 0.012786626268707958
+          },
+          "residual_ratios": {
+            "mass": 0.012730070388731024,
+            "momentum_x": 0.05174616265158111,
+            "momentum_y": 0.011734627018214906,
+            "energy": 0.012763174289638374,
+            "sa": 5.0023856490310985
+          },
+          "drift_pct_per_100": {
+            "lift": 0.025544196491050306,
+            "drag": 1.0938601858833765
+          },
+          "converged": false,
+          "case": "alpha_8.11",
+          "grid_sha256": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+          "mesh_quality": {
+            "cells": 42768,
+            "shape": [
+              396,
+              108
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 52.91,
+            "non_orthogonality_mean_deg": 0.38,
+            "aspect_ratio_core_max": 50450.32,
+            "aspect_ratio_bl_max": 50450.3,
+            "volume_ratio_max": 8.68,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.7338253855705261,
+            "min_temperature_relative": 0.9189429166597127,
+            "max_static_to_inlet_total": 1.001363624091024,
+            "cells_above_inlet_total": 128,
+            "peak_cell_ij": [
+              186,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.015682620648888857,
+              -0.020952041815305442
+            ]
+          },
+          "cells": 42768,
+          "seconds": 35.825,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "0cbacec66735098d428d52c5623df340c037d9cb569e2cb0a579f8d930c2c4c4",
+            "grid.bin": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+            "result.json": "40b47255a6b2901715c923a36a1d5098da8d7464f8b7c2e4beb4c8e995702eb9",
+            "history.csv": "9757b172530bfa6ed4061d68b6dfd3f53c5b625bc4b29157f1b537556c3998bf",
+            "surface.csv": "39e9d834888f23e2fb6a82df44b61648386e2063d9bcc2b9a85139e32f8728f5",
+            "state_u.bin": "ae0c44a8e1f6640ac6f29f9f50d85a6f188451e575daf50c039a0ec51a4a4723"
+          }
+        }
+      ],
+      "metrics": {
+        "lift": {
+          "measured": 0.9219895217181202,
+          "reference": 0.9065,
+          "difference": 0.015489521718120236,
+          "relative_pct": 1.7087172331075826,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.9219895217181202,
+              0.9011576995776455,
+              0.8635549312998732
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 2.259442396010619,
+            "change_med_pct": 4.172717860081091,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        },
+        "drag": {
+          "measured": 0.012786626268707958,
+          "reference": 0.0106,
+          "difference": 0.0021866262687079575,
+          "relative_pct": 20.62854970479205,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.012786626268707958,
+              0.014383200278947081,
+              0.01715560023983338
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 12.486280404912874,
+            "change_med_pct": 19.275264941866265,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        }
+      }
+    },
+    {
+      "alpha_deg": 10.12,
+      "grids": [
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 1.0237609102586611,
+            "drag": 0.023780140264725996
+          },
+          "residual_ratios": {
+            "mass": 0.002448820540429752,
+            "momentum_x": 0.0038369105711560632,
+            "momentum_y": 0.0019511358035424816,
+            "energy": 0.002084263174973117,
+            "sa": 0.526238927879519
+          },
+          "drift_pct_per_100": {
+            "lift": 0.0036597466121981535,
+            "drag": 0.001267086125552083
+          },
+          "converged": false,
+          "case": "alpha_10.12",
+          "grid_sha256": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+          "mesh_quality": {
+            "cells": 8448,
+            "shape": [
+              176,
+              48
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 13.37,
+            "non_orthogonality_mean_deg": 1.37,
+            "aspect_ratio_core_max": 5713.63,
+            "aspect_ratio_bl_max": 55103.8,
+            "volume_ratio_max": 2.99,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.6535919308662415,
+            "min_temperature_relative": 0.8899276279459772,
+            "max_static_to_inlet_total": 1.0004115207655013,
+            "cells_above_inlet_total": 18,
+            "peak_cell_ij": [
+              82,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.018256210388339907,
+              -0.022415114892338366
+            ]
+          },
+          "cells": 8448,
+          "seconds": 15.443,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "fe6f312e2146916788a40fab776b8a7a359a422fa20d960f8b67dfafb25f1884",
+            "grid.bin": "21d70ed7b8920e7e19dc2db9a4b35f04caab51f40a7236e505a62796be6b8bf2",
+            "result.json": "dba0f4bf2f382c34176e4c6711326163053e651e6f6ed0694b5876678e850146",
+            "history.csv": "09e12e5c37c08edc25b74f8e05ed5407511af769a5704894e0680552bb96670a",
+            "surface.csv": "247f0af142d574b06e09ed486b587cc3be4a01f48cc35a063d8a4fb409563d8c",
+            "state_u.bin": "f5281bc506d838bc92fbad10585704c6f6ea25f0d7f17dc2b63ce01d9705e8a4"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": true,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 1.0944182274529324,
+            "drag": 0.018657392743767882
+          },
+          "residual_ratios": {
+            "mass": 0.00389633295221433,
+            "momentum_x": 0.005962557626214853,
+            "momentum_y": 0.0023433216796385488,
+            "energy": 0.003397169790731403,
+            "sa": 1.2932413758026118
+          },
+          "drift_pct_per_100": {
+            "lift": 0.0077148109626106725,
+            "drag": 0.010655128422721687
+          },
+          "converged": false,
+          "case": "alpha_10.12",
+          "grid_sha256": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+          "mesh_quality": {
+            "cells": 19008,
+            "shape": [
+              264,
+              72
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 16.43,
+            "non_orthogonality_mean_deg": 0.65,
+            "aspect_ratio_core_max": 33956.98,
+            "aspect_ratio_bl_max": 33957.0,
+            "volume_ratio_max": 3.8,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.6284729242324829,
+            "min_temperature_relative": 0.8788577253728305,
+            "max_static_to_inlet_total": 0.9998801556446326,
+            "cells_above_inlet_total": 0,
+            "peak_cell_ij": [
+              123,
+              0
+            ],
+            "peak_cell_xy_chords": [
+              0.019282892752412538,
+              -0.02304990431397746
+            ]
+          },
+          "cells": 19008,
+          "seconds": 22.346,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "dc4fbae43ce805b100a0bb7a9f4978d5729dc0500ab1155a43a81a38bd6c3e79",
+            "grid.bin": "38d725634036072443cd9121a5e1ed1036611829d883e7ab878e66f02dda9438",
+            "result.json": "3ff29e9ef4911a1de5cf4f3455f23050e43c4191ff07a4da6f99e4c4a1d34007",
+            "history.csv": "271be32d7436416e7cb5e5646314ff309c399972d7eb8debd1eda9bcbd7d61f6",
+            "surface.csv": "d60f8377c0b340a1c2904e0be05a310f7c8b93b456752df3a42eabc8518affdd",
+            "state_u.bin": "e371322f14ff6e02905a2000f22f25ea8bd076585656cde541eca0b99db85201"
+          }
+        },
+        {
+          "gates": {
+            "solver_settled": false,
+            "equations": false,
+            "force_stationarity": false,
+            "no_sampled_clipping": true,
+            "first_cell": true,
+            "mesh_quality": true
+          },
+          "samples": 500,
+          "means": {
+            "lift": 1.1273603678910316,
+            "drag": 0.01576639571979517
+          },
+          "residual_ratios": {
+            "mass": 0.015509327937526076,
+            "momentum_x": 0.06929143931612526,
+            "momentum_y": 0.015803765615453852,
+            "energy": 0.015818501400994372,
+            "sa": 6.692154356487813
+          },
+          "drift_pct_per_100": {
+            "lift": 0.024142481014072185,
+            "drag": 0.2800661128324315
+          },
+          "converged": false,
+          "case": "alpha_10.12",
+          "grid_sha256": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+          "mesh_quality": {
+            "cells": 42768,
+            "shape": [
+              396,
+              108
+            ],
+            "inverted_cells": 0,
+            "non_orthogonality_max_deg": 52.91,
+            "non_orthogonality_mean_deg": 0.38,
+            "aspect_ratio_core_max": 50450.32,
+            "aspect_ratio_bl_max": 50450.3,
+            "volume_ratio_max": 8.68,
+            "passed": true
+          },
+          "state_diagnostic": {
+            "min_density_relative": 0.6158313751220703,
+            "min_temperature_relative": 0.8744814581312714,
+            "max_static_to_inlet_total": 0.9991979347167779,
+            "cells_above_inlet_total": 0,
+            "peak_cell_ij": [
+              184,
+              32
+            ],
+            "peak_cell_xy_chords": [
+              0.021090317525921647,
+              -0.02516842550430331
+            ]
+          },
+          "cells": 42768,
+          "seconds": 34.267,
+          "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "backend": "Vulkan",
+          "files": {
+            "case.json": "33b28cc1a5fa355ae835a1f95eb4d73df0452c7fa4c1f0952b27b49fbe90c8f0",
+            "grid.bin": "8c3c88eb1d1910f159f3599c90d82f3e54849c7609878f2da3d0cda91dba638b",
+            "result.json": "092afda87f67d110e100d59111926fd3da689b1f41ae70e1740ac246f6f57eff",
+            "history.csv": "1c90ef4e913411dcf0ca995ff7910893e1070af4988f4d57de6789d11a013a86",
+            "surface.csv": "78db2a26f89acda0379111b243981817e387097d21c6468a98047c1449419aaf",
+            "state_u.bin": "eff50983043fed489a98f0a0041761ec8bc23098c57fbe814f858727143683c5"
+          }
+        }
+      ],
+      "metrics": {
+        "lift": {
+          "measured": 1.1273603678910316,
+          "reference": 1.1231,
+          "difference": 0.004260367891031569,
+          "relative_pct": 0.37934003125559335,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              1.1273603678910316,
+              1.0944182274529324,
+              1.0237609102586611
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 2.9220594741790054,
+            "change_med_pct": 6.456153180006317,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        },
+        "drag": {
+          "measured": 0.01576639571979517,
+          "reference": 0.0142,
+          "difference": 0.0015663957197951696,
+          "relative_pct": 11.030955773205418,
+          "refinement": {
+            "counts": [
+              42768,
+              19008,
+              8448
+            ],
+            "values": [
+              0.01576639571979517,
+              0.018657392743767882,
+              0.023780140264725996
+            ],
+            "r21": 1.5,
+            "r32": 1.5,
+            "r_ok": true,
+            "change_fine_pct": 18.33644845247022,
+            "change_med_pct": 27.456931369305405,
+            "passed": false,
+            "gci_fine_pct": null,
+            "limit_pct": 1.5,
+            "kind": "convergence unverified"
+          }
+        }
+      }
+    }
+  ],
+  "runs": 15,
+  "solver_seconds": 355.673,
+  "gate_counts": {
+    "solver_settled": 0,
+    "equations": 0,
+    "force_stationarity": 12,
+    "no_sampled_clipping": 15,
+    "first_cell": 15,
+    "mesh_quality": 15
+  },
+  "residual_limit": 0.0001,
+  "residual_summary": {
+    "mass": {
+      "min": 0.002448820540429752,
+      "max": 0.015509327937526076,
+      "passing": 0
+    },
+    "momentum_x": {
+      "min": 0.0037181729189089993,
+      "max": 0.06929143931612526,
+      "passing": 0
+    },
+    "momentum_y": {
+      "min": 0.0019511358035424816,
+      "max": 0.015803765615453852,
+      "passing": 0
+    },
+    "energy": {
+      "min": 0.002084263174973117,
+      "max": 0.015818501400994372,
+      "passing": 0
+    },
+    "sa": {
+      "min": 0.526238927879519,
+      "max": 15.344272725184297,
+      "passing": 0
+    }
+  },
+  "pressure_flags": 12,
+  "max_static_to_inlet_total": 1.0018243670106455,
+  "converged": 0,
+  "grid_checks_passed": 0,
+  "validated": false,
+  "status": "diagnostic",
+  "blockers": [
+    "Transition and tunnel setup differ",
+    "Experimental and input uncertainty unavailable",
+    "Global conservation and wall profiles unverified",
+    "Independent review outstanding"
+  ]
+}

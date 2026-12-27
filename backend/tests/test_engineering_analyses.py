@@ -2185,25 +2185,30 @@ def check_fdtd_electromagnetics(rec: Recorder, ctx: Dict[str, Any]) -> None:
     rec.measure("fdtd_electromagnetics", result)
 
 
-def check_mujoco_contact(rec: Recorder, ctx: Dict[str, Any]) -> None:
-    uv = _require_uv()
-    env = ROOT / "envs" / "contact-sim"
-    summary_path = ctx["runs_dir"] / "engineering_tasks" / "contact_summary.json"
-    worker = rv.WORKERS_DIR / "contact_worker.py"
-    proc = _run_cmd(
-        [uv, "run", "--project", str(env), "python", str(worker)],
-        input_text=json.dumps({"summary_path": str(summary_path)}),
-        timeout=180,
-    )
-    rec.check("MuJoCo contact worker completes", proc.returncode == 0 and summary_path.is_file(), proc.stderr[-1200:])
-    result = _load_json(summary_path)
-    rec.check("MuJoCo contact worker reports passed", result.get("status") == "passed", result)
-    rec.finite("sphere-plane contact occurs over many steps", result.get("contact_steps"), min_value=100.0)
-    rec.finite("peak contact force is physical", result.get("max_contact_force_n"), min_value=100.0)
-    rec.finite("sphere settles at its radius", result.get("final_center_z_m"), min_value=0.045, max_value=0.055)
-    rec.finite("sphere has no horizontal drift", result.get("final_xy_drift_m"), min_value=0.0, max_value=1.0e-3)
-    rec.check("contact dissipates energy", float(result.get("final_energy_j", 1e9)) < float(result.get("initial_energy_j", 0.0)), result.get("final_energy_j"))
-    rec.measure("mujoco_contact", result)
+def check_rigid_contact(rec: Recorder, ctx: Dict[str, Any]) -> None:
+    env = ROOT / "envs" / "newton-contact"
+    with tempfile.TemporaryDirectory(prefix="openvertical-contact-") as directory:
+        summary = Path(directory) / "summary.json"
+        proc = _run_cmd(
+            [_require_uv(), "run", "--locked", "--project", env, "python", "-m",
+             "backend.studies.newton_contact", "--out", directory],
+            timeout=180,
+        )
+        rec.check("Rigid contact worker writes a fresh receipt", proc.returncode == 0 and summary.is_file(),
+                  proc.stderr[-1200:])
+        result = _load_json(summary)
+
+    rec.check("Rigid contact validation passes on CUDA", result["passed"] is True and result["device"] == "cuda:0")
+    trace = np.asarray(result["trace"], dtype=float)
+    rec.check("Drop trace is finite and spans two seconds", trace.shape == (121, 4)
+              and np.isfinite(trace).all() and np.all(np.diff(trace[:, 0]) > 0)
+              and trace[0, 0] == 0 and trace[-1, 0] == 2)
+    rec.check("Contact develops after release", trace[0, 3] == 0
+              and trace[:, 3].max() == result["peak_contacts"] >= 2)
+    rec.finite("Sphere settles at its radius", result["sphere_final_m"], min_value=0.108, max_value=0.132)
+    rec.finite("Block settles at its half-height", result["block_final_m"], min_value=0.088, max_value=0.112)
+    rec.finite("Both bodies settle", result["max_final_speed"], min_value=0, max_value=0.12)
+    rec.measure("rigid_contact", {key: value for key, value in result.items() if key != "trace"})
 
 
 def check_string_world_mpm(rec: Recorder, ctx: Dict[str, Any]) -> None:
@@ -2237,9 +2242,39 @@ CHECK_SPECS: List[Tuple[int, str, str, Callable[[Recorder, Dict[str, Any]], None
     (9, "kelvin_pcb_drc", "Kelvin PCB audit and SVG export", check_kelvin_pcb_drc),
     (10, "openfoam_cfd_heat", "CFD and heat transfer (OpenFOAM 2506)", check_openfoam_cfd_heat),
     (11, "fdtd_electromagnetics", "FDTD electromagnetics (2D Yee grid)", check_fdtd_electromagnetics),
-    (12, "mujoco_contact", "Rigid-body contact (MuJoCo)", check_mujoco_contact),
+    (12, "rigid_contact", "Rigid-body contact", check_rigid_contact),
     (13, "string_world_mpm", "STRING World simulations (MPM + FEM)", check_string_world_mpm),
 ]
+
+SUITE_GROUPS = {
+    "mechanical": (1, 2, 4, 6),
+    "electronics": (3, 9),
+    "fluids": (5, 10),
+    "fields": (5, 11),
+    "simulation": (7, 12, 13),
+    "workflow": (8,),
+}
+
+
+def _parse_suite_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="OpenVertical engineering verification suite")
+    parser.add_argument("--reuse-runs", action="store_true", help="Skip pipeline regeneration and verify existing artifacts")
+    parser.add_argument("--only", type=int, action="append", choices=[spec[0] for spec in CHECK_SPECS])
+    parser.add_argument("--group", action="append", choices=SUITE_GROUPS, help="Select a discipline; repeat to combine groups")
+    parser.add_argument("--report", type=Path, help="Path for the JSON summary report")
+    args = parser.parse_args(argv)
+    selected = set(args.only or ())
+    for group in args.group or ():
+        selected.update(SUITE_GROUPS[group])
+    if args.reuse_runs and selected == {8}:
+        parser.error("Parallel evaluation requires a fresh pipeline run; omit --reuse-runs.")
+    args.only = sorted(selected) or None
+    partial = bool(selected) or args.reuse_runs
+    if args.report is None:
+        args.report = DEFAULT_REPORT.with_name("verification_partial.json") if partial else DEFAULT_REPORT
+    elif partial and args.report.resolve() == DEFAULT_REPORT.resolve():
+        parser.error("A partial run cannot replace the workbench report; choose another --report path.")
+    return args
 
 
 def run_suite(*, regenerate: bool = True, only: Optional[Sequence[int]] = None) -> Dict[str, Any]:
@@ -2300,10 +2335,13 @@ def run_suite(*, regenerate: bool = True, only: Optional[Sequence[int]] = None) 
         ctx["runs"] = {}
 
     checks: List[Dict[str, Any]] = []
+    skipped: List[Dict[str, Any]] = []
     for check_id, key, name, fn in CHECK_SPECS:
         if only and check_id not in only:
             continue
         if key == "parallel_candidates" and not regenerate:
+            skipped.append({"id": check_id, "key": key, "name": name, "reason": "Requires fresh execution timings."})
+            print(f"[SKIP] Check {check_id}: {name} - requires a fresh pipeline run")
             continue
         blocking_error = pipeline_info.get("error") or artifacts_error
         if blocking_error:
@@ -2340,9 +2378,11 @@ def run_suite(*, regenerate: bool = True, only: Optional[Sequence[int]] = None) 
         "suite": "backend/tests/test_engineering_analyses.py",
         "project": "OpenVertical",
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "skipped_checks": skipped,
         "duration_s": round(time.perf_counter() - started, 3),
         "command": "PYTHONPATH=. uv run --project backend python backend/tests/test_engineering_analyses.py"
-        + ("" if regenerate else " --reuse-runs"),
+        + ("" if regenerate else " --reuse-runs")
+        + "".join(f" --only {check_id}" for check_id in (only or ())),
         "environment": _collect_environment(),
         "pipeline": pipeline_info,
         "checks": checks,
@@ -2358,11 +2398,7 @@ def run_suite(*, regenerate: bool = True, only: Optional[Sequence[int]] = None) 
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="OpenVertical Phase 6 engineering verification suite")
-    parser.add_argument("--reuse-runs", action="store_true", help="Skip pipeline regeneration and verify existing runs/* artifacts")
-    parser.add_argument("--only", type=int, action="append", choices=range(1, 14), help="Run only the selected check id(s) (debug)")
-    parser.add_argument("--report", default=str(DEFAULT_REPORT), help="Path for the JSON summary report")
-    args = parser.parse_args(argv)
+    args = _parse_suite_args(argv)
 
     report = run_suite(regenerate=not args.reuse_runs, only=args.only)
     report_path = Path(args.report)
@@ -2373,7 +2409,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print("=" * 78)
     print(
         f"OpenVertical Phase 6 verification: {summary['status']} "
-        f"({summary['passed']}/{summary['total']} checks passed) in {report['duration_s']}s"
+        f"({summary['passed']}/{summary['total']} checks passed, {len(report['skipped_checks'])} skipped; "
+        f"{summary['scope']}) in {report['duration_s']}s"
     )
     for row in report["checks"]:
         print(

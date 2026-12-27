@@ -79,7 +79,7 @@ export function PcbFilterStudy() {
       </figure> : null}
       {mode === "Placement" || mode === "Routed board" ? <figure className="rounded-lg border border-line bg-surface-1 p-4">
         <img src={path + (mode === "Placement" ? "placed.svg" : "routed.svg")} alt={mode === "Placement" ? "Unrouted PCB footprints" : "Routed PCB copper and footprints"}
-          className="mx-auto block aspect-[4/3] max-h-[470px] w-full rounded bg-[#171e29] object-contain p-4" />
+          className="ov-study-view mx-auto block aspect-[4/3] max-h-[470px] w-full rounded object-contain p-4" />
         <figcaption className="mt-3 text-xs text-ink-3">{data.width_mm} × {data.height_mm} mm · {data.components} footprints · {data.nets.length} nets · {mode === "Placement" ? data.before_route.unconnected_items + " open connections" : data.tracks + " track segments"}</figcaption>
       </figure> : null}
       {mode === "Test suite" ? <div className="overflow-x-auto rounded-lg border border-line bg-surface-1 p-4">
@@ -119,7 +119,7 @@ export function GranularStudy() {
       <ModeButtons choices={sandModes} selected={mode} choose={setMode} />
       {mode === "Replay" ?
         <video controls loop muted playsInline preload="metadata" poster={path + "initial.png"} src={path + "replay.mp4"}
-          aria-label="Slowed replay of a simulated dry sand column collapse" className="block w-full rounded-lg border border-line bg-surface-1" /> :
+          aria-label="Slowed replay of a simulated dry sand column collapse" className="ov-study-view block w-full rounded-lg border border-line" /> :
         <div className="grid gap-3 sm:grid-cols-2">
           <img src={path + "initial.png"} alt="Initial vertical sand column" className="w-full rounded-lg border border-line" />
           <img src={path + "final.png"} alt="Final spread of the granular pile" className="w-full rounded-lg border border-line" />
@@ -141,14 +141,15 @@ export function RigidContactStudy() {
   return <section className="flex-1 overflow-y-auto p-5 md:p-7">
     <div className="mx-auto max-w-4xl space-y-5">
       <Header title="Rigid-body contact" note="Drop a sphere and a block onto a plane. Check whether the two bodies settle at their expected heights." />
-      <figure className="rounded-lg border border-line bg-surface-1 p-4">
+      <figure className="ov-study-view rounded-lg border border-line p-4">
         <svg viewBox="0 0 680 280" role="img" aria-label="Sphere and block center height decrease over time and settle above the floor" className="w-full text-ink-2">
           {[0,.2,.4,.6].map((h) => <g key={h}><line x1="60" x2="660" y1={236-h*298} y2={236-h*298} stroke="currentColor" opacity=".16" /><text x="15" y={240-h*298} fill="currentColor" fontSize="13">{h.toFixed(1)} m</text></g>)}
           <text x="60" y="258" fill="currentColor" fontSize="13">0 s</text><text x="636" y="258" fill="currentColor" fontSize="13">2 s</text>
           {[1,2].map((j) => <polyline key={j} points={data.trace.map((row) => `${60+300*row[0]},${236-298*row[j]}`).join(" ")}
-            fill="none" stroke={j===1 ? "#a6b5ff" : "#e5a873"} strokeWidth="2.5" />)}
+            fill="none" stroke={j === 1 ? "var(--chart-line-primary)" : "var(--chart-line-secondary)"}
+            strokeDasharray={j === 2 ? "6 4" : undefined} strokeWidth="2.5" />)}
         </svg>
-        <figcaption className="text-xs text-ink-3">Sphere (blue): {(100*data.sphere_final_m).toFixed(1)} cm · Block (amber): {(100*data.block_final_m).toFixed(1)} cm · Peak contact points: {data.peak_contacts}</figcaption>
+        <figcaption className="text-xs text-ink-3">Sphere (solid): {(100*data.sphere_final_m).toFixed(1)} cm · Block (dashed): {(100*data.block_final_m).toFixed(1)} cm · Peak contact points: {data.peak_contacts}</figcaption>
       </figure>
     </div>
   </section>;

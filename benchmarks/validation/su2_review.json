@@ -1,0 +1,439 @@
+{
+  "status": "diagnostic",
+  "validated": false,
+  "solver": "SU2 RANS SA",
+  "scope": "Retrospective cross-check on the exported GPU grids. No experimental qualification.",
+  "manifest_sha256": "892c81d2b8c55bfab8dd68c882583599f75d8961f4a115d81b2f8ff88de4fed0",
+  "solver_sha256": "01f22d0c9de2e9a5feea666f67adf3957f503d2e14ca6fd998a9a28a11417bf7",
+  "protocol_sha256": "8828bdb114f2115c8372cf2a3598da2140f3c94bfbdea70de198adaf3e95b2f9",
+  "gpu_manifest_sha256": "483cb9490eed3c4fdd9dd1521ada65f39a330cdd9b1c524b03e975038197c94d",
+  "runner_sha256": "42b23fc4ce4084c881045654a4a4f9c84ec1d0deb1faa27c9ef71ea4213216d3",
+  "interface_sha256": "5636e5f12c487fb644d9b36dc9ec254236232fe244b566ea98aa9ef44015f304",
+  "runs": 15,
+  "completed": 15,
+  "cases": [
+    {
+      "id": "alpha_2.06_grid_0",
+      "alpha_deg": 2.06,
+      "grid_level": 0,
+      "files": {
+        "flow.cfg": "c5cab6f131d64bb0e6629d17aeb90a29467242256132307f92ce0e774c16c2dc",
+        "mesh.su2": "ec2aaa4da5d2de0936b538738623fe4c6ca82bcb926bbbcb99b189d154b9e365",
+        "history.csv": "552de5b48591ab27491a061aefb2c4176b5b1a50d9b814f7c3575f31c7e73a28",
+        "result.json": "a4c4758353cd3e25e1f4650b12136599ff4545a36b12d9edba85fc072f95e403",
+        "surface.csv": "45bf8154fd9b5b47ea488ce7c5bbf516bf58bd859b4d92bec29335fbf937992d"
+      },
+      "steps": 1200,
+      "seconds": 18.7,
+      "y_plus": 3.7502533588791,
+      "means": {
+        "lift": 0.250377903854,
+        "drag": -0.011794111807836
+      },
+      "decades": {
+        "mass": 1.7170254819,
+        "momentum_x": 1.84680622678,
+        "momentum_y": 2.13724742485,
+        "energy": 1.6193221549999999,
+        "sa": -0.9536240450000002
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_2.06_grid_1",
+      "alpha_deg": 2.06,
+      "grid_level": 1,
+      "files": {
+        "flow.cfg": "c5cab6f131d64bb0e6629d17aeb90a29467242256132307f92ce0e774c16c2dc",
+        "mesh.su2": "02e39312a2ac7fe1feeb7bc55860b363f1480e1f6acab7461571f1f9145bbcd7",
+        "history.csv": "7e313c1b303c514a4a588196d79008dabf0b8d8fb351647b116ba70582da0233",
+        "result.json": "60ceab7788849f25fe840a7fce3cf534344902c54526eb17ab092a124f3c2ace",
+        "surface.csv": "30465c82f5020329a0957c72fafe008340cb2943a2acb935eac40c381af67247"
+      },
+      "steps": 1200,
+      "seconds": 61.2,
+      "y_plus": 3.613925243597257,
+      "means": {
+        "lift": 0.246095195724,
+        "drag": 0.0038986309958999998
+      },
+      "decades": {
+        "mass": 1.6599102099999998,
+        "momentum_x": 1.9594878299,
+        "momentum_y": 2.3331948295,
+        "energy": 1.7549672179999996,
+        "sa": 0.0035197059999996227
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_2.06_grid_2",
+      "alpha_deg": 2.06,
+      "grid_level": 2,
+      "files": {
+        "flow.cfg": "c5cab6f131d64bb0e6629d17aeb90a29467242256132307f92ce0e774c16c2dc",
+        "mesh.su2": "a9cd9a1dec92caa6238b9fb8a956719dfa603db7ce76d862c479a4716b798793",
+        "history.csv": "fe89f4aa0ed91c9051d6413e36df2b11d583d78cb393e2b03063c71b0594ba5b",
+        "result.json": "fbb731156151b08f2e5627744197a7490b61afe34d4d4e5e68664673825cb87b",
+        "surface.csv": "43efedcbf42986a4d1559804da0fdd75c7e485a376c56a615d8320db39bf27c5"
+      },
+      "steps": 1200,
+      "seconds": 157.1,
+      "y_plus": 0.6875465544977719,
+      "means": {
+        "lift": 0.24253989303200002,
+        "drag": 0.0094187757295
+      },
+      "decades": {
+        "mass": 2.291618406,
+        "momentum_x": 1.62056606855,
+        "momentum_y": 1.9724886392999998,
+        "energy": 2.1675376360000005,
+        "sa": -0.2638005640000003
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_4.02_grid_0",
+      "alpha_deg": 4.02,
+      "grid_level": 0,
+      "files": {
+        "flow.cfg": "65d784746c36892e16afc03467c9a4755cb79c6d8472bbb7a6254ec1b6f53203",
+        "mesh.su2": "ec2aaa4da5d2de0936b538738623fe4c6ca82bcb926bbbcb99b189d154b9e365",
+        "history.csv": "5bd77db22c561e79b6f6eb3890016a5636296a807829b5cd1f9a29666db42864",
+        "result.json": "a0fa28566407c6e4b85006c0afa48862ee55f981835b96063cb158dacdc1466c",
+        "surface.csv": "7af2a9233570e2d8b8bfa31affc6919b53f55aa026364022be87f2df21e30850"
+      },
+      "steps": 1200,
+      "seconds": 30.9,
+      "y_plus": 4.81458134125384,
+      "means": {
+        "lift": 0.472494470602,
+        "drag": 0.01211136478454
+      },
+      "decades": {
+        "mass": 0.9883389789999999,
+        "momentum_x": 0.9682047612999999,
+        "momentum_y": 0.8718528523,
+        "energy": 1.573438276,
+        "sa": -0.9820441320000004
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_4.02_grid_1",
+      "alpha_deg": 4.02,
+      "grid_level": 1,
+      "files": {
+        "flow.cfg": "65d784746c36892e16afc03467c9a4755cb79c6d8472bbb7a6254ec1b6f53203",
+        "mesh.su2": "02e39312a2ac7fe1feeb7bc55860b363f1480e1f6acab7461571f1f9145bbcd7",
+        "history.csv": "5571853867b1a9b0a278c57da3be2a0528d0d2b20f70ae53d58d6fb25793cd88",
+        "result.json": "c0e4e05dff3ed7d79c5897e2a898420059db5a714a73a05966135d160bef569a",
+        "surface.csv": "11e13b312c0c887d63c713a476894ddecc5198a0724cc6db02750b20a5bec377"
+      },
+      "steps": 1200,
+      "seconds": 77.3,
+      "y_plus": 5.688409304095483,
+      "means": {
+        "lift": 0.46625600663,
+        "drag": 0.012825998358
+      },
+      "decades": {
+        "mass": 2.0546063369,
+        "momentum_x": 1.1778332678,
+        "momentum_y": 2.5917376642,
+        "energy": 2.091588867,
+        "sa": -0.3030095130000001
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_4.02_grid_2",
+      "alpha_deg": 4.02,
+      "grid_level": 2,
+      "files": {
+        "flow.cfg": "65d784746c36892e16afc03467c9a4755cb79c6d8472bbb7a6254ec1b6f53203",
+        "mesh.su2": "a9cd9a1dec92caa6238b9fb8a956719dfa603db7ce76d862c479a4716b798793",
+        "history.csv": "f4c48c3b1276336f7d798e25f7df4103f5c60601ffa20e1ab651a36be21942e2",
+        "result.json": "53a729feeab1a5174d5ddade60555800b1e42e7172b62ebb2f2978f2643c4b6f",
+        "surface.csv": "3c583a7b571457ebc21ebded58b7e1dbc8de02731b59974ba838b1cd684732a2"
+      },
+      "steps": 1200,
+      "seconds": 161.1,
+      "y_plus": 0.7421426671173247,
+      "means": {
+        "lift": 0.46993832562599996,
+        "drag": 0.01003366722504
+      },
+      "decades": {
+        "mass": 2.90780706,
+        "momentum_x": 2.01965684852,
+        "momentum_y": 2.518076846,
+        "energy": 2.9121898762,
+        "sa": -0.6511420230000002
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_6.14_grid_0",
+      "alpha_deg": 6.14,
+      "grid_level": 0,
+      "files": {
+        "flow.cfg": "8bca709046fcf31322fe4b8d017ad857d8e157f8b211ed4dada9f7e5d7becdeb",
+        "mesh.su2": "ec2aaa4da5d2de0936b538738623fe4c6ca82bcb926bbbcb99b189d154b9e365",
+        "history.csv": "82bb260235fa0f0e6f3d0818860699fde4072a61dd269620f70b50024b23e202",
+        "result.json": "0067e7416ae97fbca5fe1f9435caaa7f8e8a151ef9d74ec915b1b5702953ca42",
+        "surface.csv": "308517151e097bc5bd9a197f45eac2761f6e3317db228884c3b94bd5b431a2c0"
+      },
+      "steps": 1200,
+      "seconds": 31.9,
+      "y_plus": 6.807055107424627,
+      "means": {
+        "lift": 0.698880167276,
+        "drag": 0.0146004815282
+      },
+      "decades": {
+        "mass": 0.8346156960000002,
+        "momentum_x": 0.8695860472000001,
+        "momentum_y": 0.6095320624999999,
+        "energy": 1.2307531500000004,
+        "sa": -0.8876830690000004
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_6.14_grid_1",
+      "alpha_deg": 6.14,
+      "grid_level": 1,
+      "files": {
+        "flow.cfg": "8bca709046fcf31322fe4b8d017ad857d8e157f8b211ed4dada9f7e5d7becdeb",
+        "mesh.su2": "02e39312a2ac7fe1feeb7bc55860b363f1480e1f6acab7461571f1f9145bbcd7",
+        "history.csv": "0b4d900ac9cf946f0ab2c1efe934f2100d263d8fb4bbfbffad6eaa8185eaad93",
+        "result.json": "e166811be89c66d9724f4fc06ee8b477aaf20425503017e037432eb981c9e462",
+        "surface.csv": "90e57cc8f4c37c20ebe51c270a35c15dca2a012387ffef437c57c4dee747c069"
+      },
+      "steps": 1200,
+      "seconds": 62.5,
+      "y_plus": 3.921676264135397,
+      "means": {
+        "lift": 0.711450385878,
+        "drag": 0.011488083970580001
+      },
+      "decades": {
+        "mass": 1.2339438610000002,
+        "momentum_x": 1.2315196231099999,
+        "momentum_y": 1.1262621644,
+        "energy": 0.547716737,
+        "sa": -0.6974944719999998
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_6.14_grid_2",
+      "alpha_deg": 6.14,
+      "grid_level": 2,
+      "files": {
+        "flow.cfg": "8bca709046fcf31322fe4b8d017ad857d8e157f8b211ed4dada9f7e5d7becdeb",
+        "mesh.su2": "a9cd9a1dec92caa6238b9fb8a956719dfa603db7ce76d862c479a4716b798793",
+        "history.csv": "1e94759ec1e330add46722804bdcadc7fdf4addb07abc0e4dd57c7a107a87719",
+        "result.json": "4f7d42affcffb0abac9a8ee43a263f283f7b27c57d85aca5270b36243ad50924",
+        "surface.csv": "4fce36359f58126b14bb7bd9e271d70964e575c16472f17ec84dd87510b2bd02"
+      },
+      "steps": 1200,
+      "seconds": 159.5,
+      "y_plus": 2.641270365115483,
+      "means": {
+        "lift": 0.7146196344800001,
+        "drag": 0.008751725910328
+      },
+      "decades": {
+        "mass": 0.809513285,
+        "momentum_x": 0.2814577722,
+        "momentum_y": 0.0969854121,
+        "energy": -0.8941825620000006,
+        "sa": -0.7829638790000004
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_8.11_grid_0",
+      "alpha_deg": 8.11,
+      "grid_level": 0,
+      "files": {
+        "flow.cfg": "eee1ec6da44bd26639b14156dd55767df23e4996a230e03ac05f54b92fc8e47e",
+        "mesh.su2": "ec2aaa4da5d2de0936b538738623fe4c6ca82bcb926bbbcb99b189d154b9e365",
+        "history.csv": "3c77d0ab339dfde4d3772cec04bd06f3f562678753de5fe37310486fe9f407b3",
+        "result.json": "e1b9723109a189559c948a50aec5d82dfea3fedcd07f564a54712ac0ab60fa6e",
+        "surface.csv": "773c6b658f5e9e81091bae5e92c2928c3ad61e6900900fee5cf397612fdde34f"
+      },
+      "steps": 1200,
+      "seconds": 37.4,
+      "y_plus": 12.48960295891978,
+      "means": {
+        "lift": 0.684637713556,
+        "drag": 0.0417620574366
+      },
+      "decades": {
+        "mass": 0.577488392,
+        "momentum_x": 0.8168954916,
+        "momentum_y": 0.27854970479999996,
+        "energy": 1.5998928140000004,
+        "sa": -1.940554926
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_8.11_grid_1",
+      "alpha_deg": 8.11,
+      "grid_level": 1,
+      "files": {
+        "flow.cfg": "eee1ec6da44bd26639b14156dd55767df23e4996a230e03ac05f54b92fc8e47e",
+        "mesh.su2": "02e39312a2ac7fe1feeb7bc55860b363f1480e1f6acab7461571f1f9145bbcd7",
+        "history.csv": "50757bc81cfe9204d6d19bef03a8d0b4756864ce89613871b79e94b8c7663f26",
+        "result.json": "e7d75af1fba835741f67b1c23aaea08964b62ad35a4fb3f6ebe8866ebb9c3d4f",
+        "surface.csv": "e7108ae8f03fbb0d7bd74952565f4587fa59495032279b54f40fd783b81dbb08"
+      },
+      "steps": 1200,
+      "seconds": 65.5,
+      "y_plus": 3.341552274230391,
+      "means": {
+        "lift": 0.892448900822,
+        "drag": 0.0195988738526
+      },
+      "decades": {
+        "mass": 1.236903052,
+        "momentum_x": 0.9811891025000001,
+        "momentum_y": 1.2978346169,
+        "energy": 1.4753560150000005,
+        "sa": -1.4629548369999994
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_8.11_grid_2",
+      "alpha_deg": 8.11,
+      "grid_level": 2,
+      "files": {
+        "flow.cfg": "eee1ec6da44bd26639b14156dd55767df23e4996a230e03ac05f54b92fc8e47e",
+        "mesh.su2": "a9cd9a1dec92caa6238b9fb8a956719dfa603db7ce76d862c479a4716b798793",
+        "history.csv": "1eaab9e15c19002801706caac73a4b506198635fb062aa89a8eace5d5b808baf",
+        "result.json": "4b8dc8b9173e637f68f0abfeb2e2eedd44f22f851307a90e9572189ad265811a",
+        "surface.csv": "38d0226ae53b91dda8c030ba39d8f38dca1691cb5633bda668abe241f63d0c44"
+      },
+      "steps": 1200,
+      "seconds": 150.6,
+      "y_plus": 2.03025183483232,
+      "means": {
+        "lift": 0.9231411459919999,
+        "drag": 0.013796504174399999
+      },
+      "decades": {
+        "mass": 2.3760496810000005,
+        "momentum_x": 2.092821823,
+        "momentum_y": 2.121335719,
+        "energy": 1.6340393239999997,
+        "sa": -1.0954666670000002
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_10.12_grid_0",
+      "alpha_deg": 10.12,
+      "grid_level": 0,
+      "files": {
+        "flow.cfg": "c48d786cb6530ee2133b3bb9a089adfe865bd39d0647e8cc4a80b4cce9ba7256",
+        "mesh.su2": "ec2aaa4da5d2de0936b538738623fe4c6ca82bcb926bbbcb99b189d154b9e365",
+        "history.csv": "4fa5f65240d2d6b0e62975fb7afc7894c918e3f723d33f6c9a9597fd960e5549",
+        "result.json": "3bb6e7db6c92ac3da96ceb708caf389a4133769b6efcca25da2b83d74a057272",
+        "surface.csv": "f943785d1ab01d070a5d43639df4b28279f3d064ad9eaba277093c3792e685c8"
+      },
+      "steps": 1200,
+      "seconds": 33.6,
+      "y_plus": 5.667888817051216,
+      "means": {
+        "lift": 1.20714802034,
+        "drag": 0.125510484413
+      },
+      "decades": {
+        "mass": 0.41252162800000014,
+        "momentum_x": 0.17953125280000004,
+        "momentum_y": 0.5628667528,
+        "energy": 0.7514457199999995,
+        "sa": -1.001223525
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_10.12_grid_1",
+      "alpha_deg": 10.12,
+      "grid_level": 1,
+      "files": {
+        "flow.cfg": "c48d786cb6530ee2133b3bb9a089adfe865bd39d0647e8cc4a80b4cce9ba7256",
+        "mesh.su2": "02e39312a2ac7fe1feeb7bc55860b363f1480e1f6acab7461571f1f9145bbcd7",
+        "history.csv": "e1f63ed4d93fc014c20b87425dde25500f9506a802099d8c793ba097f81bed25",
+        "result.json": "40758a0637c70e85cdcf43d6a334a53f7cf188733c836106a79c52208928d67d",
+        "surface.csv": "e730b207e8839123ccdd803b90cef3168921d6c1b0beb7173d3473dbdb8bceb6"
+      },
+      "steps": 1200,
+      "seconds": 61.2,
+      "y_plus": 5.043177603955535,
+      "means": {
+        "lift": 1.04032733686,
+        "drag": 0.020151545922
+      },
+      "decades": {
+        "mass": 0.5827000669999998,
+        "momentum_x": 0.3295807615,
+        "momentum_y": 0.3075295045,
+        "energy": 1.0531966180000003,
+        "sa": -1.941799666
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    },
+    {
+      "id": "alpha_10.12_grid_2",
+      "alpha_deg": 10.12,
+      "grid_level": 2,
+      "files": {
+        "flow.cfg": "c48d786cb6530ee2133b3bb9a089adfe865bd39d0647e8cc4a80b4cce9ba7256",
+        "mesh.su2": "a9cd9a1dec92caa6238b9fb8a956719dfa603db7ce76d862c479a4716b798793",
+        "history.csv": "59e0b1367e925b1f91b2898102798d8a2b125e7d8e8113c5dc3b5d670a74bebc",
+        "result.json": "0507748fd39adc337e7b2b0013f5cb9f0319b01fae910e05a993015b0a961143",
+        "surface.csv": "3e481335066166385599a2b347ee96906e45a69cf02edb043547b1360d00a91f"
+      },
+      "steps": 1200,
+      "seconds": 102.2,
+      "y_plus": 1.985202417843807,
+      "means": {
+        "lift": 1.11133054796,
+        "drag": 0.0199032499216
+      },
+      "decades": {
+        "mass": 1.491419308,
+        "momentum_x": 1.2212022907,
+        "momentum_y": 1.4012240946,
+        "energy": 0.5730088449999999,
+        "sa": -1.444943641
+      },
+      "equation_screen": false,
+      "force_stationarity": false
+    }
+  ],
+  "equation_screen": 0,
+  "force_stationarity": 0,
+  "both": 0
+}

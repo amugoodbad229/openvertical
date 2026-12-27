@@ -452,7 +452,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
                 href={pcbSvgUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-[112px] items-center justify-center bg-[#14130f] px-3"
+                className="ov-study-view flex h-[112px] items-center justify-center px-3"
               >
                 <img
                   src={pcbSvgUrl}
@@ -984,7 +984,7 @@ export function DetailInspectorModal({ run, onOpenChange }: DetailInspectorModal
                           tone={stringWorld.exercises?.film_chains?.status === "passed" ? "text-ink" : "text-fail"}
                         />
                         <StatRow
-                          label="A4 harp solver"
+                          label="A4 vibration accuracy"
                           value={(stringWorld.exercises?.a4_harp?.best?.rms_um?.toFixed(3) ?? "—") + " µm RMS"}
                           sub={
                             "Target " +

@@ -1,0 +1,59 @@
+{
+  "id": "naca0012-tmr-2dn00-verify-01",
+  "role": "Code-to-code implementation verification against NASA Langley TMR 2DN00 (SA/SA-neg) plus out-of-facility surface-pressure and lift checks against Gregory & O'Reilly (1970, NPL R&M 3726) and McCroskey (1988, AGARD CP-429). Verification does not constitute certification.",
+  "parent_sha256": "24917197ceeffcf947dd5521b28980f9e5d9c40640cf859dd2c8d81ae84b2a88",
+  "geometry": "NACA 0012 closed trailing edge (TMR scale 1.008930411365)",
+  "mach": 0.15,
+  "reynolds": 6000000,
+  "farfield_chords": 500.0,
+  "farfield_sensitivity_chords": 40.0,
+  "angles": [0.0, 10.0],
+  "grids": [
+    {"n_side": 65, "n_wake": 24, "nj": 64, "dy_wall": 0.00000135},
+    {"n_side": 97, "n_wake": 36, "nj": 96, "dy_wall": 0.0000009},
+    {"n_side": 145, "n_wake": 54, "nj": 144, "dy_wall": 0.0000006}
+  ],
+  "history_window": 50,
+  "minimum_decades": 4,
+  "force_range_limit": 0.005,
+  "max_y_plus": 1.0,
+  "mass_limit": 0.001,
+  "gci_limit_pct": 1.5,
+  "references": {
+    "tmr_naca0012_val_sa.html": "1fe38b6dc3c9b066445410ca2fa30226cdd141703b7c9b5ccc84bb4ee315fd0f",
+    "tmr_naca0012numerics_val_sa_withoutpv.html": "13946ac167d04654c49589acb16f1c2a4190fcb443bc631e65d4fc1d4f534f63",
+    "CL_Gregory_expdata.dat": "0b7381a45412de50fcf0e0dddf67f1e8e35ba1a278bd4734fb7f16ad08df1f74",
+    "CP_Gregory_expdata.dat": "38d8474bc67661c3cef5e4cd9eeddb95d4a436d06abc1f58a8518066f510647c",
+    "0012.mccroskeydata.cl.dat": "bf5848c235cedffef4e307f5cb52be1e7146bd5e480c202824a59d6d9754924e"
+  },
+  "tmr_seven_code_897x257": {
+    "source": "NASA Langley TMR 2DN00 SA Model Results (CFL3D, FUN3D, NTS, JOE, SUMB, TURNS, GGNS)",
+    "url": "https://tmbwg.github.io/turbmodels/naca0012_val_sa.html",
+    "alpha_0_cd": {"min": 0.00812, "max": 0.00830, "cfl3d": 0.00819, "fun3d": 0.00812},
+    "alpha_10_cl": {"min": 1.0891, "max": 1.1000, "cfl3d": 1.0909, "fun3d": 1.0983},
+    "alpha_10_cd": {"min": 0.01225, "max": 0.01245, "cfl3d": 0.01231, "fun3d": 0.01242}
+  },
+  "tmr_diskin2016_nopv_alpha10": {
+    "source": "Diskin, Thomas, Rumsey & Schwoppe, AIAA J. 54(9):2563-2588, 2016 (Family II, standard Riemann farfield without point vortex BC, 500c)",
+    "url": "https://tmbwg.github.io/turbmodels/naca0012numerics_val_sa_withoutpv.html",
+    "cl_family2": [1.09085, 1.09103],
+    "cd_family2": [0.0122715, 0.0122740],
+    "cl_all_families": [1.088, 1.092],
+    "cd_all_families": [0.01226, 0.01228]
+  },
+  "gregory_out_of_facility": {
+    "source": "Gregory & O'Reilly, NPL R&M 3726 (Jan 1970), digitized via NASA TMR (Re = 2.88 million, tripped, M = 0.15)",
+    "reynolds": 2880000,
+    "mach": 0.15,
+    "trip_chords": 0.05,
+    "max_attached_deg": 12.2,
+    "points": [
+      [0.09, 0.0257134],
+      [1.97, 0.231092],
+      [2.89, 0.333789],
+      [5.94, 0.658169],
+      [9.04, 0.984876],
+      [12.13, 1.29286]
+    ]
+  }
+}

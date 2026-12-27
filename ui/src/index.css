@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -43,8 +45,8 @@
 
 /* OpenVertical interface tokens: neutral graphite, violet selection and semantic state colors. */
 @theme inline {
-  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Cascadia Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+  --font-sans: "Geist Variable", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Cascadia Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -66,22 +68,28 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-ground: #0d0d12;
-  --color-surface-0: #111116;
-  --color-surface-1: #17171e;
-  --color-surface-2: #1e1e27;
-  --color-surface-3: #262633;
-  --color-line: #2b2b36;
-  --color-line-strong: #414152;
-  --color-ink: #efeff5;
-  --color-ink-2: #c1c1d0;
-  --color-ink-3: #a0a0b2;
-  --color-ink-4: #8b8b9f;
+  --color-ground: #0a0a0b;
+  --color-surface-0: #0f0f11;
+  --color-surface-1: #151517;
+  --color-surface-2: #1c1c1f;
+  --color-surface-3: #27272b;
+  --color-line: #26262a;
+  --color-line-strong: #3f3f46;
+  --color-ink: #f4f4f5;
+  --color-ink-2: #c8c8cd;
+  --color-ink-3: #a1a1aa;
+  --color-ink-4: #8a8a93;
   --color-copper: #b4a9fa;
   --color-copper-2: #d4ccff;
   --color-pass: #78cb9b;
   --color-fail: #f18d8b;
   --color-warn: #e2bd75;
+  --color-ask: #f29ac4;
+  /* One hue per stage of the loop. These are the only hues in the shell besides pass, fail and warn. */
+  --color-design: #6d9bff;
+  --color-simulate: #ff9d4d;
+  --color-verify: #45d0b0;
+  --color-audit: #c08bff;
 
   --radius-sm: calc(var(--radius) - 3px);
   --radius-md: calc(var(--radius) - 1px);
@@ -92,27 +100,28 @@
 
 :root,
 .dark {
+  color-scheme: dark;
   --radius: 0.625rem;
   --brand-mark: #000000;
 
-  --background: #0d0d12;
-  --foreground: #efeff5;
-  --card: #17171e;
-  --card-foreground: #efeff5;
-  --popover: #181820;
-  --popover-foreground: #efeff5;
+  --background: #0a0a0b;
+  --foreground: #f4f4f5;
+  --card: #151517;
+  --card-foreground: #f4f4f5;
+  --popover: #161618;
+  --popover-foreground: #f4f4f5;
   --primary: #b4a9fa;
   --primary-foreground: #151126;
-  --secondary: #22222c;
-  --secondary-foreground: #dddded;
-  --muted: #1e1e27;
-  --muted-foreground: #a5a5b5;
-  --accent: #252530;
-  --accent-foreground: #efeff5;
+  --secondary: #1f1f22;
+  --secondary-foreground: #e4e4e7;
+  --muted: #1c1c1f;
+  --muted-foreground: #a1a1aa;
+  --accent: #222226;
+  --accent-foreground: #f4f4f5;
   --destructive: #f18d8b;
   --destructive-foreground: #1a0f0d;
-  --border: #2b2b36;
-  --input: #32323e;
+  --border: #26262a;
+  --input: #303035;
   --ring: #b4a9fa;
 
   --chart-1: #b4a9fa;
@@ -122,34 +131,35 @@
   --chart-5: #d8d2c4;
   --chart-positive: #78cb9b;
   --chart-negative: #f18d8b;
-  --chart-background: #131319;
-  --chart-foreground: #efeff5;
-  --chart-foreground-muted: #a0a0b2;
+  --chart-background: #111113;
+  --chart-foreground: #f4f4f5;
+  --chart-foreground-muted: #a1a1aa;
   --chart-line-primary: var(--chart-1);
   --chart-line-secondary: var(--chart-2);
-  --chart-crosshair: #a0a0b2;
-  --chart-grid: #2b2b36;
+  --chart-crosshair: #a1a1aa;
+  --chart-grid: #26262a;
   --chart-brush-border: var(--chart-grid);
-  --chart-tooltip-background: #1f1f29;
-  --chart-tooltip-foreground: #efeff5;
-  --chart-tooltip-muted: #a0a0b2;
-  --chart-marker-background: #22222c;
-  --chart-marker-border: #414152;
-  --chart-marker-foreground: #efeff5;
-  --chart-label: #a0a0b2;
-  --chart-scale-mix: #22222c;
-  --chart-scale-01: #252530;
+  --chart-tooltip-background: #1c1c1f;
+  --chart-tooltip-foreground: #f4f4f5;
+  --chart-tooltip-muted: #a1a1aa;
+  --study-view-background: #0f0f11;
+  --chart-marker-background: #1f1f22;
+  --chart-marker-border: #3f3f46;
+  --chart-marker-foreground: #f4f4f5;
+  --chart-label: #a1a1aa;
+  --chart-scale-mix: #1f1f22;
+  --chart-scale-01: #222226;
   --chart-scale-02: color-mix(in oklab, var(--chart-1) 35%, var(--chart-scale-mix));
   --chart-scale-03: color-mix(in oklab, var(--chart-1) 55%, var(--chart-scale-mix));
   --chart-scale-04: color-mix(in oklab, var(--chart-1) 78%, var(--chart-scale-mix));
   --chart-scale-05: var(--chart-1);
-  --chart-scale-pattern-color: #131319;
-  --chart-indicator-color: #efeff5;
-  --chart-indicator-secondary-color: #17171e;
-  --chart-marker-badge-background: #efeff5;
-  --chart-marker-badge-foreground: #131319;
-  --chart-segment-background: #2b2b36 / 0.5;
-  --chart-segment-line: #414152;
+  --chart-scale-pattern-color: #111113;
+  --chart-indicator-color: #f4f4f5;
+  --chart-indicator-secondary-color: #151517;
+  --chart-marker-badge-background: #f4f4f5;
+  --chart-marker-badge-foreground: #111113;
+  --chart-segment-background: #26262a / 0.5;
+  --chart-segment-line: #3f3f46;
 }
 
 .dark {
@@ -186,7 +196,7 @@ textarea {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3a372f transparent;
+  scrollbar-color: var(--chart-marker-border) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -195,7 +205,7 @@ textarea {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #34312a;
+  background: var(--chart-marker-border);
   border-radius: 999px;
 }
 
@@ -206,6 +216,10 @@ textarea {
 .ov-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.ov-study-view {
+  background-color: var(--study-view-background);
 }
 
 .ov-shader {
@@ -220,7 +234,7 @@ textarea {
 
 .ov-viewer-bg {
   background:
-    radial-gradient(70% 60% at 50% 42%, #22222c 0%, #14130f 62%, #0e0d0b 100%);
+    radial-gradient(70% 60% at 50% 42%, #1f1f22 0%, #14130f 62%, #0e0d0b 100%);
 }
 
 .ov-fade-in {
@@ -245,6 +259,24 @@ textarea {
 }
 
 .ov-shell { min-height: 100dvh; height: 100dvh; }
+
+/* The loop canvas */
+/* At work: a full rim with a faint gap that runs around it, as on a running n8n node. The gradient stands still and its element turns, which costs no repainting. */
+.ov-working { background: conic-gradient(var(--stage) 20%, color-mix(in srgb, var(--stage) 20%, transparent) 35% 65%, var(--stage) 90%); animation: ovTurn 1.5s linear infinite; }
+@keyframes ovTurn { to { transform: rotate(1turn); } }
+.ov-stream { background-size: 48px 100%; background-image: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--color-copper) 55%, transparent) 50%, transparent 80%); animation: ovStream 1s linear infinite; }
+@keyframes ovStream { to { background-position-x: 48px; } }
+.ov-packet { cx: var(--from); animation: ovPacket 1.5s linear infinite; }
+@keyframes ovPacket { from { cx: var(--from); opacity: 0; } 15%, 85% { opacity: 1; } to { cx: var(--to); opacity: 0; } }
+.ov-dots { background: radial-gradient(circle, #1f1f23 1px, transparent 1px) 0 0 / 22px 22px; }
+@keyframes ovBlink { from { opacity: 0.35; } }
+.ov-draw { transform-box: fill-box; transform-origin: left; animation: ovDraw .5s ease-out; }
+@keyframes ovDraw { from { transform: scaleX(0); } }
+.ov-flow { stroke-dasharray: 6 6; animation: ovFlow .6s linear infinite; }
+@keyframes ovFlow { to { stroke-dashoffset: -12; } }
+.ov-sweep { background: linear-gradient(90deg, transparent, var(--color-copper), transparent); animation: ovSweep 1.4s linear infinite; }
+@keyframes ovSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .ov-sweep, .ov-working, .ov-flow, .ov-stream, .ov-packet, .ov-draw { animation: none; } }
 .ov-grid { display: grid; grid-template-columns: minmax(240px, 285px) minmax(0, 1fr) minmax(180px, 224px); }
 .ov-grid-string { grid-template-columns: minmax(240px, 285px) minmax(0, 1fr); }
 .ov-agent { border-inline-end: 1px solid var(--color-line); }
@@ -262,3 +294,63 @@ textarea {
   .ov-agent, .ov-runs { border-inline: 0; }
   .ov-center { min-height: 460px; border-block: 1px solid var(--color-line); }
 }
+
+/* Files over the window: marching dashes and an icon that catches them. */
+.ov-drop {
+  background: color-mix(in oklab, var(--color-copper) 14%, var(--color-surface-1));
+  animation: ovFadeIn 140ms ease-out both;
+}
+.ov-drop rect {
+  fill: none;
+  stroke: var(--color-copper);
+  stroke-width: 1.75;
+  stroke-dasharray: 7 6;
+  animation: ovMarch 700ms linear infinite;
+}
+.ov-drop-icon {
+  animation: ovCatch 900ms cubic-bezier(0.3, 0, 0.3, 1) infinite alternate;
+}
+.ov-pop { transform-origin: 0 100%; animation: ovPop .16s cubic-bezier(.2,.8,.3,1); }
+@keyframes ovPop { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+.ov-slide { animation: ovSlide .22s cubic-bezier(.2,.8,.3,1); }
+@keyframes ovSlide { from { opacity: 0; transform: translateX(28px); } }
+.ov-land {
+  animation: ovLand 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes ovMarch {
+  to { stroke-dashoffset: -13; }
+}
+@keyframes ovCatch {
+  from { transform: translateY(3px); }
+  to { transform: translateY(-3px); }
+}
+@keyframes ovLand {
+  from { opacity: 0; transform: translateY(-10px) scale(0.86); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ov-drop, .ov-drop rect, .ov-drop-icon, .ov-land, .ov-pop, .ov-slide { animation: none !important; }
+}
+
+/* Something new in its place: a step of the board, the name of a part once it has landed. */
+.ov-appear { animation: ov-appear 0.35s ease-out both; }
+@keyframes ov-appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ov-appear { animation: none; } }
+
+/* The agents that worked here lie on each other, each cut out against the next. Under the pointer they step aside. */
+.ov-crew > * {
+  --edge: var(--color-surface-0);
+  filter: drop-shadow(1.2px 0 0 var(--edge)) drop-shadow(-1.2px 0 0 var(--edge)) drop-shadow(0 1.2px 0 var(--edge)) drop-shadow(0 -1.2px 0 var(--edge));
+  transition: margin .38s cubic-bezier(.3,1.5,.5,1), transform .38s cubic-bezier(.3,1.6,.5,1);
+}
+.ov-crew > * + * { margin-left: -8px; }
+.ov-crew:hover > * { opacity: 1; }
+.ov-crew:hover > * + * { margin-left: 5px; }
+.ov-crew > :hover { transform: translateY(-3px) scale(1.18); }
+.ov-crew > :hover ~ * { transform: translateX(4px) rotate(9deg); }
+.ov-crew > :has(~ :hover) { transform: translateX(-3px) rotate(-9deg); }
+.ov-crew-sm > * {
+  --edge: var(--color-surface-0);
+  filter: drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge));
+}
+.ov-crew-sm > * + * { margin-left: -5px; }
+@media (prefers-reduced-motion: reduce) { .ov-crew > * { transition: none; transform: none !important; } }

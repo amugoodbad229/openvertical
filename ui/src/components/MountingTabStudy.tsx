@@ -95,7 +95,7 @@ export function MountingTabStudy() {
             className={"rounded-md px-3 py-2 text-xs font-medium " + (mode === name ? "bg-surface-3 text-ink" : "text-ink-3 hover:bg-surface-2")}>{name}</button>)}
         </div>
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_16rem]">
-          <div className="relative min-h-72 overflow-hidden rounded-lg border border-line bg-[#151619]">
+          <div className="ov-study-view relative min-h-72 overflow-hidden rounded-lg border border-line">
             {checks.file ? <img className="mx-auto w-full max-w-4xl" src={root + checks.file} alt={checks.alt} />
               : <div className="h-[20rem] md:h-[28rem]">
                 <CadFallback>
@@ -108,7 +108,7 @@ export function MountingTabStudy() {
                     <OrbitControls makeDefault />
                   </Canvas>
                 </CadFallback>
-                <p className="pointer-events-none absolute bottom-4 left-4 text-xs text-white/70">Drag to orbit · Scroll to zoom</p>
+                <p className="pointer-events-none absolute bottom-4 left-4 text-xs text-ink-3">Drag to orbit · Scroll to zoom</p>
               </div>}
           </div>
           <aside className="rounded-lg border border-line bg-surface-1 p-4">

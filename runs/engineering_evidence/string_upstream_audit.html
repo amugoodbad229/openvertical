@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>STRING upstream audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0d12;color:#efeff5;font-family:Segoe UI,system-ui,sans-serif;padding:48px}
+.shell{max-width:1100px;margin:auto}h1{font-size:34px;margin:0 0 8px}p{color:#a0a0b2;line-height:1.5}.kicker{color:#b4a9fa;letter-spacing:.1em;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}.card{background:#17171e;border:1px solid #2b2b36;border-radius:10px;padding:20px}
+.label{font-size:12px;color:#a0a0b2;text-transform:uppercase;letter-spacing:.06em}.status{font-size:24px;font-weight:650;margin:8px 0 14px}.pass{color:#78cb9b}.fail{color:#f18d8b}.skip{color:#e2bd75}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:0;font-size:13px}dt{color:#a0a0b2}dd{margin:0;font-family:Consolas,monospace}.note{margin-top:22px;border-left:3px solid #b4a9fa;padding:10px 16px;background:#17171e;color:#c1c1d0;font-size:13px}
+</style></head><body><div class="shell"><div class="kicker">OPENVERTICAL / STRING AUDIT</div><h1>All STRING test surfaces checked</h1>
+<p>Clean Linux archive of vendor/String at commit 7dd1aac672ec81b0f0a1e8e5fcbd46b194bf9827. Results are kept separate from the integrated four-chain and A4 harp verification.</p>
+<div class="grid">
+<div class="card"><div class="label">Repository validator</div><div class="status pass">PASS</div><dl><dt>Solver files verified</dt><dd>1,613</dd><dt>Source snapshots</dt><dd>184</dd><dt>Object libraries</dt><dd>7</dd><dt>Events / schemas</dt><dd>105 / 41</dd></dl></div>
+<div class="card"><div class="label">Upstream task tests</div><div class="status pass">PASS</div><dl><dt>Tests run</dt><dd>20</dd><dt>Skipped</dt><dd>0</dd><dt>Duration</dt><dd>2.99 s</dd><dt>Result</dt><dd>OK</dd></dl></div>
+<div class="card"><div class="label">String_Agent synthetic suite</div><div class="status fail">PASS</div><dl><dt>Tests run</dt><dd>323</dd><dt>Failures</dt><dd>0</dd><dt>Errors</dt><dd>0</dd><dt>Package problems</dt><dd>0</dd></dl></div>
+</div>
+<div class="note">All 323 synthetic tests passed on native Linux storage. The vendor checkout and solver code were unchanged. No real-object success is claimed from this synthetic suite.</div>
+</div></body></html>

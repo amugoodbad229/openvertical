@@ -1,0 +1,1645 @@
+{
+  "status": "development",
+  "validated": false,
+  "certified": false,
+  "evidence": {
+    "ladson.json": "8828bdb114f2115c8372cf2a3598da2140f3c94bfbdea70de198adaf3e95b2f9",
+    "airfoil_handbook.json": "075bf2b3d9c3905d24373c1f110471d5e60193d50a629d0ea5818e52cc18403a",
+    "airfoil_development.json": "24917197ceeffcf947dd5521b28980f9e5d9c40640cf859dd2c8d81ae84b2a88",
+    "airfoil_challenge.json": "c743b87d88266bfd0acdd903ac5b1138337c5b163a579d063bfec0343d548cc8",
+    "trip_sensitivity.json": "64d275b68f2289df7ea64ea4bda60bcd19a1c510ce01f7604382677f4c65840d"
+  },
+  "gci_example": {
+    "counts": [
+      18000,
+      8000,
+      4500
+    ],
+    "values": [
+      6.063,
+      5.972,
+      5.863
+    ],
+    "r21": 1.5,
+    "r32": 1.3333333333333333,
+    "r_ok": true,
+    "change_fine_pct": 1.5009071416790254,
+    "change_med_pct": 1.8251841929002006,
+    "passed": true,
+    "gci_fine_pct": 2.1749870594210785,
+    "limit_pct": 2.5,
+    "kind": "monotonic",
+    "apparent_order_p": 1.5339690206281973,
+    "used_order": 1.5339690206281973,
+    "extrapolated": 6.168495572330159,
+    "gci_med_pct": 4.112851061833541,
+    "asymptotic_ratio": 1.01523777628935
+  },
+  "scope": "NACA 0012 subsonic section research and preliminary design screening",
+  "source_sha256": "8e466706cbdf54b3c778ea2b089c4f52d87686bf7f6b1bd10d224b42c2d06902",
+  "su2": {
+    "metadata": {
+      "started": "2026-12-27T11:32:30.276632+00:00",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "solver_sha256": "01f22d0c9de2e9a5feea666f67adf3957f503d2e14ca6fd998a9a28a11417bf7",
+      "plan_sha256": "24917197ceeffcf947dd5521b28980f9e5d9c40640cf859dd2c8d81ae84b2a88",
+      "threads": 3,
+      "jobs": 4,
+      "refine": true,
+      "sources": {
+        "scripts/run_su2_development.py": "5150cd26edb0650b64b6f3d838e30859bf46581cfbecbcb9c2d915c4b6a27901",
+        "scripts/crosscheck_airfoil.py": "42b23fc4ce4084c881045654a4a4f9c84ec1d0deb1faa27c9ef71ea4213216d3",
+        "backend/agent_kit/ovflow.py": "5636e5f12c487fb644d9b36dc9ec254236232fe244b566ea98aa9ef44015f304",
+        "backend/agent_kit/ovflow_gpu.py": "caef791a35e45cd7a76487aa955fc7a98c5addb6ad2fb4762d39d79df9209e32"
+      },
+      "finished": "2026-12-27T11:49:19.310369+00:00"
+    },
+    "manifest_sha256": "713da24e1d3087cfe5ec15d7aabceec66329a3ecba03f8831f414d897f322a6c",
+    "cases": [
+      {
+        "case": "2.06",
+        "angle": 2.06,
+        "level": 0,
+        "files": {
+          "flow.cfg": "0b46c06aea2527cac336e84e1146cf67c8e96fb09500a4471a4c8084175148dc",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "a9dfd1fafbfb2dda2253bee02295c73c2c64fedf15eade4b57a8cc2fa922bb1b",
+          "surface.csv": "c0d4d27be9780265bffb464a4ee3da58136e9012570e3d16c098a26f97101f2b",
+          "restart.csv": "b007cdd77358e63835a3e38fdbde7681d5d7c448a30c3780227e20eb7fdef7f2",
+          "log.txt": "c136503d8f9a2b826f74c265e5199cc2eb074b4e9f4055695ede8c8d61768193",
+          "result.json": "542af05771955672ae53e67c8856c55f14549f29124d363cd34cb60f260cf349"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 1540,
+        "seconds": 205.7,
+        "y_plus": 0.4749141712605436,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 5.946922396329532e-07,
+          "energy_fraction": 9.423275016300114e-07,
+          "max_static_over_p0": 1.0021477867206077,
+          "peak_xy_chords": [
+            0.0006010859559130724,
+            -0.004307063380713942
+          ],
+          "above_p0": 14,
+          "min_density": 0.9325335550926301,
+          "min_temperature": 0.9871638857538684
+        },
+        "original": null,
+        "drops": {
+          "mass": 7.685014901000001,
+          "momentum_x": 6.422146913999999,
+          "momentum_y": 7.281472954999999,
+          "energy": 7.558457443,
+          "sa": 4.12201271
+        },
+        "means": {
+          "lift": 0.23309350057199998,
+          "drag": 0.0101798855258
+        },
+        "ranges": {
+          "lift": 6.791266184273718e-07,
+          "drag": 5.22599215638495e-06
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 2.010284714223184,
+          "drag": 22.94547736473432
+        }
+      },
+      {
+        "case": "4.02",
+        "angle": 4.02,
+        "level": 0,
+        "files": {
+          "flow.cfg": "aa5016ab5972513fbf28bb42d95e41364887e5f0ad59f849238a5097ce09b08a",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "6d996140353da036b8c340f01d7f16bd6dc1ad0be92224b6d34ee4141206481a",
+          "surface.csv": "58eb940a5cd2b5164e5199c63613a5399e375804d40b379fd06832c809ee126a",
+          "restart.csv": "96589cee27fb35d3ea4fc0ce4a2fc28c79fee22f3d1f7d711747f854f46acc81",
+          "log.txt": "05d90ad5472aca3f5499d1faf7023174d1cb38f68736c7f9dfc19b01ba56b300",
+          "result.json": "af3fc9b320ce483c9b51c4f4c5715501a9cec18909cd2294a657607f5016399d"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 1463,
+        "seconds": 191.1,
+        "y_plus": 0.5408702092626636,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 9.87370033449945e-07,
+          "energy_fraction": 1.6614077681082007e-06,
+          "max_static_over_p0": 1.0010587554504051,
+          "peak_xy_chords": [
+            0.002406529817078368,
+            -0.008519444594089855
+          ],
+          "above_p0": 21,
+          "min_density": 0.8923759757954679,
+          "min_temperature": 0.9771350373085846
+        },
+        "original": null,
+        "drops": {
+          "mass": 7.723799336000001,
+          "momentum_x": 6.478278315,
+          "momentum_y": 7.308832015,
+          "energy": 7.612349148,
+          "sa": 4.9130575589999985
+        },
+        "means": {
+          "lift": 0.451961412208,
+          "drag": 0.0114269301898
+        },
+        "ranges": {
+          "lift": 1.3018810705483953e-06,
+          "drag": 9.990435636846506e-06
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": -0.1631517101833396,
+          "drag": 37.34291093509617
+        }
+      },
+      {
+        "case": "6.14",
+        "angle": 6.14,
+        "level": 0,
+        "files": {
+          "flow.cfg": "2d67ababcdd3a519986b05c65c3628a62ac2710ad85fa47bbafffcd5cd00a540",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "fd9047f69d738e0eccf0b10324a20a04838de22d7d83e88e67e36acd2f1a94c9",
+          "surface.csv": "57ce2621b79ab0540aa0d9228804087c87749ca27240a92069dd13a781f8ec9b",
+          "restart.csv": "3ec03e9bb4d7565292a3fabc5b8982aefd3c252411f7996a55949d703dbe7dab",
+          "log.txt": "b615eef25202a3e7453e6ccf75caf84addcaf6a1073c393bda1cf7bb489a0969",
+          "result.json": "f0431ef83cd85d7d7522ed16f62f28d79d0b7a1df5a390d73952d1c2d892795d"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 1458,
+        "seconds": 177.3,
+        "y_plus": 0.6114919418108078,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 1.6693751054051501e-06,
+          "energy_fraction": 2.9013152648405235e-06,
+          "max_static_over_p0": 1.0007774725628307,
+          "peak_xy_chords": [
+            0.009606480393681862,
+            -0.016638438792436844
+          ],
+          "above_p0": 13,
+          "min_density": 0.8280369403546868,
+          "min_temperature": 0.9564010545720109
+        },
+        "original": null,
+        "drops": {
+          "mass": 7.791377204,
+          "momentum_x": 6.504938077000001,
+          "momentum_y": 7.357527503,
+          "energy": 7.665935136,
+          "sa": 5.339083807
+        },
+        "means": {
+          "lift": 0.68218022748,
+          "drag": 0.013799466766399999
+        },
+        "ranges": {
+          "lift": 3.209709053152274e-06,
+          "drag": 1.757676848932696e-05
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": -1.0616058767222691,
+          "drag": 51.14421430887185
+        }
+      },
+      {
+        "case": "8.11",
+        "angle": 8.11,
+        "level": 0,
+        "files": {
+          "flow.cfg": "c7ba27f107a4360b27aa0d89919036c6b87bddbaf4cccc1c2c0d38dd093576df",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "e411b873b91d5b1cb9ef665e2fe6d7429a99e3b33e83effd1fbefd8de949bc00",
+          "surface.csv": "21c993bcf1dbdc422d632374e40603686184c062888f56444e523d2bf2a07172",
+          "restart.csv": "0aaade5aba25b8f8ae65fdb5070241bc8bf77feb7685034d96717ccb1725a0a2",
+          "log.txt": "9ff3f07777e40a7beeb366a7c5d8f3f4eeabc972a19d2a3a0f42204e5a014e65",
+          "result.json": "0add9e06583b0b2f4831b5c22f791cfc9b8088730c9fda43b4c96f1118085a11"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 2035,
+        "seconds": 226.9,
+        "y_plus": 0.6649001226656939,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 2.551032957915807e-06,
+          "energy_fraction": 4.472394153323479e-06,
+          "max_static_over_p0": 1.000619312146526,
+          "peak_xy_chords": [
+            0.014983607931863083,
+            -0.020530528829869617
+          ],
+          "above_p0": 13,
+          "min_density": 0.7457831364155074,
+          "min_temperature": 0.9269687348404337
+        },
+        "original": null,
+        "drops": {
+          "mass": 7.9772378790000005,
+          "momentum_x": 7.197487255,
+          "momentum_y": 8.090172915,
+          "energy": 8.394811451,
+          "sa": 6.437271232999999
+        },
+        "means": {
+          "lift": 0.88632993501,
+          "drag": 0.0171350518486
+        },
+        "ranges": {
+          "lift": 1.7606310618524343e-06,
+          "drag": 6.257263613470929e-06
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": -2.225048537231104,
+          "drag": 61.65143253396227
+        }
+      },
+      {
+        "case": "10.12",
+        "angle": 10.12,
+        "level": 0,
+        "files": {
+          "flow.cfg": "1d7a3773a78cba6f0793565e1783e1e50e7cf428915c4f7922ef835d360e2a6a",
+          "grid.bin": "ff42515b9acdb53394656a98d26e78f14a45388f5698fa7501cbb9c3f51c799f",
+          "mesh.su2": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+          "history.csv": "72afe05b3c171fda8cc65d94fc3bbd9211cac9b89a3c1b6e0ae0cd16db2d13f3",
+          "surface.csv": "debb5630a66aba65e2f92a5edaae3de39a055dd9a4a9084dbc58c766264ae108",
+          "restart.csv": "f816037dba2119d4521eb1c4009cb301a9dc24b9958b7cbdb3287827ea7f64ae",
+          "log.txt": "d40f66cff6b97056e20112a75c5d161958f56a99cb983b4141d558c810a72b04",
+          "result.json": "309da10ca012b31dfe3f4365092136bdc92a361958c7d8a7d2520efcab0f32cb"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 8448,
+          "shape": [
+            176,
+            48
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 13.35,
+          "non_orthogonality_mean_deg": 1.44,
+          "aspect_ratio_core_max": 9386.97,
+          "aspect_ratio_bl_max": 137755.2,
+          "volume_ratio_max": 2.98,
+          "passed": true
+        },
+        "cells": 8448,
+        "grid_sha256": "07fe2f28132b23169833d55ebce39dc777fc0f377c3e8a57564423efaa6a8502",
+        "steps": 1927,
+        "seconds": 191.2,
+        "y_plus": 0.7005515521792747,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 3.693878573155107e-06,
+          "energy_fraction": 6.453732222158516e-06,
+          "max_static_over_p0": 1.0004009366068916,
+          "peak_xy_chords": [
+            0.021529169750858612,
+            -0.024299159135767974
+          ],
+          "above_p0": 12,
+          "min_density": 0.6460479536955781,
+          "min_temperature": 0.8879774712526609
+        },
+        "original": null,
+        "drops": {
+          "mass": 8.096449695,
+          "momentum_x": 8.213071012,
+          "momentum_y": 8.856979524,
+          "energy": 9.076005677,
+          "sa": 8.073311185000001
+        },
+        "means": {
+          "lift": 1.0791525725,
+          "drag": 0.0220285726106
+        },
+        "ranges": {
+          "lift": 4.1699386402615405e-08,
+          "drag": 1.1303501360713921e-07
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": -3.913046701095185,
+          "drag": 55.13079303239436
+        }
+      },
+      {
+        "case": "2.06",
+        "angle": 2.06,
+        "level": 1,
+        "files": {
+          "flow.cfg": "0b46c06aea2527cac336e84e1146cf67c8e96fb09500a4471a4c8084175148dc",
+          "grid.bin": "867987aa59e3e5ec0aae1aa70e8f5883a07d1c3dc9bca99ab5ea262597a93485",
+          "mesh.su2": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+          "history.csv": "e8364e998f6d72e8cdb6403a7b744b9a2ca57d85c97362711173882e24a1da00",
+          "surface.csv": "099274454b2e4242551e2424c9bac296de96f7859b29242c530fd3e418dee185",
+          "restart.csv": "06d11e5aaef18c9bc8788e9ce0b87821e454fbc5205b83d1be5d31909db1b1a4",
+          "log.txt": "33faaddafd1fd1820c65ae8896079b9a0fa240ed77c2af853c7e5970bc4628f5",
+          "result.json": "51813aa2cdc680001234fbb0d1422a5e895adddd50f74468749fdf9799f99aa7"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 19008,
+          "shape": [
+            264,
+            72
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 16.26,
+          "non_orthogonality_mean_deg": 0.68,
+          "aspect_ratio_core_max": 33957.48,
+          "aspect_ratio_bl_max": 33957.5,
+          "volume_ratio_max": 3.79,
+          "passed": true
+        },
+        "cells": 19008,
+        "grid_sha256": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+        "steps": 3265,
+        "seconds": 687.0,
+        "y_plus": 0.323883871045033,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive.",
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 4.138564590472084e-07,
+          "energy_fraction": 6.528825049912732e-07,
+          "max_static_over_p0": 1.0009871628827975,
+          "peak_xy_chords": [
+            0.0010697329424386786,
+            -0.005721827568658581
+          ],
+          "above_p0": 19,
+          "min_density": 0.9342063369194882,
+          "min_temperature": 0.9863477831865095
+        },
+        "original": {
+          "steps": 2265,
+          "review": {
+            "drops": {
+              "mass": 7.569483229,
+              "momentum_x": 6.38871429,
+              "momentum_y": 7.086991672,
+              "energy": 7.433989360999999,
+              "sa": 3.982137656999999
+            },
+            "means": {
+              "lift": 0.23708445395199998,
+              "drag": 0.00901356840678
+            },
+            "ranges": {
+              "lift": 1.6454052520202707e-06,
+              "drag": 1.5405554438501474e-05
+            },
+            "force": true,
+            "equations": false
+          },
+          "extension_files": {
+            "flow.cfg": "082f09f99b6dbbf24c72e8589858b746a177e6f06b0304e26c054d5cf0f22edd",
+            "history.csv": "1e8dc0efefcc1d2fa99a6de55a850e201c7dd8b1435edb1f40cf0c7c5edb7854",
+            "log.txt": "2e080595118a910cf49044159c986a84e7f89f0254cb150f58897a9bc73f65b3",
+            "mesh.su2": "8dd2ad92f53f1f750722ff14af8e5de21ac6f0e4d93660e62150e1155ca38496",
+            "plan.json": "65c18b71b72e597043c62183464bf03d47a099cbac05b3745da99ba1dfd7314f",
+            "restart.csv": "9bfae18abeaf42fde9479f2a1e8293455346065f1839286845488566282b0360",
+            "result.json": "059386e22e8baeb07c3d05f4581f561878a85694fdb9a74be21a2b95737b11e3",
+            "seed.csv": "06d11e5aaef18c9bc8788e9ce0b87821e454fbc5205b83d1be5d31909db1b1a4",
+            "surface.csv": "7639c12706f61fd5fccda1e5250e2af259025ab2a43a498e8722d8e9441ea5f2"
+          },
+          "initial_state": {
+            "mass_fraction": 4.1381946507438516e-07,
+            "energy_fraction": 6.528049806580006e-07,
+            "max_static_over_p0": 1.000987162823114,
+            "peak_xy_chords": [
+              0.0010697329424386786,
+              -0.005721827568658581
+            ],
+            "above_p0": 19,
+            "min_density": 0.9342063318261166,
+            "min_temperature": 0.9863477817919095
+          }
+        },
+        "drops": {
+          "mass": 10.548587249,
+          "momentum_x": 9.27381407,
+          "momentum_y": 9.982728452,
+          "energy": 10.323235591,
+          "sa": 6.862650537
+        },
+        "means": {
+          "lift": 0.2370844324,
+          "drag": 0.00901356092696
+        },
+        "ranges": {
+          "lift": 8.435813261551324e-09,
+          "drag": 7.588565769877395e-08
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 3.7568631947483504,
+          "drag": 8.85943148502417
+        }
+      },
+      {
+        "case": "2.06",
+        "angle": 2.06,
+        "level": 2,
+        "files": {
+          "flow.cfg": "0b46c06aea2527cac336e84e1146cf67c8e96fb09500a4471a4c8084175148dc",
+          "grid.bin": "6c832f0eee97acbf514d3fc83446a47e9ab9bfa164566414a15225ab60f85cc9",
+          "mesh.su2": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+          "history.csv": "796a54927fcdabd3b61f3d119bf83987715da9610d8cd8e6c86382bd9ecfa66b",
+          "surface.csv": "96ac295c723372799c0dfd9e09b3e91b7b76adc187414d812d32f3f7fd5206b5",
+          "restart.csv": "1802432c0424004b6015c95a135698f99b0c75814ee24b63bbe2a67de4c1e8ee",
+          "log.txt": "ba5e94c8daab6695ac9cd23176d8019b56f9f4185fb391ea7f86e74acba96b64",
+          "result.json": "839e88e8c32d0d3a6f4298f23a0176e02576fc4e67499ee0142d943d778480ea"
+        },
+        "gates": {
+          "equations": true,
+          "stationarity": true,
+          "wall_resolution": true,
+          "mesh": true,
+          "mass": true,
+          "physical_states": true
+        },
+        "converged": true,
+        "mesh": {
+          "cells": 42768,
+          "shape": [
+            396,
+            108
+          ],
+          "inverted_cells": 0,
+          "non_orthogonality_max_deg": 52.82,
+          "non_orthogonality_mean_deg": 0.38,
+          "aspect_ratio_core_max": 50450.88,
+          "aspect_ratio_bl_max": 50450.9,
+          "volume_ratio_max": 8.68,
+          "passed": true
+        },
+        "cells": 42768,
+        "grid_sha256": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+        "steps": 4200,
+        "seconds": 1217.6,
+        "y_plus": 0.2187197776690403,
+        "warnings": [
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive.",
+          "WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)",
+          "Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive."
+        ],
+        "state": {
+          "mass_fraction": 3.4514879590379634e-07,
+          "energy_fraction": 5.253954887931644e-07,
+          "max_static_over_p0": 1.0003818885809046,
+          "peak_xy_chords": [
+            0.0010699895192939834,
+            -0.005721746470851568
+          ],
+          "above_p0": 24,
+          "min_density": 0.9350529616398882,
+          "min_temperature": 0.9858238098429009
+        },
+        "original": {
+          "steps": 3200,
+          "review": {
+            "drops": {
+              "mass": 7.170526272,
+              "momentum_x": 6.091403268,
+              "momentum_y": 6.675040356000001,
+              "energy": 7.055060165,
+              "sa": 3.5291670019999994
+            },
+            "means": {
+              "lift": 0.23871852917599998,
+              "drag": 0.0085905449531
+            },
+            "ranges": {
+              "lift": 1.260103443625136e-05,
+              "drag": 0.00010347108336832526
+            },
+            "force": true,
+            "equations": false
+          },
+          "extension_files": {
+            "flow.cfg": "082f09f99b6dbbf24c72e8589858b746a177e6f06b0304e26c054d5cf0f22edd",
+            "history.csv": "d75dc2f9cbd960a649ed1abe5700bdea462abd75f897e2b000d94f7864cf0f3e",
+            "log.txt": "196a71a63f679cfb6a1fcb86281fa543a94b07e0baef38c81d54aa9af987bce6",
+            "mesh.su2": "7bd8b7c4f2bc13f5cf7e6ba6a9bcd3b1d0f75703e8f28e17bb532eb6942867be",
+            "plan.json": "fe8a096813d80c2d93b993fbaa74b8e46de46dd52ad10acfcc1d6b3d526526dd",
+            "restart.csv": "86028eb39fad9e9e33c5469d2dd04df18725e56697136a051479c7ee3935a0b1",
+            "result.json": "8ca293be371aa4f7a10fa021eb8cc12cb71d48ab3e5cdff28d25b683375a16c7",
+            "seed.csv": "1802432c0424004b6015c95a135698f99b0c75814ee24b63bbe2a67de4c1e8ee",
+            "surface.csv": "531323bc467adb943b66ace0b843c970d200d72a7458c74b7a00dea2aac6b83b"
+          },
+          "initial_state": {
+            "mass_fraction": 3.4489248572821776e-07,
+            "energy_fraction": 5.24981323323405e-07,
+            "max_static_over_p0": 1.0003818886985394,
+            "peak_xy_chords": [
+              0.0010699895192939834,
+              -0.005721746470851568
+            ],
+            "above_p0": 24,
+            "min_density": 0.9350529061264176,
+            "min_temperature": 0.9858237951050721
+          }
+        },
+        "drops": {
+          "mass": 8.781178852,
+          "momentum_x": 7.635211568,
+          "momentum_y": 8.206912006,
+          "energy": 8.594259795000001,
+          "sa": 5.0672468120000005
+        },
+        "means": {
+          "lift": 0.23871816081,
+          "drag": 0.00859043573132
+        },
+        "ranges": {
+          "lift": 8.239842333943362e-07,
+          "drag": 6.779167403696053e-06
+        },
+        "force": true,
+        "equations": true,
+        "relative_pct": {
+          "lift": 4.471842805251636,
+          "drag": 3.749223808212568
+        }
+      }
+    ],
+    "refinement": {
+      "lift": {
+        "counts": [
+          42768,
+          19008,
+          8448
+        ],
+        "values": [
+          0.23871816081,
+          0.2370844324,
+          0.23309350057199998
+        ],
+        "r21": 1.5,
+        "r32": 1.5,
+        "r_ok": true,
+        "change_fine_pct": 0.6843754176291265,
+        "change_med_pct": 1.6833377829155203,
+        "passed": true,
+        "gci_fine_pct": 0.6843754176291265,
+        "limit_pct": 1.5,
+        "kind": "monotonic",
+        "apparent_order_p": 2.202803535381923,
+        "used_order": 2.0,
+        "extrapolated": 0.240025143538,
+        "gci_med_pct": 1.6833377829155203,
+        "asymptotic_ratio": 1.0931867312418069
+      },
+      "drag": {
+        "counts": [
+          42768,
+          19008,
+          8448
+        ],
+        "values": [
+          0.00859043573132,
+          0.00901356092696,
+          0.0101798855258
+        ],
+        "r21": 1.5,
+        "r32": 1.5,
+        "r_ok": true,
+        "change_fine_pct": 4.925538224997389,
+        "change_med_pct": 12.93966511449949,
+        "passed": false,
+        "gci_fine_pct": 4.92553822499739,
+        "limit_pct": 1.5,
+        "kind": "monotonic",
+        "apparent_order_p": 2.500695099310735,
+        "used_order": 2.0,
+        "extrapolated": 0.008251935574808,
+        "gci_med_pct": 12.93966511449949,
+        "asymptotic_ratio": 1.1675804775860676
+      }
+    },
+    "counts": {
+      "equations": 5,
+      "stationarity": 5,
+      "wall_resolution": 5,
+      "mesh": 5,
+      "mass": 5,
+      "physical_states": 5,
+      "pressure_flags": 5,
+      "angles": 5,
+      "mesh_studies": 1,
+      "max_pressure_excess_pct": 0.21477867206076695
+    }
+  },
+  "panels": {
+    "comparisons": [
+      {
+        "mach": 0.15,
+        "reynolds": 3950000,
+        "angle": 2.09,
+        "lift": {
+          "target": 0.2165,
+          "values": [
+            0.2418,
+            0.2419,
+            0.2418
+          ],
+          "difference": 0.02529999999999999,
+          "panel_spread": 0.00010000000000001674,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00867,
+          "values": [
+            0.00859,
+            0.00861,
+            0.00862
+          ],
+          "difference": -5.000000000000143e-05,
+          "panel_spread": 2.9999999999998778e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 3950000,
+        "angle": 4.09,
+        "lift": {
+          "target": 0.4336,
+          "values": [
+            0.4726,
+            0.4726,
+            0.4724
+          ],
+          "difference": 0.0388,
+          "panel_spread": 0.00020000000000003348,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00872,
+          "values": [
+            0.00887,
+            0.0089,
+            0.00892
+          ],
+          "difference": 0.00020000000000000052,
+          "panel_spread": 5.000000000000143e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 3950000,
+        "angle": 6.05,
+        "lift": {
+          "target": 0.6448,
+          "values": [
+            0.6968,
+            0.6967,
+            0.6964
+          ],
+          "difference": 0.05159999999999998,
+          "panel_spread": 0.00039999999999995595,
+          "inside_screen": false,
+          "all_panels_inside": false
+        },
+        "drag": {
+          "target": 0.00924,
+          "values": [
+            0.00942,
+            0.00947,
+            0.00948
+          ],
+          "difference": 0.00024000000000000063,
+          "panel_spread": 6.0000000000001025e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 3950000,
+        "angle": 8.19,
+        "lift": {
+          "target": 0.8703,
+          "values": [
+            0.9339,
+            0.9338,
+            0.9333
+          ],
+          "difference": 0.06300000000000006,
+          "panel_spread": 0.0005999999999999339,
+          "inside_screen": false,
+          "all_panels_inside": false
+        },
+        "drag": {
+          "target": 0.011,
+          "values": [
+            0.01085,
+            0.01089,
+            0.01091
+          ],
+          "difference": -8.99999999999998e-05,
+          "panel_spread": 5.999999999999929e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 3950000,
+        "angle": 10.08,
+        "lift": {
+          "target": 1.0623,
+          "values": [
+            1.1371,
+            1.1367,
+            1.1362
+          ],
+          "difference": 0.07390000000000008,
+          "panel_spread": 0.0008999999999999009,
+          "inside_screen": false,
+          "all_panels_inside": false
+        },
+        "drag": {
+          "target": 0.01272,
+          "values": [
+            0.01254,
+            0.0126,
+            0.01261
+          ],
+          "difference": -0.00011000000000000072,
+          "panel_spread": 6.999999999999888e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 6000000,
+        "angle": 2.15,
+        "lift": {
+          "target": 0.2236,
+          "values": [
+            0.2499,
+            0.2499,
+            0.2498
+          ],
+          "difference": 0.0262,
+          "panel_spread": 0.00010000000000001674,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00823,
+          "values": [
+            0.008,
+            0.00803,
+            0.00804
+          ],
+          "difference": -0.0001899999999999992,
+          "panel_spread": 4.0000000000000105e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 6000000,
+        "angle": 4.11,
+        "lift": {
+          "target": 0.4397,
+          "values": [
+            0.4771,
+            0.4771,
+            0.4769
+          ],
+          "difference": 0.03720000000000001,
+          "panel_spread": 0.00020000000000003348,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00879,
+          "values": [
+            0.00825,
+            0.00829,
+            0.0083
+          ],
+          "difference": -0.0004899999999999991,
+          "panel_spread": 4.99999999999997e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 6000000,
+        "angle": 6.01,
+        "lift": {
+          "target": 0.6487,
+          "values": [
+            0.6951,
+            0.6951,
+            0.6948
+          ],
+          "difference": 0.04609999999999992,
+          "panel_spread": 0.000300000000000078,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00842,
+          "values": [
+            0.00881,
+            0.00884,
+            0.00886
+          ],
+          "difference": 0.0004399999999999994,
+          "panel_spread": 4.99999999999997e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 6000000,
+        "angle": 8.08,
+        "lift": {
+          "target": 0.8701,
+          "values": [
+            0.9265,
+            0.9266,
+            0.9264
+          ],
+          "difference": 0.05630000000000002,
+          "panel_spread": 0.00019999999999997797,
+          "inside_screen": false,
+          "all_panels_inside": false
+        },
+        "drag": {
+          "target": 0.00995,
+          "values": [
+            0.01006,
+            0.01008,
+            0.01007
+          ],
+          "difference": 0.00012000000000000031,
+          "panel_spread": 2.000000000000092e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 6000000,
+        "angle": 10.1,
+        "lift": {
+          "target": 1.0775,
+          "values": [
+            1.1471,
+            1.1471,
+            1.1463
+          ],
+          "difference": 0.0688000000000002,
+          "panel_spread": 0.0007999999999999119,
+          "inside_screen": false,
+          "all_panels_inside": false
+        },
+        "drag": {
+          "target": 0.01175,
+          "values": [
+            0.01161,
+            0.01164,
+            0.01168
+          ],
+          "difference": -7.000000000000062e-05,
+          "panel_spread": 6.999999999999888e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 8900000,
+        "angle": 1.97,
+        "lift": {
+          "target": 0.205,
+          "values": [
+            0.2298,
+            0.2299,
+            0.2298
+          ],
+          "difference": 0.024800000000000016,
+          "panel_spread": 9.999999999998899e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00776,
+          "values": [
+            0.00749,
+            0.00751,
+            0.00752
+          ],
+          "difference": -0.00024000000000000063,
+          "panel_spread": 2.9999999999999645e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 8900000,
+        "angle": 4.01,
+        "lift": {
+          "target": 0.4329,
+          "values": [
+            0.4673,
+            0.4674,
+            0.4672
+          ],
+          "difference": 0.0343,
+          "panel_spread": 0.00019999999999997797,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00765,
+          "values": [
+            0.00771,
+            0.00774,
+            0.00776
+          ],
+          "difference": 0.00011000000000000072,
+          "panel_spread": 5.0000000000000565e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 8900000,
+        "angle": 6.13,
+        "lift": {
+          "target": 0.6659,
+          "values": [
+            0.711,
+            0.7111,
+            0.7108
+          ],
+          "difference": 0.04489999999999994,
+          "panel_spread": 0.00029999999999996696,
+          "inside_screen": true,
+          "all_panels_inside": true
+        },
+        "drag": {
+          "target": 0.00823,
+          "values": [
+            0.00838,
+            0.0084,
+            0.00841
+          ],
+          "difference": 0.00018000000000000134,
+          "panel_spread": 3.0000000000000512e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 8900000,
+        "angle": 8.21,
+        "lift": {
+          "target": 0.892,
+          "values": [
+            0.9455,
+            0.9454,
+            0.945
+          ],
+          "difference": 0.052999999999999936,
+          "panel_spread": 0.000500000000000056,
+          "inside_screen": false,
+          "all_panels_inside": false
+        },
+        "drag": {
+          "target": 0.00929,
+          "values": [
+            0.00948,
+            0.00952,
+            0.00953
+          ],
+          "difference": 0.00024000000000000063,
+          "panel_spread": 4.99999999999997e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.15,
+        "reynolds": 8900000,
+        "angle": 10.08,
+        "lift": {
+          "target": 1.0852,
+          "values": [
+            1.151,
+            1.151,
+            1.1506
+          ],
+          "difference": 0.06540000000000012,
+          "panel_spread": 0.00039999999999995595,
+          "inside_screen": false,
+          "all_panels_inside": false
+        },
+        "drag": {
+          "target": 0.01108,
+          "values": [
+            0.01087,
+            0.01089,
+            0.0109
+          ],
+          "difference": -0.0001799999999999996,
+          "panel_spread": 3.0000000000000512e-05,
+          "inside_screen": true,
+          "all_panels_inside": true
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 6000000,
+        "angle": 2.06,
+        "lift": {
+          "target": 0.2285,
+          "values": [
+            0.2498,
+            0.2498,
+            0.2497
+          ],
+          "difference": 0.021199999999999997,
+          "panel_spread": 9.999999999998899e-05
+        },
+        "drag": {
+          "target": 0.00828,
+          "values": [
+            0.00803,
+            0.00806,
+            0.00807
+          ],
+          "difference": -0.00020999999999999838,
+          "panel_spread": 4.0000000000000105e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 6000000,
+        "angle": 4.02,
+        "lift": {
+          "target": 0.4527,
+          "values": [
+            0.4877,
+            0.4878,
+            0.4875
+          ],
+          "difference": 0.0348,
+          "panel_spread": 0.00030000000000002247
+        },
+        "drag": {
+          "target": 0.00832,
+          "values": [
+            0.00831,
+            0.00834,
+            0.00836
+          ],
+          "difference": 4.0000000000000105e-05,
+          "panel_spread": 4.99999999999997e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 6000000,
+        "angle": 6.14,
+        "lift": {
+          "target": 0.6895,
+          "values": [
+            0.7432,
+            0.7433,
+            0.743
+          ],
+          "difference": 0.05349999999999999,
+          "panel_spread": 0.00029999999999996696
+        },
+        "drag": {
+          "target": 0.00913,
+          "values": [
+            0.00913,
+            0.00915,
+            0.00916
+          ],
+          "difference": 3.0000000000000512e-05,
+          "panel_spread": 3.0000000000000512e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 6000000,
+        "angle": 8.11,
+        "lift": {
+          "target": 0.9065,
+          "values": [
+            0.9775,
+            0.9771,
+            0.9767
+          ],
+          "difference": 0.07020000000000004,
+          "panel_spread": 0.0008000000000000229
+        },
+        "drag": {
+          "target": 0.0106,
+          "values": [
+            0.01048,
+            0.01054,
+            0.01055
+          ],
+          "difference": -4.99999999999997e-05,
+          "panel_spread": 7.000000000000062e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 6000000,
+        "angle": 10.12,
+        "lift": {
+          "target": 1.1231,
+          "values": [
+            1.2114,
+            1.2111,
+            1.2104
+          ],
+          "difference": 0.08729999999999993,
+          "panel_spread": 0.001000000000000112
+        },
+        "drag": {
+          "target": 0.0142,
+          "values": [
+            0.01254,
+            0.01257,
+            0.01259
+          ],
+          "difference": -0.0016100000000000003,
+          "panel_spread": 4.99999999999997e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 4000000,
+        "angle": 2.13,
+        "lift": {
+          "target": 0.2338,
+          "values": [
+            0.2571,
+            0.2571,
+            0.257
+          ],
+          "difference": 0.0232,
+          "panel_spread": 9.999999999998899e-05
+        },
+        "drag": {
+          "target": 0.00879,
+          "values": [
+            0.00862,
+            0.00864,
+            0.00865
+          ],
+          "difference": -0.0001399999999999995,
+          "panel_spread": 3.0000000000000512e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 4000000,
+        "angle": 4.1,
+        "lift": {
+          "target": 0.4546,
+          "values": [
+            0.495,
+            0.495,
+            0.4947
+          ],
+          "difference": 0.04009999999999997,
+          "panel_spread": 0.00030000000000002247
+        },
+        "drag": {
+          "target": 0.00888,
+          "values": [
+            0.00894,
+            0.00897,
+            0.00899
+          ],
+          "difference": 0.00010999999999999899,
+          "panel_spread": 4.99999999999997e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 4000000,
+        "angle": 6.02,
+        "lift": {
+          "target": 0.6661,
+          "values": [
+            0.7257,
+            0.7257,
+            0.7253
+          ],
+          "difference": 0.05919999999999992,
+          "panel_spread": 0.00040000000000006697
+        },
+        "drag": {
+          "target": 0.00947,
+          "values": [
+            0.00965,
+            0.00969,
+            0.0097
+          ],
+          "difference": 0.00023000000000000104,
+          "panel_spread": 4.99999999999997e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 4000000,
+        "angle": 8.22,
+        "lift": {
+          "target": 0.9038,
+          "values": [
+            0.9841,
+            0.9839,
+            0.9832
+          ],
+          "difference": 0.07939999999999992,
+          "panel_spread": 0.0009000000000000119
+        },
+        "drag": {
+          "target": 0.01156,
+          "values": [
+            0.01138,
+            0.01142,
+            0.01145
+          ],
+          "difference": -0.00011000000000000072,
+          "panel_spread": 7.000000000000062e-05
+        }
+      },
+      {
+        "mach": 0.3,
+        "reynolds": 4000000,
+        "angle": 10.2,
+        "lift": {
+          "target": 1.1102,
+          "values": [
+            1.2089,
+            1.2089,
+            1.2083
+          ],
+          "difference": 0.09809999999999985,
+          "panel_spread": 0.000600000000000156
+        },
+        "drag": {
+          "target": 0.01424,
+          "values": [
+            0.01378,
+            0.01377,
+            0.0138
+          ],
+          "difference": -0.0004399999999999994,
+          "panel_spread": 3.0000000000000512e-05
+        }
+      }
+    ],
+    "attempts": 165,
+    "challenge_points": 15,
+    "inside_screen": {
+      "lift": 8,
+      "drag": 15,
+      "both": 8
+    },
+    "manifest_sha256": "f7890b994f036ef755acd41d8c43ece4f77ffb92bc24f7ba4603438cb5816122",
+    "failures": [
+      "m0.30_re6000000_a10.12_x1.000_n120"
+    ],
+    "startup_warnings": 9,
+    "terminal_warnings": 4,
+    "executable_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea"
+  },
+  "sensitivity": [
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 4000000,
+      "trip": 0.045,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 6.574886503174657,
+      "CD_mape": 4.437305180105268
+    },
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 4000000,
+      "trip": 0.05,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 6.607715432656917,
+      "CD_mape": 4.486554044554379
+    },
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 4000000,
+      "trip": 0.055,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 6.65543533228469,
+      "CD_mape": 4.6820734346231
+    },
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 4000000,
+      "trip": 1.0,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 5.5038834467074835,
+      "CD_mape": 28.30079627910032
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 4000000,
+      "trip": 0.045,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 9.020269384708012,
+      "CD_mape": 1.9030443730461584
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 4000000,
+      "trip": 0.05,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 9.050576440761203,
+      "CD_mape": 1.860324950472627
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 4000000,
+      "trip": 0.055,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 9.085282968877742,
+      "CD_mape": 1.8162023295581988
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 4000000,
+      "trip": 1.0,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 7.472466755485782,
+      "CD_mape": 23.3030530067429
+    },
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 6000000,
+      "trip": 0.045,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 5.448211167375754,
+      "CD_mape": 6.1292042610199164
+    },
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 6000000,
+      "trip": 0.05,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 5.487821864216973,
+      "CD_mape": 6.341286355230466
+    },
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 6000000,
+      "trip": 0.055,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 5.539133125728461,
+      "CD_mape": 6.616278580797211
+    },
+    {
+      "solver": "NeuralFoil",
+      "reynolds": 6000000,
+      "trip": 1.0,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 4.421833504679256,
+      "CD_mape": 28.609512658299902
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 6000000,
+      "trip": 0.045,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 8.013133541724823,
+      "CD_mape": 3.076542649767496
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 6000000,
+      "trip": 0.05,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 8.048310759478357,
+      "CD_mape": 3.0310628945247693
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 6000000,
+      "trip": 0.055,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 8.079070040408387,
+      "CD_mape": 3.055565867397307
+    },
+    {
+      "solver": "XFOIL",
+      "reynolds": 6000000,
+      "trip": 1.0,
+      "angles": 5,
+      "failures": 0,
+      "CL_mape": 6.615310050414844,
+      "CD_mape": 24.239428884665777
+    }
+  ],
+  "challenge": {
+    "lift": 0.05,
+    "drag": 0.001
+  },
+  "blockers": [
+    "Pressure anomalies and grid dependence require investigation.",
+    "Grit, tunnel and transition equivalence have not been established.",
+    "Measurement, input and model uncertainty remain incomplete.",
+    "Independent review and acceptance of the intended use are outstanding."
+  ]
+}

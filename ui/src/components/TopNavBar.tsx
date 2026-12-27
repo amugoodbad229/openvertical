@@ -7,14 +7,13 @@ import {
   WifiOff,
 } from "@/lib/keyline";
 import { BrandMark } from "@/components/BrandMark";
-import { API_BASE, precisionLabel, providerModeShort } from "@/lib/studio";
-import type { AuthProviderOption, GpuSystemInfo, RunRecord } from "@/types/simulation";
+import { API_BASE, precisionLabel } from "@/lib/studio";
+import type { GpuSystemInfo, RunRecord } from "@/types/simulation";
 
 interface TopNavBarProps {
   studyLabel?: string;
   system: GpuSystemInfo | null;
   systemError: string | null;
-  provider: AuthProviderOption;
   onOpenProviders: () => void;
   verificationSummary: { total: number; passed: number; failed: number; status: string } | null;
   onOpenVerification: () => void;
@@ -27,7 +26,6 @@ export function TopNavBar({
   studyLabel = "ESC cooling duct",
   system,
   systemError,
-  provider,
   onOpenProviders,
   verificationSummary,
   onOpenVerification,
@@ -116,17 +114,10 @@ export function TopNavBar({
           type="button"
           onClick={onOpenProviders}
           className="flex h-8 items-center gap-2 rounded-md px-2.5 text-left transition-colors hover:bg-surface-2"
-          aria-label="Change provider"
-          title="Switch provider and credentials"
+          aria-label="Execution settings"
+          title="Configure execution and credentials"
         >
-          <span className="size-1.5 rounded-full" style={{ backgroundColor: provider.accent }} />
-          <span className="hidden flex-col leading-none sm:flex">
-            <span className="text-[9.5px] text-ink-4">Provider</span>
-            <span className="mt-1 text-[11.5px] font-medium text-ink-2">
-              {provider.shortLabel}
-              <span className="text-ink-4"> · {providerModeShort(provider.mode)}</span>
-            </span>
-          </span>
+          <span className="hidden text-[11.5px] font-medium text-ink-2 sm:inline">Settings</span>
           <ChevronDown className="size-3.5 text-ink-4" />
         </button>
 

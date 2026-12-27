@@ -100,7 +100,7 @@ export function GrilleStudy() {
           <img src={path + (figure === "Air speed" ? "velocity.png" : "cad.png")}
             alt={figure === "Air speed" ? "Midplane air speed through full-depth and half-depth openings on the same color scale"
               : "Isometric views of the full-depth and half-depth three-by-three grilles"}
-            className="w-full" />
+            className="ov-study-view block w-full" />
           <figcaption className="px-4 pb-3 text-xs text-ink-3">
             {figure === "Air speed"
               ? `One repeated cell, midplane view. Fixed ${report.inlet_m_s.toFixed(2)} m/s inlet and ${report.open_area_pct.toFixed(0)}% open area.`

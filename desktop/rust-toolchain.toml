@@ -1,0 +1,3 @@
+# Rune links with Microsoft's build tools on Windows; `rustup` picks the host's own build elsewhere.
+[toolchain]
+channel = "stable"

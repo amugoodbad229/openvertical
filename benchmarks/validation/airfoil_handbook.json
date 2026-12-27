@@ -1,0 +1,310 @@
+{
+  "standard": "NASA-STD-7009B",
+  "handbook": "NASA-HDBK-7009B",
+  "standard_url": "https://standards.nasa.gov/standard/NASA/NASA-STD-7009",
+  "handbook_url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-7009",
+  "status": "Preliminary evidence inventory. Recorded means that an artifact exists. No compliance decisions.",
+  "records": [
+    {
+      "section": "4.1.1.1",
+      "id": 40,
+      "subject": "Intended decision",
+      "status": "recorded",
+      "finding": "Investigate subsonic NACA 0012 section trends before selecting higher-fidelity tests."
+    },
+    {
+      "section": "4.1.1.2",
+      "id": 6,
+      "subject": "Decision consequences",
+      "status": "partial",
+      "finding": "An incorrect ranking can waste a test or discard a candidate. Project owner must classify criticality."
+    },
+    {
+      "section": "4.1.1.3",
+      "id": 41,
+      "subject": "Life-cycle plan",
+      "status": "partial",
+      "finding": "Reproduction and version checks are provided. Assign responsibility for configuration changes and retirement."
+    },
+    {
+      "section": "4.1.1.4",
+      "id": 42,
+      "subject": "Metrics",
+      "status": "recorded",
+      "finding": "Equation reduction, force drift, pressure flags, balance, mesh change and coefficient error."
+    },
+    {
+      "section": "4.1.1.5",
+      "id": 43,
+      "subject": "Decision boundaries",
+      "status": "partial",
+      "finding": "Provisional coefficient limits are fixed for Table XI. Approval and uncertainty margins are open."
+    },
+    {
+      "section": "4.1.1.6",
+      "id": 44,
+      "subject": "Special reporting needs",
+      "status": "recorded",
+      "finding": "Identify Reynolds and Mach numbers, transition input, dimensions, angle, solver and resolution."
+    },
+    {
+      "section": "4.1.1.7",
+      "id": 9,
+      "subject": "Review history",
+      "status": "open",
+      "finding": "An independent practitioner must record objections, dispositions and dates."
+    },
+    {
+      "section": "4.1.1.8",
+      "id": 51,
+      "subject": "Defect history",
+      "status": "partial",
+      "finding": "Old and revised campaigns retained. Pressure concentrations and response dependence remain unresolved."
+    },
+    {
+      "section": "4.2.1.1",
+      "id": 10,
+      "subject": "Tunnel reference",
+      "status": "partial",
+      "finding": "TM 4074 Tables X and XI. Check as-built profile, wall corrections and surface roughness."
+    },
+    {
+      "section": "4.2.1.2",
+      "id": 45,
+      "subject": "Retained files",
+      "status": "partial",
+      "finding": "Plans, local raw files and checksums exist. Establish controlled retention outside the working directory."
+    },
+    {
+      "section": "4.2.1.3",
+      "id": 46,
+      "subject": "Dimensions and axes",
+      "status": "recorded",
+      "finding": "Chord-normalized position, incidence in degrees, lift normal to and drag along freestream, unit reference area per span."
+    },
+    {
+      "section": "4.2.1.4",
+      "id": 11,
+      "subject": "Assumptions",
+      "status": "recorded",
+      "finding": "Steady two-dimensional section. The effect of real grit geometry is unresolved."
+    },
+    {
+      "section": "4.2.1.5",
+      "id": 12,
+      "subject": "Formulation",
+      "status": "partial",
+      "finding": "SU2, XFOIL and NeuralFoil version and settings recorded. Assess implementation and model-form limits separately."
+    },
+    {
+      "section": "4.2.1.6",
+      "id": 13,
+      "subject": "Applicability limits",
+      "status": "recorded",
+      "finding": "Use only the listed section, flow conditions and responses. No stall, finite-wing or transient inference."
+    },
+    {
+      "section": "4.2.1.7",
+      "id": 14,
+      "subject": "Permitted decisions",
+      "status": "open",
+      "finding": "No authorization for a design release or certification decision."
+    },
+    {
+      "section": "4.2.1.8",
+      "id": 48,
+      "subject": "Model capability",
+      "status": "partial",
+      "finding": "The development and panel tests support comparisons within the study. Formal capability review is pending."
+    },
+    {
+      "section": "4.2.1.9",
+      "id": 47,
+      "subject": "Operating instructions",
+      "status": "recorded",
+      "finding": "See the local replay procedure. Record deviations before interpreting new results."
+    },
+    {
+      "section": "4.2.3.1",
+      "id": 15,
+      "subject": "Implementation verification",
+      "status": "partial",
+      "finding": "Three-grid arithmetic benchmark, input and history checks. Independent solver order tests remain open."
+    },
+    {
+      "section": "4.2.3.2",
+      "id": 16,
+      "subject": "Verified range",
+      "status": "partial",
+      "finding": "Only the tested input and output checks are demonstrated. No solver-wide accuracy claim."
+    },
+    {
+      "section": "4.2.5.1",
+      "id": 17,
+      "subject": "Empirical comparisons",
+      "status": "partial",
+      "finding": "Two historical tunnel tables. Physical equivalence, uncertainty and independent acceptance remain open."
+    },
+    {
+      "section": "4.2.5.2",
+      "id": 18,
+      "subject": "Validated range",
+      "status": "open",
+      "finding": "No authorized prediction envelope. The points constrain further study only."
+    },
+    {
+      "section": "4.2.7.1",
+      "id": 19,
+      "subject": "Development uncertainty method",
+      "status": "partial",
+      "finding": "Grid and panel variation are diagnostics. A model-discrepancy method is needed."
+    },
+    {
+      "section": "4.2.7.2",
+      "id": 21,
+      "subject": "Development uncertainty sources",
+      "status": "partial",
+      "finding": "Transition, mesh, closure, geometry and measurement terms identified. Joint coverage is unknown."
+    },
+    {
+      "section": "4.3.1.1",
+      "id": 22,
+      "subject": "Requested application",
+      "status": "recorded",
+      "finding": "Subsonic section research and preliminary comparison of design alternatives."
+    },
+    {
+      "section": "4.3.1.2",
+      "id": 23,
+      "subject": "Suitability",
+      "status": "partial",
+      "finding": "Compare exploratory trends. Do not eliminate or select a design from these coefficients alone."
+    },
+    {
+      "section": "4.3.1.3",
+      "id": 24,
+      "subject": "Input traceability",
+      "status": "recorded",
+      "finding": "Table, block, test angle and source digest recorded. Original paper retained locally."
+    },
+    {
+      "section": "4.3.1.4",
+      "id": 25,
+      "subject": "Run rationale",
+      "status": "recorded",
+      "finding": "Use SU2 reference numerics, a thinner first spacing and separate trip-location experiments."
+    },
+    {
+      "section": "4.3.1.5",
+      "id": 26,
+      "subject": "Out-of-range warning",
+      "status": "recorded",
+      "finding": "No approved domain exists. Using these values for release can misstate margins."
+    },
+    {
+      "section": "4.3.1.6",
+      "id": 27,
+      "subject": "Solver diagnostics",
+      "status": "partial",
+      "finding": "Run logs, unsuccessful points and local pressure peaks retained. Resolve before release."
+    },
+    {
+      "section": "4.3.3.1",
+      "id": 28,
+      "subject": "Application uncertainty method",
+      "status": "partial",
+      "finding": "Assess mesh, trip and resolution sensitivity. Input distributions have not been established."
+    },
+    {
+      "section": "4.3.3.2",
+      "id": 29,
+      "subject": "Application uncertainty values",
+      "status": "open",
+      "finding": "No defensible joint experimental, input and numerical uncertainty interval."
+    },
+    {
+      "section": "4.3.5",
+      "id": 30,
+      "subject": "Sensitivity",
+      "status": "partial",
+      "finding": "Trip position, panel count and grid spacing varied. Further assess setup and closure changes."
+    },
+    {
+      "section": "4.3.6.1",
+      "id": 31,
+      "subject": "Result assessment",
+      "status": "partial",
+      "finding": "Per-response and per-condition tests available. Independent assessment remains outstanding."
+    },
+    {
+      "section": "4.3.6.2",
+      "id": 49,
+      "subject": "Decision risk",
+      "status": "partial",
+      "finding": "Systematic lift bias and drag sensitivity can change rankings. Require a second method and independent data."
+    },
+    {
+      "section": "4.3.8.1",
+      "id": 32,
+      "subject": "Failure disclosure",
+      "status": "recorded",
+      "finding": "The report shows missed criteria, incomplete coverage, warning counts and effects on use."
+    },
+    {
+      "section": "4.3.8.2",
+      "id": 33,
+      "subject": "Reported uncertainty",
+      "status": "open",
+      "finding": "No confidence interval supplied. Reported errors are point differences."
+    },
+    {
+      "section": "4.3.8.3",
+      "id": 34,
+      "subject": "Uncertainty derivation",
+      "status": "partial",
+      "finding": "The record defines absolute errors and spreads. No probabilistic assumptions have been approved."
+    },
+    {
+      "section": "4.3.8.4",
+      "id": 50,
+      "subject": "Capability report",
+      "status": "partial",
+      "finding": "Read development evidence separately from the specific design-screening exercise."
+    },
+    {
+      "section": "4.3.8.5",
+      "id": 35,
+      "subject": "Results report",
+      "status": "partial",
+      "finding": "Comparisons and limitations are visible in the review package. Independent sign-off is absent."
+    },
+    {
+      "section": "4.3.8.6",
+      "id": 36,
+      "subject": "Independent findings",
+      "status": "open",
+      "finding": "Attach dated findings, resolutions and dissent from the technical review."
+    },
+    {
+      "section": "4.3.8.7",
+      "id": 37,
+      "subject": "Personnel competence",
+      "status": "open",
+      "finding": "The responsible organization must establish operator and reviewer competence."
+    },
+    {
+      "section": "4.3.8.8",
+      "id": 38,
+      "subject": "Record delivery",
+      "status": "partial",
+      "finding": "The local package links run data. A controlled delivery and retention process remains open."
+    },
+    {
+      "section": "4.3.8.9",
+      "id": 39,
+      "subject": "Residual risk acceptance",
+      "status": "open",
+      "finding": "The designated authority has made no acceptance decision."
+    }
+  ]
+}

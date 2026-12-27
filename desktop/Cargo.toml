@@ -1,0 +1,146 @@
+[package]
+name = "openvertical"
+version = "0.1.0"
+edition = "2024"
+description = "OpenVertical desktop app: design, simulate and verify hardware goals"
+publish = false
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1" }
+rune-http = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1" }
+rune-jpeg = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1", features = ["markdown"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+# Rune frees layout slots at rest without rebuilding the paint order that points at them, and then panics.
+# The copy keeps them until the next commit, which does rebuild it. Drop it once Rune is fixed.
+[patch."https://github.com/anomalyco/rune"]
+rune-layout = { path = "patches/rune-layout" }
+
+[profile.dev]
+opt-level = 1 # the 3D view is drawn by this crate
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+strip = true
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+wry = { version = "0.58", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+rune-update = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1", default-features = false, features = ["win-install"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+# `rune bundle` reads this. The service travels with the app, and so does uv (`--resource`, see docs/engineering-setup.md), which fetches the rest on the first start.
+[package.metadata.rune.bundle]
+name = "OpenVertical"
+id = "com.openvertical.desktop"
+publisher = "CN=OpenVertical"
+icon = "assets/icon.png"
+category = "public.app-category.developer-tools"
+resources = [
+    "../pyproject.toml:service/pyproject.toml",
+    "../uv.lock:service/uv.lock",
+    "../LICENSE:licenses/LICENSE.txt",
+    "../THIRD_PARTY_NOTICES.md:licenses/THIRD_PARTY_NOTICES.md",
+    "../ui/KEYLINE-LICENSE.txt:licenses/KEYLINE-LICENSE.txt",
+    "../ui/BLOUB-LICENSE.txt:licenses/BLOUB-LICENSE.txt",
+    "assets/RUNE-LICENSE:licenses/RUNE-LICENSE.txt",
+    "assets/GEIST-LICENSE:licenses/GEIST-LICENSE.txt",
+    "assets/UV-LICENSE:licenses/UV-LICENSE.txt",
+    "../backend/pyproject.toml:service/backend/pyproject.toml",
+    "../backend/__init__.py:service/backend/__init__.py",
+    "../backend/server.py:service/backend/server.py",
+    "../backend/goal_runs.py:service/backend/goal_runs.py",
+    "../backend/search.py:service/backend/search.py",
+    "../backend/agents.py:service/backend/agents.py",
+    "../backend/hardware.py:service/backend/hardware.py",
+    "../backend/motions.py:service/backend/motions.py",
+    "../backend/updates.py:service/backend/updates.py",
+    "../backend/usage.py:service/backend/usage.py",
+    "../backend/evolve.py:service/backend/evolve.py",
+    "../backend/toolbox.py:service/backend/toolbox.py",
+    "../backend/toolbox.json:service/backend/toolbox.json",
+    "../backend/gpu_dispatcher.py:service/backend/gpu_dispatcher.py",
+    "../backend/orchestrator.py:service/backend/orchestrator.py",
+    "../backend/providers.py:service/backend/providers.py",
+    "../backend/validation_suite.py:service/backend/validation_suite.py",
+    "../backend/validation_evidence.py:service/backend/validation_evidence.py",
+    "../backend/airfoil_qualification.py:service/backend/airfoil_qualification.py",
+    "../backend/airfoil_followup.py:service/backend/airfoil_followup.py",
+    "../benchmarks/validation/archive.json:service/benchmarks/validation/archive.json",
+    "../benchmarks/validation/ladson.json:service/benchmarks/validation/ladson.json",
+    "../benchmarks/validation/ladson_review.json:service/benchmarks/validation/ladson_review.json",
+    "../benchmarks/validation/su2_review.json:service/benchmarks/validation/su2_review.json",
+    "../benchmarks/validation/checksums.json:service/benchmarks/validation/checksums.json",
+    "../benchmarks/validation/airfoil_review.json:service/benchmarks/validation/airfoil_review.json",
+    "../benchmarks/validation/airfoil_handbook.json:service/benchmarks/validation/airfoil_handbook.json",
+    "../benchmarks/validation/airfoil_development.json:service/benchmarks/validation/airfoil_development.json",
+    "../benchmarks/validation/airfoil_challenge.json:service/benchmarks/validation/airfoil_challenge.json",
+    "../benchmarks/validation/trip_sensitivity.json:service/benchmarks/validation/trip_sensitivity.json",
+    "../benchmarks/validation/airfoil_low_mach.json:service/benchmarks/validation/airfoil_low_mach.json",
+    "../benchmarks/validation/airfoil_transfer.json:service/benchmarks/validation/airfoil_transfer.json",
+    "../benchmarks/validation/airfoil_tmr.json:service/benchmarks/validation/airfoil_tmr.json",
+    "../benchmarks/validation/airfoil_uncertainty.json:service/benchmarks/validation/airfoil_uncertainty.json",
+    "../benchmarks/validation/airfoil_followup_handbook.json:service/benchmarks/validation/airfoil_followup_handbook.json",
+    "../benchmarks/validation/airfoil_followup.json:service/benchmarks/validation/airfoil_followup.json",
+    "../backend/agent_kit/guard.py:service/backend/agent_kit/guard.py",
+    "../backend/agent_kit/guard.ts:service/backend/agent_kit/guard.ts",
+    "../backend/agent_kit/ovplot.py:service/backend/agent_kit/ovplot.py",
+    "../backend/agent_kit/ovfem.py:service/backend/agent_kit/ovfem.py",
+    "../backend/agent_kit/ovfcm.py:service/backend/agent_kit/ovfcm.py",
+    "../backend/agent_kit/ovmesh3d.py:service/backend/agent_kit/ovmesh3d.py",
+    "../backend/agent_kit/ovrans_kernels.py:service/backend/agent_kit/ovrans_kernels.py",
+    "../backend/agent_kit/ovrans.py:service/backend/agent_kit/ovrans.py",
+    "../backend/agent_kit/ovem.py:service/backend/agent_kit/ovem.py",
+    "../backend/agent_kit/ovmag.py:service/backend/agent_kit/ovmag.py",
+    "../backend/agent_kit/ovbob.py:service/backend/agent_kit/ovbob.py",
+    "../backend/agent_kit/ovspice.py:service/backend/agent_kit/ovspice.py",
+    "../backend/agent_kit/ovshape.py:service/backend/agent_kit/ovshape.py",
+    "../backend/agent_kit/ovmotion.py:service/backend/agent_kit/ovmotion.py",
+    "../backend/agent_kit/ovperson.py:service/backend/agent_kit/ovperson.py",
+    "../backend/agent_kit/ovrobots.py:service/backend/agent_kit/ovrobots.py",
+    "../backend/agent_kit/ovparts.py:service/backend/agent_kit/ovparts.py",
+    "../backend/agent_kit/ovtouch.py:service/backend/agent_kit/ovtouch.py",
+    "../backend/agent_kit/ovgrains.py:service/backend/agent_kit/ovgrains.py",
+    "../backend/agent_kit/ovfield.py:service/backend/agent_kit/ovfield.py",
+    "../backend/agent_kit/ovflow.py:service/backend/agent_kit/ovflow.py",
+    "../backend/agent_kit/ovflow_gpu.py:service/backend/agent_kit/ovflow_gpu.py",
+    "../backend/agent_kit/ovpipeline.py:service/backend/agent_kit/ovpipeline.py",
+    "../backend/agent_kit/ovfoam.py:service/backend/agent_kit/ovfoam.py",
+    "../backend/agent_kit/ovaero.py:service/backend/agent_kit/ovaero.py",
+    "../backend/agent_kit/ovair.py:service/backend/agent_kit/ovair.py",
+    "../backend/agent_kit/ovxlb.py:service/backend/agent_kit/ovxlb.py",
+    "../backend/agent_kit/ovpyfr.py:service/backend/agent_kit/ovpyfr.py",
+    "../backend/agent_kit/ovevolve.py:service/backend/agent_kit/ovevolve.py",
+    "../backend/agent_kit/skills/aero-eddies/SKILL.md:service/backend/agent_kit/skills/aero-eddies/SKILL.md",
+    "../backend/agent_kit/skills/aero-fast/SKILL.md:service/backend/agent_kit/skills/aero-fast/SKILL.md",
+    "../backend/agent_kit/skills/aero-ground/SKILL.md:service/backend/agent_kit/skills/aero-ground/SKILL.md",
+    "../backend/agent_kit/skills/aero-moving/SKILL.md:service/backend/agent_kit/skills/aero-moving/SKILL.md",
+    "../backend/agent_kit/skills/aero-particles/SKILL.md:service/backend/agent_kit/skills/aero-particles/SKILL.md",
+    "../backend/agent_kit/skills/aero-rotor/SKILL.md:service/backend/agent_kit/skills/aero-rotor/SKILL.md",
+    "../backend/agent_kit/skills/aero-study/SKILL.md:service/backend/agent_kit/skills/aero-study/SKILL.md",
+    "../backend/agent_kit/skills/evolve-solver/SKILL.md:service/backend/agent_kit/skills/evolve-solver/SKILL.md",
+    "../backend/agent_kit/skills/kelvin-emc/scripts/returnpath.py:service/backend/agent_kit/skills/kelvin-emc/scripts/returnpath.py",
+    "../backend/agent_kit/skills/kelvin-emc/SKILL.md:service/backend/agent_kit/skills/kelvin-emc/SKILL.md",
+    "../backend/agent_kit/skills/kelvin-fabrication/SKILL.md:service/backend/agent_kit/skills/kelvin-fabrication/SKILL.md",
+    "../backend/agent_kit/skills/kelvin-layout/scripts/rules.py:service/backend/agent_kit/skills/kelvin-layout/scripts/rules.py",
+    "../backend/agent_kit/skills/kelvin-layout/SKILL.md:service/backend/agent_kit/skills/kelvin-layout/SKILL.md",
+    "../backend/agent_kit/skills/kelvin-power/SKILL.md:service/backend/agent_kit/skills/kelvin-power/SKILL.md",
+    "../backend/agent_kit/skills/kelvin-review/SKILL.md:service/backend/agent_kit/skills/kelvin-review/SKILL.md",
+    "../backend/agent_kit/skills/kelvin-schematic/SKILL.md:service/backend/agent_kit/skills/kelvin-schematic/SKILL.md",
+    "../backend/agent_kit/skills/opentac-build/SKILL.md:service/backend/agent_kit/skills/opentac-build/SKILL.md",
+    "../backend/agent_kit/skills/opentac-design/SKILL.md:service/backend/agent_kit/skills/opentac-design/SKILL.md",
+    "../backend/agent_kit/skills/opentac-review/SKILL.md:service/backend/agent_kit/skills/opentac-review/SKILL.md",
+    "../backend/agent_kit/skills/opentac-simulate/SKILL.md:service/backend/agent_kit/skills/opentac-simulate/SKILL.md",
+    "../backend/agent_kit/board/board.kicad_pro:service/backend/agent_kit/board/board.kicad_pro",
+    "../backend/agent_kit/board/board.kicad_sch:service/backend/agent_kit/board/board.kicad_sch",
+    "../backend/agent_kit/board/board.kicad_pcb:service/backend/agent_kit/board/board.kicad_pcb",
+]

@@ -1,0 +1,310 @@
+{
+  "standard": "NASA-STD-7009B",
+  "handbook": "NASA-HDBK-7009B",
+  "standard_url": "https://standards.nasa.gov/standard/NASA/NASA-STD-7009",
+  "handbook_url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-7009",
+  "status": "Phase 3 follow-up evidence inventory. Recorded means an artifact exists and is hash-verified. No compliance or certification decision is granted.",
+  "records": [
+    {
+      "section": "4.1.1.1",
+      "id": 40,
+      "subject": "Intended decision",
+      "status": "recorded",
+      "finding": "Investigate subsonic NACA 0012 section trends and numerical/facility sensitivities before selecting higher-fidelity tests."
+    },
+    {
+      "section": "4.1.1.2",
+      "id": 6,
+      "subject": "Decision consequences",
+      "status": "partial",
+      "finding": "An incorrect ranking can waste a test or discard a candidate. Project owner must classify criticality."
+    },
+    {
+      "section": "4.1.1.3",
+      "id": 41,
+      "subject": "Life-cycle plan",
+      "status": "partial",
+      "finding": "Deterministic replay, SHA-256 checksums, and immutable phase records are provided. Assign responsibility for configuration control and retirement."
+    },
+    {
+      "section": "4.1.1.4",
+      "id": 42,
+      "subject": "Metrics",
+      "status": "recorded",
+      "finding": "Five-equation residual reduction, force stationarity, y+, mass balance, static-to-total pressure screen, three-grid GCI, surface Cp MAE/RMSE, and coefficient error."
+    },
+    {
+      "section": "4.1.1.5",
+      "id": 43,
+      "subject": "Decision boundaries",
+      "status": "partial",
+      "finding": "Provisional numerical and screening limits are frozen without relaxation. Authority approval and full uncertainty margins remain open."
+    },
+    {
+      "section": "4.1.1.6",
+      "id": 44,
+      "subject": "Special reporting needs",
+      "status": "recorded",
+      "finding": "Identify Reynolds and Mach numbers, farfield extent, transition input, dimensions, angle, solver recipe, resolution, and out-of-facility transfer limits."
+    },
+    {
+      "section": "4.1.1.7",
+      "id": 9,
+      "subject": "Review history",
+      "status": "open",
+      "finding": "An independent practitioner must record objections, dispositions, and dates."
+    },
+    {
+      "section": "4.1.1.8",
+      "id": 51,
+      "subject": "Defect history",
+      "status": "partial",
+      "finding": "Pressure overshoots resolved (0/15 above p0) and 10.12 deg CFL=5000 limit cycle fixed via CFL=1000 + FGMRES 30. Drag GCI > 1.5% at 4/5 angles and slow symmetric alpha=0 SA-neg residual decay remain retained and open."
+    },
+    {
+      "section": "4.2.1.1",
+      "id": 10,
+      "subject": "Tunnel reference",
+      "status": "partial",
+      "finding": "NASA TM 4074 Tables X-XIV (including 10 zero-alpha repeat pairs, cross-grit drag, and pp. 2-3 instrumentation accuracy) plus archived NASA TMR 2DN00 and Gregory & O'Reilly (1970) datasets. 1975 LTPT freestream turbulence and as-built roughness remain unrecorded."
+    },
+    {
+      "section": "4.2.1.2",
+      "id": 45,
+      "subject": "Retained files",
+      "status": "partial",
+      "finding": "Plans, archived NASA TMR primary files, local raw solver outputs, and SHA-256 manifests exist. Establish controlled retention outside the working directory."
+    },
+    {
+      "section": "4.2.1.3",
+      "id": 46,
+      "subject": "Dimensions and axes",
+      "status": "recorded",
+      "finding": "Chord-normalized position, incidence in degrees, lift normal to and drag along freestream, unit reference area per span, closed TMR trailing-edge scaling."
+    },
+    {
+      "section": "4.2.1.4",
+      "id": 11,
+      "subject": "Assumptions",
+      "status": "recorded",
+      "finding": "Steady 2D section without tunnel sidewalls or discrete carborundum grit geometry; empirical lift scaling is proven facility-specific and not a universal physics model."
+    },
+    {
+      "section": "4.2.1.5",
+      "id": 12,
+      "subject": "Formulation",
+      "status": "partial",
+      "finding": "SU2 8.6.0 SA-neg (low-Mach Roe preconditioning, MUSCL kappa=0.75, CFL<=1000), XFOIL 6.99, and NeuralFoil settings recorded. Model-form closure error remains separate."
+    },
+    {
+      "section": "4.2.1.6",
+      "id": 13,
+      "subject": "Applicability limits",
+      "status": "recorded",
+      "finding": "Restricted to attached subsonic NACA 0012 section screening at listed Re/M. No stall, transonic, finite-wing, or transient inference."
+    },
+    {
+      "section": "4.2.1.7",
+      "id": 14,
+      "subject": "Permitted decisions",
+      "status": "open",
+      "finding": "No authorization for a design release or industrial certification decision."
+    },
+    {
+      "section": "4.2.1.8",
+      "id": 48,
+      "subject": "Model capability",
+      "status": "partial",
+      "finding": "15/15 converged low-Mach SU2 runs, 5/5 lift GCI passes, NASA TMR alpha=10 code-to-code agreement, and 65-point XFOIL transfer plus NPL falsification constrain capability. Formal review is pending."
+    },
+    {
+      "section": "4.2.1.9",
+      "id": 47,
+      "subject": "Operating instructions",
+      "status": "recorded",
+      "finding": "Exact replay and fresh-run commands recorded in benchmarks/validation/README.md. Record deviations before interpreting new runs."
+    },
+    {
+      "section": "4.2.3.1",
+      "id": 15,
+      "subject": "Implementation verification",
+      "status": "partial",
+      "finding": "Three-grid GCI arithmetic checks plus NASA Langley TMR 2DN00 7-code benchmark at M=0.15, Re=6M, 500c (alpha=10 fine CL=1.0945 inside 1.0891-1.1000 spread, +0.33% vs Diskin et al.). Formal MMS solver-order verification remains open."
+    },
+    {
+      "section": "4.2.3.2",
+      "id": 16,
+      "subject": "Verified range",
+      "status": "partial",
+      "finding": "Demonstrated across attached subsonic NACA 0012 conditions (M=0.15-0.30, Re=2.88M-6M) on tested C-grids. No solver-wide accuracy claim."
+    },
+    {
+      "section": "4.2.5.1",
+      "id": 17,
+      "subject": "Empirical comparisons",
+      "status": "partial",
+      "finding": "Covers Ladson Tables X-XIV (15 SU2 + 65 XFOIL conditions) and Gregory & O'Reilly NPL surface Cp(x/c) and out-of-facility CL falsification. Physical grit equivalence and independent acceptance remain open."
+    },
+    {
+      "section": "4.2.5.2",
+      "id": 18,
+      "subject": "Validated range",
+      "status": "open",
+      "finding": "No authorized prediction envelope. Results constrain research and preliminary screening only."
+    },
+    {
+      "section": "4.2.7.1",
+      "id": 19,
+      "subject": "Development uncertainty method",
+      "status": "partial",
+      "finding": "Partial ASME V&V 20 / NASA-HDBK-7009 RSS decomposition implemented across GCI, iterative range, farfield truncation, repeatability, transducer accuracy, and cross-grit spread. Full model-discrepancy calibration remains open."
+    },
+    {
+      "section": "4.2.7.2",
+      "id": 21,
+      "subject": "Development uncertainty sources",
+      "status": "partial",
+      "finding": "Quantified numerical, farfield, grit, and repeatability terms itemized alongside unquantified non-zero-alpha bias, 1975 LTPT turbulence intensity, and 3D sidewall interference."
+    },
+    {
+      "section": "4.3.1.1",
+      "id": 22,
+      "subject": "Requested application",
+      "status": "recorded",
+      "finding": "Subsonic airfoil research and preliminary screening of design alternatives."
+    },
+    {
+      "section": "4.3.1.2",
+      "id": 23,
+      "subject": "Suitability",
+      "status": "partial",
+      "finding": "Suitable for comparative screening with explicit uncertainty caveats; do not eliminate or release flight/industrial hardware from these coefficients alone."
+    },
+    {
+      "section": "4.3.1.3",
+      "id": 24,
+      "subject": "Input traceability",
+      "status": "recorded",
+      "finding": "Table, block, test angle, grit size, archived NASA TMR files, and source SHA-256 digests recorded and verified at replay."
+    },
+    {
+      "section": "4.3.1.4",
+      "id": 25,
+      "subject": "Run rationale",
+      "status": "recorded",
+      "finding": "Low-Mach Roe preconditioning removes leading-edge p/p0 overshoots; CFL<=1000 with FGMRES 30 removes high-alpha limit cycles; 500c TMR and NPL tests separate discretization from facility bias."
+    },
+    {
+      "section": "4.3.1.5",
+      "id": 26,
+      "subject": "Out-of-range warning",
+      "status": "recorded",
+      "finding": "No approved release domain exists; empirical Ladson lift scaling degraded NPL accuracy and must not be extrapolated outside LTPT."
+    },
+    {
+      "section": "4.3.1.6",
+      "id": 27,
+      "subject": "Solver diagnostics",
+      "status": "recorded",
+      "finding": "All 15 low-Mach SU2 runs pass all 6 numerical gates with 0/15 pressure flags; all 151 transfer XFOIL runs converge; TMR symmetric alpha=0 residual behavior retained transparently."
+    },
+    {
+      "section": "4.3.3.1",
+      "id": 28,
+      "subject": "Application uncertainty method",
+      "status": "partial",
+      "finding": "Deterministic partial RSS decomposition and deterministic sensitivity bounds implemented. Joint probability distributions for unquantified tunnel biases are not established."
+    },
+    {
+      "section": "4.3.3.2",
+      "id": 29,
+      "subject": "Application uncertainty values",
+      "status": "open",
+      "finding": "No complete statistical confidence interval; partial RSS values omit unquantified experimental bias and 3D sidewall interference."
+    },
+    {
+      "section": "4.3.5",
+      "id": 30,
+      "subject": "Sensitivity",
+      "status": "recorded",
+      "finding": "Quantified 3-grid mesh spacing at all 5 angles, 40c-vs-500c farfield truncation (-0.22% CL, +4.08% CD), No. 80/120/180 grit drag spread (up to 9.7%), panel resolution, and out-of-facility transfer."
+    },
+    {
+      "section": "4.3.6.1",
+      "id": 31,
+      "subject": "Result assessment",
+      "status": "partial",
+      "finding": "Per-response, per-angle, and surface Cp checks recomputed from raw files. Independent technical assessment remains outstanding."
+    },
+    {
+      "section": "4.3.6.2",
+      "id": 49,
+      "subject": "Decision risk",
+      "status": "partial",
+      "finding": "Drag GCI exceeds 1.5% above 2.06 deg and grit spread reaches 0.00130 at 10.1 deg; require finer wake grids, independent verification, and tunnel testing before hardware selection."
+    },
+    {
+      "section": "4.3.8.1",
+      "id": 32,
+      "subject": "Failure disclosure",
+      "status": "recorded",
+      "finding": "Report explicitly discloses missed drag GCI criteria (4/5), two high-angle XFOIL drag misses, NPL calibration failure, and symmetric alpha=0 TMR residual limits."
+    },
+    {
+      "section": "4.3.8.2",
+      "id": 33,
+      "subject": "Reported uncertainty",
+      "status": "open",
+      "finding": "No statistical confidence interval supplied; partial RSS terms and unquantified sources are reported separately."
+    },
+    {
+      "section": "4.3.8.3",
+      "id": 34,
+      "subject": "Uncertainty derivation",
+      "status": "recorded",
+      "finding": "Reproducible partial ASME V&V 20 / NASA-HDBK-7009 RSS derivation implemented in backend/airfoil_followup.py from archived primary data without fabricated probabilistic assumptions."
+    },
+    {
+      "section": "4.3.8.4",
+      "id": 50,
+      "subject": "Capability report",
+      "status": "partial",
+      "finding": "Code verification (NASA TMR 2DN00), development mesh studies, within-facility transfer, and out-of-facility falsification are reported in separate sections."
+    },
+    {
+      "section": "4.3.8.5",
+      "id": 35,
+      "subject": "Results report",
+      "status": "partial",
+      "finding": "Machine-readable JSON, rendered Markdown, and replayable evidence package link every table to raw solver histories. Independent sign-off is absent."
+    },
+    {
+      "section": "4.3.8.6",
+      "id": 36,
+      "subject": "Independent findings",
+      "status": "open",
+      "finding": "Attach dated findings, resolutions, and dissent from an independent technical reviewer."
+    },
+    {
+      "section": "4.3.8.7",
+      "id": 37,
+      "subject": "Personnel competence",
+      "status": "open",
+      "finding": "The responsible organization must establish operator and reviewer competence."
+    },
+    {
+      "section": "4.3.8.8",
+      "id": 38,
+      "subject": "Record delivery",
+      "status": "partial",
+      "finding": "Reproducible ZIP archive and SHA-256 checksums verify local integrity. A controlled external configuration-management archive remains open."
+    },
+    {
+      "section": "4.3.8.9",
+      "id": 39,
+      "subject": "Residual risk acceptance",
+      "status": "open",
+      "finding": "The designated authority has made no acceptance decision."
+    }
+  ]
+}

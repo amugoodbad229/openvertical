@@ -5,5 +5,7 @@ Open **Rigid Contact**. A sphere and a block are dropped from the same starting 
 The [trace and receipt](summary.json) record the sphere and block settling to the expected dimensions (0.12 m and 0.10 m), with five peak contact points and zero measured final speed. This replaces the active Panda tab; the latter is archival.
 
 ```sh
-uv run --no-project --python 3.12 --with 'newton==1.5.1' --with 'warp-lang==1.20.1' python -m backend.studies.newton_contact
+uv run --locked --project envs/newton-contact --python 3.12 python -m backend.studies.newton_contact
 ```
+
+The engineering verification suite runs the same benchmark in a temporary output directory, so verification does not overwrite the bundled replay.

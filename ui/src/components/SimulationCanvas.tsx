@@ -450,7 +450,7 @@ export function SimulationCanvas({
         <span className="ov-num">{sorted.length} runs</span>
         <span className="h-3 w-px bg-line" />
         <span>
-          {mode === "gpu" ? "WebGPU" : mode === "dom" ? "DOM fallback" : "Starting canvas"}
+          {mode === "gpu" ? "Accelerated view" : mode === "dom" ? "Standard view" : "Opening workbench"}
         </span>
         <span className="ov-num text-ink-4">
           {stats ? stats.frameMs.toFixed(1) + " ms" : "—"}

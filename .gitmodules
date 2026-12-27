@@ -1,0 +1,6 @@
+[submodule "skills/cad-mechanical"]
+	path = skills/cad-mechanical
+	url = https://github.com/BaratiLab/mechanical-engineering-skills
+[submodule "skills/ecad-pcb"]
+	path = skills/ecad-pcb
+	url = https://github.com/aklofas/kicad-happy

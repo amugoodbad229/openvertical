@@ -118,3 +118,21 @@ media/demo/go1_test.png
 media/demo/panda_test.png
 runs/panda_study/frames/
 runs/panda_study/torque_trace.npz
+# Reference clones, like vendor/
+n8n/
+werk/
+
+# Rust build artifacts for native solvers and desktop app
+solvers/*/target/
+desktop/target/
+
+# Copyrighted / paywalled reference PDFs and local solver scratch runs
+benchmarks/papers_50/
+benchmarks/papers_paywalled/
+runs/ovflow_gpu_*/
+runs/gpu_cfd_refs/
+
+# Large local video renders (public master hosted on GitHub Releases) and retired external plot
+media/launch/cinetic_2026/*.mp4
+media/*.mp4
+media/bracket_mesh_control_3x3.png

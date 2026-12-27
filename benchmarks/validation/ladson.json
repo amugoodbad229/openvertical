@@ -1,0 +1,29 @@
+{
+  "id": "ladson-tm4074-x",
+  "source": "C. L. Ladson, NASA TM 4074 (1988), Table X, printed p. 20, PDF p. 22, second block",
+  "url": "https://ntrs.nasa.gov/citations/19880019495",
+  "pdf_sha256": "8e466706cbdf54b3c778ea2b089c4f52d87686bf7f6b1bd10d224b42c2d06902",
+  "geometry": "NACA 0012",
+  "mach": 0.30,
+  "reynolds": 6000000,
+  "experiment": "Fixed transition with No. 80 grit",
+  "simulation": "Closed trailing edge, fully turbulent SA-neg, no grit or tunnel walls",
+  "scope": "Diagnostic comparison only. Transition and tunnel equivalence unverified. No per-point uncertainty budget.",
+  "points": [
+    {"alpha_deg": 2.06, "lift": 0.2285, "drag": 0.00828},
+    {"alpha_deg": 4.02, "lift": 0.4527, "drag": 0.00832},
+    {"alpha_deg": 6.14, "lift": 0.6895, "drag": 0.00913},
+    {"alpha_deg": 8.11, "lift": 0.9065, "drag": 0.01060},
+    {"alpha_deg": 10.12, "lift": 1.1231, "drag": 0.01420}
+  ],
+  "grids": [
+    {"n_side": 65, "n_wake": 24, "nj": 48, "dy_wall": 0.000003375},
+    {"n_side": 97, "n_wake": 36, "nj": 72, "dy_wall": 0.00000225},
+    {"n_side": 145, "n_wake": 54, "nj": 108, "dy_wall": 0.0000015}
+  ],
+  "iterations": 25000,
+  "residual_max": 0.0001,
+  "window_samples": 10,
+  "drift_pct_per_100": 0.2,
+  "gci_limit_pct": 1.5
+}

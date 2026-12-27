@@ -1,61 +1,49 @@
 import math
-import shutil
-import subprocess
 from typing import Dict, List
+
+from backend import hardware
 
 
 def detect_gpu_hardware() -> Dict:
-    """Queries nvidia-smi to size coarse/medium/fine h-refinement DOF budgets and precision."""
-    if not shutil.which("nvidia-smi"):
+    """Detects primary GPU across NVIDIA, AMD, Intel and Apple Silicon to size h-refinement DOF budgets and precision."""
+    m = hardware.detect()
+    gpu = m["gpu"]
+    if not gpu["found"]:
         return {
+            "os": m["os"]["short"],
+            "cpu": m["cpu"]["summary"],
+            "ram_gb": m["ram"]["gb"],
             "gpu_name": "CPU Fallback Mode",
+            "gpu_vendor": "none",
+            "backend": "CPU",
             "vram_total_gb": 0.0,
             "vram_free_gb": 0.0,
             "discretization_levels": ["coarse", "medium", "fine"],
             "dof_schedule": [250_000, 750_000, 1_500_000],
             "precision": "fp32",
         }
-    try:
-        out = (
-            subprocess.check_output(
-                [
-                    "nvidia-smi",
-                    "--query-gpu=name,memory.total,memory.free",
-                    "--format=csv,noheader,nounits",
-                ],
-                text=True,
-            )
-            .strip()
-            .splitlines()[0]
-        )
-        name, total_mb, free_mb = [x.strip() for x in out.split(",")]
-        total_gb = round(int(total_mb) / 1024.0, 1)
-        free_gb = round(int(free_mb) / 1024.0, 1)
+    total_gb = float(gpu["vram_gb"])
+    free_gb = float(gpu["vram_free_gb"])
+    if free_gb >= 20.0:
+        schedule, prec = [2_000_000, 5_000_000, 10_000_000], "fp32"
+    elif free_gb >= 6.5:
+        schedule, prec = [1_000_000, 4_000_000, 6_500_000], "fp16_mixed"
+    else:
+        schedule, prec = [500_000, 1_500_000, 3_000_000], "fp16_mixed"
 
-        if free_gb >= 20.0:
-            schedule, prec = [2_000_000, 5_000_000, 10_000_000], "fp32"
-        elif free_gb >= 6.5:
-            schedule, prec = [1_000_000, 4_000_000, 6_500_000], "fp16_mixed"
-        else:
-            schedule, prec = [500_000, 1_500_000, 3_000_000], "fp16_mixed"
-
-        return {
-            "gpu_name": name,
-            "vram_total_gb": total_gb,
-            "vram_free_gb": free_gb,
-            "discretization_levels": ["coarse", "medium", "fine"],
-            "dof_schedule": schedule,
-            "precision": prec,
-        }
-    except Exception:
-        return {
-            "gpu_name": "GPU Query Failed (Safe Mode)",
-            "vram_total_gb": 0.0,
-            "vram_free_gb": 0.0,
-            "discretization_levels": ["coarse", "medium", "fine"],
-            "dof_schedule": [500_000, 1_500_000, 3_000_000],
-            "precision": "fp16_mixed",
-        }
+    return {
+        "os": m["os"]["short"],
+        "cpu": m["cpu"]["summary"],
+        "ram_gb": m["ram"]["gb"],
+        "gpu_name": gpu["model"],
+        "gpu_vendor": gpu["vendor"],
+        "backend": gpu["backend"],
+        "vram_total_gb": total_gb,
+        "vram_free_gb": free_gb,
+        "discretization_levels": ["coarse", "medium", "fine"],
+        "dof_schedule": schedule,
+        "precision": prec,
+    }
 
 
 def compute_gci(

@@ -1,0 +1,83 @@
+{
+  "topology": "two independent series-R/shunt-C low-pass channels with a common ground",
+  "ports": {
+    "J1": [
+      "IN_A",
+      "GND",
+      "IN_B"
+    ],
+    "J2": [
+      "OUT_A",
+      "GND",
+      "OUT_B"
+    ]
+  },
+  "branches": [
+    {
+      "in": "IN_A",
+      "r": "R1",
+      "out": "OUT_A",
+      "c": "C1",
+      "reference": "GND"
+    },
+    {
+      "in": "IN_B",
+      "r": "R2",
+      "out": "OUT_B",
+      "c": "C2",
+      "reference": "GND"
+    }
+  ],
+  "parts": [
+    {
+      "ref": "J1",
+      "value": "Signal input",
+      "pads": [
+        "IN_A",
+        "GND",
+        "IN_B"
+      ]
+    },
+    {
+      "ref": "R1",
+      "value": "1k",
+      "pads": [
+        "IN_A",
+        "OUT_A"
+      ]
+    },
+    {
+      "ref": "R2",
+      "value": "1k",
+      "pads": [
+        "IN_B",
+        "OUT_B"
+      ]
+    },
+    {
+      "ref": "C1",
+      "value": "100n",
+      "pads": [
+        "OUT_A",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C2",
+      "value": "100n",
+      "pads": [
+        "OUT_B",
+        "GND"
+      ]
+    },
+    {
+      "ref": "J2",
+      "value": "Filtered output",
+      "pads": [
+        "OUT_A",
+        "GND",
+        "OUT_B"
+      ]
+    }
+  ]
+}

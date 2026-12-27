@@ -2071,10 +2071,21 @@ def execute_mission(
         }
         for spec in run_specs
     ]
-    # STRING uses the CPU and independent artifacts; do not queue it behind Warp.
+    # This worker has independent inputs and can overlap the GPU solve.
+    def check_vibration():
+        emit({"type": "task", "id": "string_world", "status": "running"})
+        try:
+            result = run_string_world_worker()
+        except Exception:
+            emit({"type": "task", "id": "string_world", "status": "failed"})
+            raise
+        emit({"type": "task", "id": "string_world", "status": "completed"})
+        return result
+
     with ThreadPoolExecutor(max_workers=2) as pool:
-        string_job = pool.submit(run_string_world_worker)
+        string_job = pool.submit(check_vibration)
         warp_results = run_warp_physics_worker(warp_jobs, plan["cells_per_fin"])
+        emit({"type": "task", "id": "warp_physics", "status": "completed"})
         stage("string_world", "Checking STRING evidence and preparing candidate checks", progress=74)
         string_result = string_job.result()
 

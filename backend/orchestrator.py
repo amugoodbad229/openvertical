@@ -22,6 +22,37 @@ _MISSIONS: Dict[str, Dict[str, Any]] = {}
 _ORDER: List[str] = []
 _ACTIVE_ID: Optional[str] = None
 
+# Foreground stages are reported by the pipeline; vibration has its own
+# worker events because it can overlap the structural/thermal stage.
+PROCEDURE = (
+    ("ecad", ()),
+    ("aero_emag", ("ecad",)),
+    ("manifest", ("ecad", "aero_emag")),
+    ("cad", ("manifest",)),
+    ("warp_physics", ("cad",)),
+    ("string_world", ("cad",)),
+    ("candidate_checks", ("warp_physics", "string_world")),
+)
+
+
+def _task_progress(tasks: dict, stage: str, events: dict) -> dict:
+    updated = {key: dict(task) for key, task in tasks.items()}
+    timestamp = _now()
+    if events["type"] == "task":
+        task = updated.get(events["id"])
+        if task is not None:
+            if events["status"] == "running":
+                task.update(status="running", started_at=timestamp)
+            else:
+                task.update(status=events["status"], finished_at=timestamp)
+    elif stage != "string_world":
+        for key, task in updated.items():
+            if key != "string_world" and key != stage and task["status"] == "running":
+                task.update(status="completed", finished_at=timestamp)
+        if stage in updated and updated[stage]["status"] == "queued":
+            updated[stage].update(status="running", started_at=timestamp)
+    return updated
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -30,6 +61,7 @@ def _now() -> str:
 def _snapshot(state: Dict[str, Any]) -> Dict[str, Any]:
     snap = dict(state)
     snap["runs"] = dict(state.get("runs", {}))
+    snap["tasks"] = {key: dict(task) for key, task in state.get("tasks", {}).items()}
     return snap
 
 
@@ -94,6 +126,7 @@ def start_mission(
             "message": "Mission accepted — initializing autonomous engineering loop",
             "active_run_id": None,
             "runs": {"run_001": "QUEUED", "run_002": "QUEUED"},
+            "tasks": {key: {"status": "queued", "depends_on": deps} for key, deps in PROCEDURE},
             "pareto_run": None,
             "execution": "local_orchestrator",
             "started_at": _now(),
@@ -155,16 +188,19 @@ def _run_mission_thread(
 
         def on_event(event: Dict[str, Any]) -> None:
             etype = event.get("type")
-            if etype == "stage":
+            if etype in {"stage", "task"}:
                 stage = str(event.get("stage", "running"))
-                updates: Dict[str, Any] = {
-                    "stage": stage,
-                    "message": str(event.get("message", "")),
-                    "progress": int(event.get("progress", 0)),
-                }
-                if event.get("run_id"):
-                    updates["active_run_id"] = event.get("run_id")
-                _update(mission_id, emit, **updates)
+                with _LOCK:
+                    state = _MISSIONS[mission_id]
+                    state["tasks"] = _task_progress(state["tasks"], stage, event)
+                    updates: Dict[str, Any] = {"tasks": state["tasks"]}
+                    if etype == "stage":
+                        updates.update(stage=stage, message=str(event.get("message", "")),
+                                       progress=int(event.get("progress") or 0))
+                        if event.get("run_id"):
+                            updates["active_run_id"] = event["run_id"]
+                    _update(mission_id, None, **updates)
+                _update(mission_id, emit)
             elif etype == "run_started":
                 run_id = str(event["run_id"])
                 with _LOCK:
@@ -215,10 +251,16 @@ def _run_mission_thread(
         with _LOCK:
             runs = {rid: ("ERROR" if status in {"RUNNING", "QUEUED"} else status)
                     for rid, status in _MISSIONS[mission_id]["runs"].items()}
+            tasks = {
+                key: ({**task, "status": "failed", "finished_at": _now()} if task["status"] == "running"
+                      else {**task, "status": "blocked"} if task["status"] == "queued" else task)
+                for key, task in _MISSIONS[mission_id]["tasks"].items()
+            }
         _update(
             mission_id,
             emit,
             runs=runs,
+            tasks=tasks,
             status="FAILED",
             stage="error",
             message=f"Mission failed: {exc}",
