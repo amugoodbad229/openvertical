@@ -2,7 +2,7 @@
 
 A 36.3-second motion-graphics launch film for OpenVertical, drawn entirely in code. Nothing in the film is a screenshot: the terminal, PCB, FEA bracket, granular collapse, rigid-contact drop and verification payoff are rebuilt as vector and particle motion from the repository's own artifacts.
 
-- **Master:** `openvertical_showreel_1080p60.mp4` — 1920×1080, 60 fps, H.264 High, 320 kbps AAC 48 kHz stereo, 36.3 s. Attached to the GitHub release [`showreel`](https://github.com/amugoodbad229/openvertical/releases/tag/showreel).
+- **Master:** `openvertical_showreel_1080p60.mp4` — 1920×1080, 60 fps, H.264 High, 320 kbps AAC 48 kHz stereo, 36.3 s (local build artifact, gitignored).
 - **Thumbnail / opening frame:** `thumbnail.jpg` (held 0.0–0.3 s, then wiped into the live session).
 - **Key art:** `poster.jpg` (logo payoff frame).
 - **Review sheet:** `contact_sheet.jpg`.
@@ -27,7 +27,7 @@ uv run --project backend python media/launch/render_showreel.py --audio    # sco
 uv run --project backend python media/launch/render_showreel.py --video    # 1080p60 master with 320k AAC
 ```
 
-Outputs are written to `media/launch/showreel/` and are gitignored; publish them as release assets.
+Outputs are written to `media/launch/showreel/` and are gitignored.
 
 ## Shot list, timing and claim sources
 

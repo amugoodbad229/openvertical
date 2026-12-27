@@ -1,16 +1,10 @@
 # OpenVertical demo library
 
-[New: PCB design, fault tests, granular flow and rigid contact](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular). See the [PCB project and receipts](runs/pcb_filter/README.md), [dry sand setup](runs/granular_study/README.md), and [Newton/Warp contact test](runs/newton_contact/README.md).
+Recorded studies and local task clips: [PCB project and receipts](runs/pcb_filter/README.md), [dry sand setup](runs/granular_study/README.md), [Newton/Warp contact test](runs/newton_contact/README.md), and [Panda arm study](runs/panda_study/README.md).
 
-[![Routed two-channel filter board](media/demo/pcb-granular/poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/pcb-granular)
-
-[Chaptered narration for the PCB and granular bench](media/demo/pcb-granular/NARRATION.md).
-
-[52-second cinematic cut](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof) · [What OpenVertical is and how Nexus was used](media/demo/cinematic/NEXUS_AND_STORY.md)
-
-[![Panda arm tracking in the cinematic cut](media/demo/cinematic/cinematic-poster.jpg)](https://github.com/amugoodbad229/openvertical/releases/tag/cinematic-proof)
-
-**Start here:** [Goal to results, 4:18](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results) opens on an empty study, shows the goal being typed and the comparison actually running, and then visits the CAD, grille and [Panda arm](runs/panda_study/README.md) studies. The long solver wait is sped up and labelled. The [narration guide](media/demo/goal-first/NARRATION.md) distinguishes the fresh run from saved evidence.
+- [Chaptered narration for the PCB and granular bench](media/demo/pcb-granular/NARRATION.md)
+- [Cinematic cut notes](media/demo/cinematic/SHOT_LIST.md) · [How Nexus was used](media/demo/cinematic/NEXUS_AND_STORY.md)
+- [Goal-to-results narration guide](media/demo/goal-first/NARRATION.md)
 
 The complete evidence walkthrough is [openvertical_all_tasks_silent.mp4](media/demo/openvertical_all_tasks_silent.mp4): **4:55, 1920 × 1080, 30 fps, H.264, no audio**. It covers all thirteen engineering checks in order. The timed narration is in [ALL_TASKS_NARRATION.md](media/demo/ALL_TASKS_NARRATION.md).
 

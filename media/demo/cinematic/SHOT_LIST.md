@@ -1,6 +1,6 @@
 # OpenVertical — Design. Simulate. Verify.
 
-A 52-second product film based on the real [goal-to-results take](https://github.com/amugoodbad229/openvertical/releases/tag/goal-to-results). The app is shown as it was recorded. Camera angles, focus and light are applied in the edit, not represented as app features.
+A 52-second product film based on the local goal-to-results take (`media/demo/goal-first/`). The app is shown as it was recorded. Camera angles, focus and light are applied in the edit, not represented as app features.
 
 | Cut | Length | In focus | Camera and action |
 | --- | ---: | --- | --- |
