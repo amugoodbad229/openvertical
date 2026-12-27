@@ -39,14 +39,14 @@
 
 <p align="center">
   <a href="https://github.com/amugoodbad229/openvertical/releases/download/launch-2026/openvertical_launch_2026.mp4">
-    <img src="media/showcase/openvertical-launch.gif" alt="OpenVertical launch film: Desk Press Dimmer exploding into 26 real parts, knolling BOM, STM32 PCB, closed-loop clearance fix, parallel WebGPU multi-physics, and verified NACA 0012 curves" width="100%" />
+    <img src="media/showcase/openvertical-launch.gif" alt="OpenVertical launch film: Goal prompt, live Bloub closed-loop clearance fix, 26-part 3D Explode-to-Knolling morph, STM32 PCB macro orbit, 12-tile fine-mesh GPU wall, 20.4M-cell turbulent GPU wake, and live verification evidence" width="100%" />
   </a>
   <br />
   <sub>
-    <strong>29-second launch film preview (100% real OpenVertical renders &amp; solver captures)</strong> —
-    <a href="https://github.com/amugoodbad229/openvertical/releases/download/launch-2026/openvertical_launch_2026.mp4">Watch 1080p 60fps MP4 with sound</a>
+    <strong>2026 Cinetic launch film preview (20 fps smooth highlight cut · 100% real GPU renders &amp; updated app)</strong> —
+    <a href="https://github.com/amugoodbad229/openvertical/releases/download/launch-2026/openvertical_launch_2026.mp4">Watch full 1080p MP4 with sound (33 s)</a>
     &nbsp;·&nbsp;
-    <a href="media/launch/cinetic_2026/CREDITS.md">Credits &amp; provenance</a>
+    <a href="media/launch/cinetic-film/CREDITS.md">Credits &amp; provenance</a>
     &nbsp;·&nbsp;
     <a href="DEMOS.md">Browse all recorded task videos</a>
   </sub>
@@ -96,20 +96,20 @@ Every image below comes from one real OpenVertical run built from a single promp
 An agent's claim **never** counts as a verified result. OpenVertical executes the solvers and verification scripts itself in isolated environments, feeds measured failures back to the exact stage at fault, and runs a second adversarial agent to try to break the result.
 
 <p align="center">
-  <img src="media/readme/workflow-loop-crop.png" alt="Live OpenVertical Workflow canvas routing a failed -0.045 mm clearance check back from Simulate to Design" width="100%" />
+  <img src="media/readme/workflow-loop-crop.png" alt="Live updated OpenVertical Workflow canvas routing measured checks across Design, Simulate, Verify, and Audit" width="100%" />
   <br />
   <sub>
-    <strong>Closed Design → Simulate → Verify → Audit Loop</strong> — Live capture from the Desk Press Dimmer run: <code>Simulate</code> caught a <code>−0.045 mm</code> hard-stop clearance failure at 10 N, routed the measured value back to <code>Design</code>, resolved clearance to <code>+0.150 mm</code>, and kept physical bench checks explicit.
+    <strong>Closed Design → Simulate → Verify → Audit Loop (live updated app)</strong> — Real Desk Press Dimmer run: <code>Simulate</code> caught a <code>−0.045 mm</code> hard-stop clearance failure, routed the measured value back to <code>Design</code>, resolved clearance to <code>+0.150 mm</code> (<code>61/61</code> simulation checks pass, <code>45/49</code> automated verifications pass, <code>7/7</code> audit requirements accepted), and kept physical bench checks explicit.
   </sub>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="media/readme/webgpu-wall-crop.png" alt="Six 3D GPU multi-physics simulations running side by side in OpenVertical's WebGPU Simulation Wall" width="100%" />
+  <img src="media/readme/app-fine-mesh-wall-updated.png" alt="Twelve live fine-mesh GPU multi-physics simulations running side by side inside OpenVertical's updated WebGPU Viewer" width="100%" />
   <br />
   <sub>
-    <strong>Parallel WebGPU Multi-Physics Wall</strong> — Six 3D fields solved and inspected side by side with synced cameras and live colorbars: 1.65M-cell aero wake, 10 GHz Maxwell FDTD waveguide, copper-coil |B|, 3D modal vibration, Von Mises stress, and a 947 Mcells/s GPU heat sink.
+    <strong>Parallel Fine-Mesh GPU Multi-Physics Wall (live updated app)</strong> — Twelve 3D GPU fields inspected side by side with synced cameras and live colorbars: 10.3M-cell NACA 0018 vortex wake, Mach 2.0 Grid Fin shock flow, RAE 2822 transonic SBLI, Ahmed bodies (25° &amp; 35°), 3D cylinder shedding, coupled FSI wing spar, auto-meshed L-bracket Von Mises stress, ONERA M6 pressure &amp; adjoint drag sensitivity, Mach 5.0 rarefied hypersonic flow, and 5,000 RPM drone rotor hover.
   </sub>
 </p>
 
@@ -155,7 +155,7 @@ An agent's claim **never** counts as a verified result. OpenVertical executes th
 
 | Evidence Record | What it covers | Link |
 | :--- | :--- | :--- |
-| **Benchmark &amp; Validation Ledger** | Audited historical records, excluded unsupported claims, original GPU/CPU NACA 0012 diagnostics, and explicit failure reporting | [benchmarks/VALIDATION_REPORT.md](benchmarks/VALIDATION_REPORT.md) |
+| **Benchmark &amp; Validation Ledger** | Audited historical records, excluded unsupported claims, original native GPU &amp; SU2 NACA 0012 diagnostics, and explicit failure reporting | [benchmarks/VALIDATION_REPORT.md](benchmarks/VALIDATION_REPORT.md) |
 | **Subsonic Airfoil Qualification Record** | Initial revised wall-resolved SU2 &amp; XFOIL studies against Ladson (NASA TM 4074), transition sensitivity, and 43-item NASA-STD-7009B inventory | [benchmarks/AIRFOIL_QUALIFICATION.md](benchmarks/AIRFOIL_QUALIFICATION.md) |
 | **Phase 3 Verification, TMR &amp; Uncertainty Follow-Up** | 15/15 converged all-angle low-Mach SU2 runs (`0/15` pressure flags), NASA Langley TMR 2DN00 7-code benchmark &amp; surface $C_p$, Gregory &amp; O'Reilly out-of-facility falsification, and partial ASME V&amp;V 20 / NASA-HDBK-7009 uncertainty budget | [benchmarks/AIRFOIL_FOLLOWUP.md](benchmarks/AIRFOIL_FOLLOWUP.md) |
 | **Reproducible Replay Procedure** | Exact SHA-256 verification commands and independent steady-series review rules recomputed from raw solver histories, meshes, and fields | [benchmarks/validation/README.md](benchmarks/validation/README.md) |
@@ -195,7 +195,13 @@ The December 20, 2026 local reference run passed **13 engineering checks and 498
 
 ## Quick Start
 
-OpenVertical runs **locally on your machine** using your existing [Claude Code](https://code.claude.com/docs/en/setup) or [Codex](https://developers.openai.com/codex/cli) subscription — it detects signed-in agents automatically and never sees your password.
+OpenVertical runs **locally on your GPU machine** using your existing [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://developers.openai.com/codex/cli), OpenCode, or Pi subscription — it detects signed-in agents, detects your GPU, and sets up its isolated 21-tool GPU engineering bench automatically.
+
+<p align="center">
+  <img src="media/readme/app-bench-updated.png" alt="Updated OpenVertical Bench showing auto-detected agents, RTX 3060 GPU, and animated cli-kit 21/21 Toolbox" width="76%" />
+  <br />
+  <sub><strong>Live Updated Startup Bench</strong> — Auto-detected agents, local GPU hardware detection, and live 21-tool engineering toolbox verification.</sub>
+</p>
 
 <table>
 <tr>
@@ -203,7 +209,7 @@ OpenVertical runs **locally on your machine** using your existing [Claude Code](
 
 ### Option A · Native Desktop App
 
-Written in Rust with Rune for **Windows, macOS, and Linux**. On first launch it detects your CPU/GPU and installs its isolated engineering toolbox automatically (~3.7–4.6 GB).
+Written in Rust with Rune for **Windows, macOS, and Linux**. On first launch it detects your GPU and hardware and installs its isolated engineering toolbox automatically (~3.7–4.6 GB).
 
 - Detects signed-in agents and hardware on startup
 - Opens directly into the workbench, 3D WebGPU viewer (Assembled / Exploded / Laid out), and live workflow
