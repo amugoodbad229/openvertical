@@ -417,12 +417,12 @@ export const AppSidebar: React.FC<{ activeThread: 'new' | 'dimmer' | 'naca'; sca
         })}
       </div>
 
-      {/* Sidebar footer matching App.tsx (Usage + Settings) — aligned with sidebar item left padding */}
+      {/* Sidebar footer matching real App.tsx line 142 (Usage + Settings right-aligned) */}
       <div
         style={{
           height: 54,
           borderTop: `1px solid ${COLORS.line}`,
-          padding: '0 14px 0 22px',
+          padding: '0 14px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
@@ -430,7 +430,6 @@ export const AppSidebar: React.FC<{ activeThread: 'new' | 'dimmer' | 'naca'; sca
           color: COLORS.ink3,
         }}
       >
-        <span style={{ marginRight: 'auto', fontSize: 12, color: COLORS.ink3, fontFamily: TYPE.mono }}>RTX 3060 · 21/21</span>
         <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
             <path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-3" />
@@ -446,6 +445,87 @@ export const AppSidebar: React.FC<{ activeThread: 'new' | 'dimmer' | 'naca'; sca
     </aside>
   );
 };
+
+// Exact OpenVertical App.tsx right-hand Runs Rail (w-56 = 224px, shown at >= 1700px width)
+export interface RunRailItem {
+  num: number;
+  label: string;
+  active?: boolean;
+  status: string;
+  statusColor: string;
+  checks: ('pass' | 'fail' | 'warn')[];
+  botColor: string;
+  botMood: 'idle' | 'work' | 'done' | 'oops';
+  maker: 'anthropic' | 'openai' | 'google' | 'deepseek';
+}
+
+export const RunsRail: React.FC<{ items: RunRailItem[]; frame: number }> = ({ items, frame }) => (
+  <aside
+    style={{
+      width: 232,
+      flexShrink: 0,
+      borderLeft: `1px solid ${COLORS.line}`,
+      background: COLORS.ground,
+      display: 'flex',
+      flexDirection: 'column',
+      fontFamily: TYPE.sans,
+    }}
+  >
+    <div
+      style={{
+        height: 44,
+        flexShrink: 0,
+        borderBottom: `1px solid ${COLORS.line}`,
+        padding: '0 14px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        fontSize: 13,
+        fontWeight: 560,
+        color: COLORS.ink,
+      }}
+    >
+      <span>Runs</span>
+      <span style={{ color: COLORS.ink4, fontFamily: TYPE.mono }}>{items.length}</span>
+    </div>
+    <div style={{ flex: 1, padding: 10, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden' }}>
+      {items.map((item, idx) => (
+        <div
+          key={item.num}
+          style={{
+            borderRadius: 12,
+            border: item.active ? `1.5px solid ${COLORS.copper}` : `1px solid ${COLORS.line}`,
+            background: item.active ? COLORS.surface2 : COLORS.surface1,
+            padding: '10px 11px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+            <span style={{ fontSize: 12.5, fontWeight: 560, color: COLORS.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              Run {item.num} · {item.label}
+            </span>
+            <ExactBloub color={item.botColor} size={24} frame={frame} seed={idx + 1} mood={item.botMood} />
+          </div>
+          {/* Exact segmented green/red/amber check bar from App.tsx line 175 */}
+          <div style={{ marginTop: 10, display: 'flex', height: 6, gap: 1.5, borderRadius: 999, overflow: 'hidden', background: COLORS.surface3 }}>
+            {item.checks.map((st, cIdx) => (
+              <span
+                key={cIdx}
+                style={{
+                  flex: 1,
+                  background: st === 'pass' ? COLORS.pass : st === 'fail' ? COLORS.fail : COLORS.warn,
+                }}
+              />
+            ))}
+          </div>
+          <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11.5 }}>
+            <span style={{ color: item.statusColor, fontWeight: 520 }}>{item.status}</span>
+            <MakerLogo id={item.maker} size={14} />
+          </div>
+        </div>
+      ))}
+    </div>
+  </aside>
+);
 
 // Exact OpenVertical Stage.tsx Tab Bar
 export const StageTabBar: React.FC<{ active: 'Overview' | 'Workflow' | 'Viewer' | 'Data' | 'Checks' | 'Files' | 'Report' }> = ({ active }) => {

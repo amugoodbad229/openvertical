@@ -2,7 +2,7 @@
 
 Standalone Remotion 4 launch-film package built with the Cinetic 2 motion kit (`1920×1080`, `30 fps`, `1,350` frames = `45.0 s`, locked to a `128 BPM` electronic music bed and MIT-licensed Tonette UI/cinematic sound effects).
 
-Every UI screen is a 1:1 React/SVG rebuild of OpenVertical's real `ui/src/` components (`Bench.tsx`, `clikit.ts`, `App.tsx`, `Composer.tsx`, `Models.tsx`, `Chat.tsx`, `Stage.tsx`, `Canvas.tsx`, `Simulations.tsx`, `TradeoffDock.tsx`, and `Data.tsx`) using OpenVertical's own `Geist Variable` / `Geist Mono Variable` fonts, Bloub characters, and real saved NACA 0012 verification data (`naca0012Data.ts`).
+Every UI screen is a 1:1 React/SVG rebuild of OpenVertical's real `ui/src/` components (`Bench.tsx`, `clikit.ts`, `App.tsx`, `Composer.tsx`, `Models.tsx`, `Chat.tsx`, `Stage.tsx`, `Canvas.tsx`, `Viewer.tsx`, `Simulations.tsx`, and `Data.tsx`) using OpenVertical's own `Geist Variable` / `Geist Mono Variable` fonts, Bloub characters, current model list (`Claude Opus 5.6`, `GPT-6.3`), and real saved NACA 0012 verification data (`naca0012Data.ts`).
 
 ## Single Timing Source
 

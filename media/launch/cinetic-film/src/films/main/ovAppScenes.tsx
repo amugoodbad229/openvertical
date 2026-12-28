@@ -1,4 +1,5 @@
-// 1:1 pixel-faithful OpenVertical App Scenes (Bench, NewGoal + Composer + Models, Workflow with wires, Viewer GPU Wall)
+// 1:1 pixel-faithful OpenVertical App Scenes (Bench.tsx, NewGoal + Composer.tsx + Models.tsx, Chat.tsx + Canvas.tsx Workflow, Viewer.tsx + Simulations.tsx GPU Wall)
+// Dramatic whole-window 3D camera choreography (entire desktop window moves as one physical screen — zero split-sidebar artifacts!).
 import React from 'react';
 import { AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame } from 'remotion';
 import {
@@ -27,6 +28,10 @@ import {
   type CliToyId,
 } from './ovParts';
 
+// Subtle dark studio stage behind tilted whole-window camera shots (matches buildvertical / Linear Diffs depth)
+const STUDIO_VOID =
+  'radial-gradient(68% 58% at 50% 42%, rgba(124, 111, 214, 0.14) 0%, rgba(16, 16, 22, 0.96) 58%, #07070a 100%)';
+
 // ============================================================================
 // BEAT 1 (f 0..124): 1:1 OpenVertical Bench.tsx Startup Modal + cli-kit Live Toy
 // ============================================================================
@@ -43,8 +48,6 @@ export const BenchStartupScene: React.FC = () => {
   const pressed = at(f, T.benchStart - 2, 3, ease.out) - at(f, T.benchStart + 1, 6, ease.out);
   const idle = live(f, { drift: 2.5, push: 0.005, roll: 0, start: 0, seed: 2 });
 
-  // Bench modal centered at (960, 540), width 840px (scaled cleanly for crisp 1080p legibility)
-  // Start button sits at bottom-right of the 840px card
   const startBtnX = 960 + 420 - 52;
   const startBtnY = 540 + 305;
 
@@ -66,17 +69,18 @@ export const BenchStartupScene: React.FC = () => {
   ];
 
   return (
-    <AbsoluteFill style={{ background: COLORS.ground, fontFamily: TYPE.sans }}>
+    <AbsoluteFill style={{ background: STUDIO_VOID, fontFamily: TYPE.sans }}>
+      {/* Dramatic whole-screen 3D glide-in settling cleanly onto Bench.tsx before Start click */}
       <Camera
         keys={[
-          { f: 0, x: 0, y: 10, zoom: 1.04, rx: 1.8, ry: -0.8 },
-          { f: 56, x: 0, y: -12, zoom: 1.09, rx: 0.5, ry: 0, curve: ease.glide },
+          { f: 0, x: -34, y: 18, zoom: 1.18, rx: 5.5, ry: -4.2 },
+          { f: 42, x: 0, y: 42, zoom: 1.12, rx: 2.2, ry: -1.4, curve: ease.inOut },
+          { f: 86, x: 18, y: 26, zoom: 1.06, rx: 1.0, ry: 0.4, curve: ease.inOut },
           { f: T.joinHome, x: 0, y: 0, zoom: 1.0, rx: 0, ry: 0, curve: ease.out },
         ]}
       >
-        <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <AbsoluteFill style={{ background: COLORS.ground, alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ width: 840, transform: idle.transform }}>
-            {/* Exact 5 OpenVertical Bloub workers (matching app-bench-updated.png) */}
             <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-end', padding: '0 28px', height: 82 }}>
               {teamSpec.map((b) => (
                 <ExactBloub key={b.seed} color={b.color} size={74} frame={f} seed={b.seed} mood={b.mood} glasses={b.glasses} />
@@ -253,20 +257,20 @@ export const BenchStartupScene: React.FC = () => {
               </div>
             </div>
           </div>
-        </AbsoluteFill>
 
-        {/* Pointer clicks Start */}
-        <Pointer
-          start={66}
-          exitAt={106}
-          size={58}
-          clicks={[T.benchStart]}
-          keys={[
-            { f: 66, x: 1120, y: 920 },
-            { f: T.benchStart - 2, x: startBtnX, y: startBtnY },
-            { f: T.benchStart + 6, x: startBtnX + 4, y: startBtnY + 4 },
-          ]}
-        />
+          {/* Pointer clicks Start */}
+          <Pointer
+            start={66}
+            exitAt={106}
+            size={58}
+            clicks={[T.benchStart]}
+            keys={[
+              { f: 66, x: 1120, y: 920 },
+              { f: T.benchStart - 2, x: startBtnX, y: startBtnY },
+              { f: T.benchStart + 6, x: startBtnX + 4, y: startBtnY + 4 },
+            ]}
+          />
+        </AbsoluteFill>
       </Camera>
     </AbsoluteFill>
   );
@@ -274,32 +278,40 @@ export const BenchStartupScene: React.FC = () => {
 
 // ============================================================================
 // BEAT 2 (f 108..288): 1:1 OpenVertical NewGoal + Composer.tsx + Models.tsx
+// Whole-window dramatic 3D camera push (ENTIRE window moves cleanly as one screen!).
 // ============================================================================
+const NATURAL_PROMPT =
+  'Make a small desk dimmer I can press to fade the light, powered over USB-C and ready to 3D print.';
+
 export const NewGoalComposerScene: React.FC = () => {
   const f = useCurrentFrame();
-  const fullGoal = 'Desk press dimmer: force touch pad, 5 V to 3.3 V board';
-  // Typing finishes cleanly at f=194 BEFORE Models popover opens at f=196!
-  const { shown } = useTyped(fullGoal, T.home - 2, 23.5);
+  // Natural human English prompt finishes typing cleanly at f=194 before Models.tsx opens at f=196!
+  const { shown } = useTyped(NATURAL_PROMPT, T.home - 2, 41);
 
-  // Models.tsx popover opens cleanly BELOW the chip so headline & typed prompt stay 100% unobstructed!
-  const popOpenP = approach(f, T.modelsOpen, 4) * (1 - approach(f, T.modelsClose, 4));
-  const slideP = settle(f, T.modelsSlide, 7);
+  // Real Models.tsx opens UPWARD (bottom-12 -left-px) above the Model trigger pill!
+  const popOpenP = approach(f, T.modelsOpen, 3.2) * (1 - approach(f, T.modelsClose, 2.8));
+  const popOpacity = clamp(popOpenP * 9, 0, 1);
+  const slideP = settle(f, T.modelsSlide, 5.2);
   const effortLabel = slideP > 0.45 ? 'Extra high' : 'High';
   const effortAbout = slideP > 0.45 ? 'Extensive. For conflicting limits.' : 'Thorough. For demanding goals.';
-  const knobLeftPct = mix(slideP, 62, 86);
+  const knobLeftPct = mix(slideP, 62, 87.5);
 
   const pressed = at(f, T.sendClick - 2, 3, ease.out) - at(f, T.sendClick + 1, 6, ease.out);
   const sent = f >= T.sendClick;
 
-  // Coordinates inside the right workspace column (width 1652, height 1080):
-  // Composer card (width 840, height 208) sits at left=406, top=296 inside main canvas (y=54+296=350)
-  const sendX = 406 + 840 - 30;
+  // Whole-window coordinates (1920x1080):
+  // Sidebar = 268px, Main workspace = 1652px (center x = 268 + 826 = 1094)
+  // Composer card (w=840, h=208) sits at x = 268 + 406 = 674..1514, y = 54 + 296 = 350..558
+  const sendX = 674 + 840 - 30;
   const sendY = 350 + 208 - 28;
-  const modelPillX = 406 + 148;
+  const modelPillX = 674 + 148;
   const modelPillY = 350 + 208 - 28;
-  // Exact pointer landing cleanly beside the right edge of the "Extra high" violet pill (never touches text!)
-  const sliderTargetX = 406 + 44 + 394;
-  const sliderTargetY = 350 + 208 + 266;
+
+  // Real upward-opening Models.tsx popover (w=436, bottom=58 above toolbar -> popover bottom at y=500):
+  // Slider track sits at x=732..1140, y=432..466; pointer drags High -> right edge of Extra high, then moves off cleanly toward Send!
+  const sliderStartX = 990;
+  const sliderTargetX = 1118;
+  const sliderTargetY = 446;
 
   const stages = [
     { label: 'Design', does: 'Geometry and sizing', color: COLORS.design, seed: 0 },
@@ -308,25 +320,42 @@ export const NewGoalComposerScene: React.FC = () => {
     { label: 'Audit', does: 'Independent review', color: COLORS.audit, seed: 3 },
   ];
 
-  return (
-    <AbsoluteFill style={{ background: COLORS.ground, fontFamily: TYPE.sans }}>
-      <div style={{ display: 'flex', width: 1920, height: 1080 }}>
-        {/* Exact left App.tsx Sidebar stays 100% razor-sharp & uncropped while workspace camera pushes into Composer & Models! */}
-        <AppSidebar activeThread="new" />
+  // Actual 2026 OpenVertical model list (from backend/agents.py & local Codex catalog)
+  const modelRows: { maker: 'anthropic' | 'openai' | 'google' | 'deepseek'; name: string; agent: string; selected?: boolean; starred?: boolean }[] = [
+    { maker: 'anthropic', name: 'Claude Opus 5.6', agent: 'Claude Code', selected: true, starred: true },
+    { maker: 'openai', name: 'GPT-6.3', agent: 'Codex', starred: true },
+    { maker: 'anthropic', name: 'Claude Sonnet 5.6', agent: 'Claude Code' },
+    { maker: 'google', name: 'Gemini 4 Neon', agent: 'Antigravity' },
+    { maker: 'deepseek', name: 'DeepSeek V4 Pro', agent: 'DeepSeek' },
+  ];
 
-        {/* Right workspace column (1652 x 1080) with smooth Cinetic Camera push into typing & Reasoning slider */}
-        <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
-          <Camera
-            keys={[
-              { f: T.joinHome, x: 0, y: 0, zoom: 1.0, rx: 0, ry: 0 },
-              { f: T.home + 40, x: 0, y: -36, zoom: 1.13, rx: 1.0, ry: -0.6, curve: ease.inOut },
-              { f: T.modelsOpen + 20, x: -24, y: 58, zoom: 1.16, rx: 1.4, ry: -0.4, curve: ease.inOut },
-              { f: T.modelsClose + 6, x: -8, y: 12, zoom: 1.05, rx: 0.4, ry: 0, curve: ease.inOut },
-              { f: T.joinWorkflow - 1, x: 0, y: 0, zoom: 1.0, rx: 0, ry: 0, curve: ease.out },
-            ]}
-          >
-            {/* Main right column */}
-            <div style={{ width: 1652, height: 1080, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+  return (
+    <AbsoluteFill style={{ background: STUDIO_VOID, fontFamily: TYPE.sans }}>
+      {/* Dramatic WHOLE-WINDOW 3D Camera: entire desktop window tilts & zooms together as one physical screen (zero frozen sidebar!) */}
+      <Camera
+        keys={[
+          { f: T.joinHome, x: 0, y: 0, zoom: 1.0, rx: 0, ry: 0 },
+          { f: T.home + 38, x: 140, y: -56, zoom: 1.34, rx: 4.2, ry: -3.2, curve: ease.inOut },
+          { f: T.modelsOpen + 18, x: 24, y: -176, zoom: 1.34, rx: 3.2, ry: -2.0, curve: ease.inOut },
+          { f: T.modelsClose - 2, x: 34, y: -178, zoom: 1.33, rx: 2.8, ry: -1.5, curve: ease.glide },
+          { f: T.modelsClose + 10, x: 54, y: -24, zoom: 1.12, rx: 1.2, ry: -0.6, curve: ease.inOut },
+          { f: T.joinWorkflow - 1, x: 0, y: 0, zoom: 1.0, rx: 0, ry: 0, curve: ease.out },
+        ]}
+      >
+        <div
+          style={{
+            display: 'flex',
+            width: 1920,
+            height: 1080,
+            background: COLORS.ground,
+            boxShadow: '0 32px 96px rgba(0,0,0,0.85)',
+          }}
+        >
+          {/* Exact left App.tsx Sidebar moves naturally WITH the window as one solid screen */}
+          <AppSidebar activeThread="new" />
+
+          {/* Main right column */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             {/* Top header (h-12) */}
             <div style={{ height: 54, borderBottom: `1px solid ${COLORS.line}`, padding: '0 16px', display: 'flex', alignItems: 'center' }}>
               <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.ink3 }}>
@@ -337,7 +366,7 @@ export const NewGoalComposerScene: React.FC = () => {
               </div>
             </div>
 
-            {/* Exact NewGoal main canvas with smooth multi-stop dark studio radial glow (zero banding) */}
+            {/* Exact NewGoal main canvas with smooth dark radial glow */}
             <div
               style={{
                 flex: 1,
@@ -348,22 +377,23 @@ export const NewGoalComposerScene: React.FC = () => {
                 alignItems: 'center',
               }}
             >
-              {/* Exact headline "What are we building?" */}
-              <h1
-                style={{
-                  position: 'absolute',
-                  top: 214,
-                  margin: 0,
-                  fontSize: 42,
-                  fontWeight: 600,
-                  letterSpacing: '-0.025em',
-                  color: COLORS.ink,
-                }}
-              >
-                What are we building?
-              </h1>
+                {/* Exact headline "What are we building?" — gently yields when Models.tsx opens so half-words don't fight the menu */}
+                <h1
+                  style={{
+                    position: 'absolute',
+                    top: 214,
+                    margin: 0,
+                    fontSize: 42,
+                    fontWeight: 600,
+                    letterSpacing: '-0.025em',
+                    color: COLORS.ink,
+                    opacity: mix(popOpenP, 1, 0.14),
+                  }}
+                >
+                  What are we building?
+                </h1>
 
-              {/* EXACT 1:1 Composer.tsx card at center (1094, 454) in screen coords -> left=406, top=296 inside main */}
+              {/* EXACT 1:1 Composer.tsx card (screen x=674..1514, y=350..558) */}
               <div
                 style={{
                   position: 'absolute',
@@ -408,116 +438,129 @@ export const NewGoalComposerScene: React.FC = () => {
 
                 {/* Exact Composer.tsx bottom toolbar: [Paperclip] [Maker + Model + Effort] ... [↑ Send] */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 12px', position: 'relative' }}>
-                  {/* Paperclip button */}
                   <div style={{ width: 38, height: 38, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.ink2 }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                       <path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />
                     </svg>
                   </div>
 
-                  {/* Exact Models.tsx trigger chip */}
+                  {/* Exact Models.tsx trigger pill */}
                   <div
                     style={{
                       height: 38,
                       borderRadius: 999,
-                      padding: '0 13px',
-                      background: popOpenP > 0.1 ? COLORS.surface3 : 'transparent',
+                      padding: '0 14px',
+                      background: popOpenP > 0.1 ? COLORS.surface3 : 'rgba(255,255,255,0.03)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 8,
-                      fontSize: 14.5,
-                      color: COLORS.ink2,
+                      fontSize: 15,
+                      color: COLORS.ink,
                     }}
                   >
                     <MakerLogo id="anthropic" size={18} />
-                    <span style={{ color: COLORS.ink, fontWeight: 500 }}>Claude Opus 4.7</span>
+                    <span style={{ fontWeight: 500 }}>Claude Opus 5.6</span>
                     <span style={{ color: COLORS.ink3 }}>{effortLabel}</span>
                   </div>
 
-                  {/* Exact Models.tsx Popover opening cleanly BELOW the Composer with breathing gap */}
+                  {/* 1:1 REAL Models.tsx Popover — opens UPWARD (bottom-12 -left-px) with solid opaque background (zero bleed-through!) */}
                   {popOpenP > 0.02 && (
                     <div
                       style={{
                         position: 'absolute',
-                        top: 66,
                         left: 44,
-                        width: 430,
-                        borderRadius: 16,
-                        border: `1px solid ${COLORS.lineStrong}`,
-                        background: COLORS.surface1,
-                        boxShadow: softShadow(5, COLORS.ground),
+                        bottom: 58,
+                        width: 436,
+                        borderRadius: 18,
+                        border: `1.5px solid ${COLORS.lineStrong}`,
+                        background: '#161619',
+                        boxShadow: '0 24px 64px rgba(0,0,0,0.92)',
                         overflow: 'hidden',
-                        opacity: popOpenP,
-                        transform: `translateY(${mix(popOpenP, -8, 0)}px) scale(${mix(popOpenP, 0.96, 1)})`,
-                        transformOrigin: '0% 0%',
+                        opacity: popOpacity,
+                        transform: `translateY(${mix(popOpenP, 12, 0)}px) scale(${mix(popOpenP, 0.94, 1)})`,
+                        transformOrigin: 'left bottom',
                         zIndex: 30,
                       }}
                     >
+                      {/* Search bar */}
                       <div style={{ height: 42, padding: '0 14px', display: 'flex', alignItems: 'center', gap: 9, color: COLORS.ink3, fontSize: 14 }}>
-                        <span>⌕</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                          <circle cx="11" cy="11" r="7" />
+                          <path d="m20 20-3.5-3.5" />
+                        </svg>
                         <span>Search 24 models</span>
                       </div>
-                      <div style={{ display: 'flex', gap: 8, padding: '0 12px 10px', borderBottom: `1px solid ${COLORS.line}` }}>
-                        {['anthropic', 'openai', 'google'].map((mk, idx) => (
+
+                      {/* Exact Models.tsx filter strip: Star + ready Agent logos (unfiltered = uniform muted grayscale) */}
+                      <div style={{ display: 'flex', gap: 6, padding: '0 10px 10px', borderBottom: `1px solid ${COLORS.line}` }}>
+                        <div style={{ width: 32, height: 32, borderRadius: 8, background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', color: COLORS.ink4, fontSize: 14 }}>
+                          ★
+                        </div>
+                        {(['anthropic', 'openai', 'google', 'deepseek'] as const).map((mk) => (
                           <div
                             key={mk}
                             style={{
-                              width: 30,
-                              height: 30,
+                              width: 32,
+                              height: 32,
                               borderRadius: 8,
-                              background: idx === 0 ? COLORS.surface3 : 'transparent',
-                              border: idx === 0 ? `1px solid ${COLORS.lineStrong}` : 'none',
+                              background: 'transparent',
+                              border: '1px solid transparent',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
+                              opacity: 0.56,
+                              filter: 'grayscale(1)',
                             }}
                           >
                             <MakerLogo id={mk} size={17} />
                           </div>
                         ))}
                       </div>
+
+                      {/* Real OpenVertical model list (Claude Opus 5.6, GPT-6.3, Claude Sonnet 5.6, Gemini 4 Neon, DeepSeek V4 Pro) */}
                       <div style={{ padding: 6 }}>
-                        {[
-                          { mk: 'anthropic', name: 'Claude Opus 4.7', agent: 'Claude Code', sel: true },
-                          { mk: 'openai', name: 'GPT-5.4', agent: 'Codex', sel: false },
-                          { mk: 'google', name: 'Gemini 4 Neon', agent: 'Antigravity', sel: false },
-                        ].map((m) => (
+                        {modelRows.map((m) => (
                           <div
                             key={m.name}
                             style={{
                               height: 36,
-                              borderRadius: 8,
                               padding: '0 10px',
-                              background: m.sel ? COLORS.surface2 : 'transparent',
+                              borderRadius: 9,
+                              background: m.selected ? COLORS.surface3 : 'transparent',
                               display: 'flex',
                               alignItems: 'center',
                               gap: 9,
                               fontSize: 14,
                             }}
                           >
-                            <MakerLogo id={m.mk} size={16} />
-                            <span style={{ color: COLORS.ink, fontWeight: m.sel ? 550 : 450 }}>{m.name}</span>
-                            <span style={{ color: COLORS.ink3, fontSize: 13, flex: 1 }}>{m.agent}</span>
-                            {m.sel && <span style={{ color: COLORS.copper, fontWeight: 700 }}>✓</span>}
+                            <MakerLogo id={m.maker} size={16} />
+                            <span style={{ color: COLORS.ink, fontWeight: m.selected ? 560 : 450 }}>{m.name}</span>
+                            <span style={{ color: COLORS.ink3, fontSize: 12.5 }}>{m.agent}</span>
+                            {m.selected && <span style={{ marginLeft: 'auto', color: COLORS.copper, fontWeight: 700, fontSize: 14 }}>✓</span>}
+                            {m.starred && <span style={{ marginLeft: m.selected ? 6 : 'auto', color: COLORS.copper, fontSize: 12 }}>★</span>}
                           </div>
                         ))}
                       </div>
-                      {/* Exact Models.tsx Reasoning slider footer */}
-                      <div style={{ borderTop: `1px solid ${COLORS.line}`, background: COLORS.surface0, padding: '12px 14px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 10 }}>
-                          <span style={{ fontWeight: 560, color: COLORS.ink }}>Reasoning</span>
+
+                      {/* Exact Models.tsx footer: seamless Reasoning Slider + Fast mode toggle */}
+                      <div style={{ borderTop: `1px solid ${COLORS.line}`, background: COLORS.surface0, padding: '12px 14px 13px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 9, fontSize: 12.5 }}>
+                          <span style={{ fontWeight: 600, color: COLORS.ink }}>Reasoning</span>
                           <span style={{ color: COLORS.ink3 }}>{effortAbout}</span>
                         </div>
                         <div style={{ position: 'relative', height: 34, borderRadius: 999, background: COLORS.surface2, overflow: 'hidden' }}>
                           <div
                             style={{
                               position: 'absolute',
-                              inset: '0 auto 0 0',
-                              width: `${knobLeftPct}%`,
-                              background: 'linear-gradient(90deg, rgba(180,169,250,0.06), rgba(180,169,250,0.42))',
+                              top: 3,
+                              bottom: 3,
+                              left: 3,
+                              width: `calc(${knobLeftPct}% + 45px)`,
+                              borderRadius: 999,
+                              background: 'linear-gradient(90deg, rgba(180,169,250,0.08), rgba(180,169,250,0.44))',
                             }}
                           />
-                          {[14, 38, 62, 86].map((pct) => (
+                          {[14, 38, 62, 87.5].map((pct) => (
                             <span
                               key={pct}
                               style={{
@@ -538,15 +581,13 @@ export const NewGoalComposerScene: React.FC = () => {
                               top: 3,
                               bottom: 3,
                               left: `${knobLeftPct}%`,
-                              width: 102,
+                              width: 96,
                               transform: 'translateX(-50%)',
                               borderRadius: 999,
                               background: COLORS.copper,
                               color: COLORS.ground,
-                              fontSize: 13,
+                              fontSize: 12.5,
                               fontWeight: 620,
-                              padding: '0 10px',
-                              boxSizing: 'border-box',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -556,11 +597,21 @@ export const NewGoalComposerScene: React.FC = () => {
                             {effortLabel}
                           </div>
                         </div>
+
+                        {/* Exact Models.tsx Fast mode row */}
+                        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
+                          <span style={{ color: COLORS.ink3 }}>⚡</span>
+                          <span style={{ fontWeight: 560, color: COLORS.ink }}>Fast</span>
+                          <span style={{ color: COLORS.ink3, flex: 1 }}>Up to 2.5x speed.</span>
+                          <span style={{ width: 32, height: 18, borderRadius: 999, background: COLORS.surface3, padding: 2, display: 'flex', alignItems: 'center' }}>
+                            <span style={{ width: 14, height: 14, borderRadius: '50%', background: COLORS.ink3 }} />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   )}
 
-                  {/* Circular white ArrowUp Send button (exact Composer.tsx size-8 -> scaled crisp 38px) */}
+                  {/* Circular white ArrowUp Send button */}
                   <div
                     style={{
                       marginLeft: 'auto',
@@ -584,7 +635,7 @@ export const NewGoalComposerScene: React.FC = () => {
                 </div>
               </div>
 
-              {/* Exact 4 Bloub workers + 4-column stage descriptions directly beneath Composer — fade cleanly to 0 while popover opens so zero mid-word ghosts peek out! */}
+              {/* Exact 4 Bloub workers + 4-column stage descriptions directly beneath Composer (stay crisp because popover opens UPWARD!) */}
               <div
                 style={{
                   position: 'absolute',
@@ -592,7 +643,6 @@ export const NewGoalComposerScene: React.FC = () => {
                   width: 840,
                   display: 'grid',
                   gridTemplateColumns: 'repeat(4, 1fr)',
-                  opacity: 1 - popOpenP,
                 }}
               >
                 {stages.map((s, idx) => (
@@ -614,43 +664,43 @@ export const NewGoalComposerScene: React.FC = () => {
                   gap: 8,
                   fontSize: 14.5,
                   color: COLORS.ink3,
-                  opacity: 1 - popOpenP,
                 }}
               >
                 <span>↩</span>
                 <span>Failures go back to their source and rerun until they pass.</span>
               </div>
             </div>
-            </div>
+          </div>
 
-            {/* Crafted arcing pointer inside workspace coordinate space: clicks Model chip -> drags Reasoning slider -> clicks Send */}
-            <Pointer
-              start={182}
-              exitAt={268}
-              size={56}
-              clicks={[T.modelsOpen, T.sendClick]}
-              keys={[
-                { f: 182, x: 700, y: 740 },
-                { f: T.modelsOpen - 2, x: modelPillX, y: modelPillY },
-                { f: T.modelsSlide - 4, x: sliderTargetX - 80, y: sliderTargetY },
-                { f: T.modelsSlide + 14, x: sliderTargetX, y: sliderTargetY },
-                { f: T.sendClick - 3, x: sendX, y: sendY },
-                { f: T.sendClick + 4, x: sendX + 4, y: sendY + 4 },
-              ]}
-            />
-          </Camera>
+          {/* Crafted arcing pointer in unified whole-window coordinates */}
+          <Pointer
+            start={182}
+            exitAt={268}
+            size={56}
+            clicks={[T.modelsOpen, T.sendClick]}
+            keys={[
+              { f: 182, x: 960, y: 740 },
+              { f: T.modelsOpen - 2, x: modelPillX, y: modelPillY },
+              { f: T.modelsSlide - 4, x: sliderStartX, y: sliderTargetY },
+              { f: T.modelsSlide + 9, x: sliderTargetX, y: sliderTargetY },
+              { f: T.modelsClose - 8, x: 1230, y: 492 },
+              { f: T.sendClick - 3, x: sendX, y: sendY },
+              { f: T.sendClick + 4, x: sendX + 4, y: sendY + 4 },
+            ]}
+          />
         </div>
-      </div>
+      </Camera>
     </AbsoluteFill>
   );
 };
 
 // ============================================================================
 // BEAT 3 (f 270..478): 1:1 App Shell — Chat.tsx + Stage.tsx (Workflow) + Canvas.tsx Wires
+// Dramatic whole-window 3D camera sweep (inspired by buildvertical.ai + Linear Diffs!).
 // ============================================================================
 export const WorkflowAppScene: React.FC = () => {
   const f = useCurrentFrame();
-  const lf = Math.max(0, f - T.workflow); // 0..184 inside Workflow beat
+  const lf = Math.max(0, f - T.workflow);
   const isFail = f >= T.wfFail && f < T.wfFix;
   const isFix = f >= T.wfFix;
   const failP = approach(f, T.wfFail, 6);
@@ -659,18 +709,16 @@ export const WorkflowAppScene: React.FC = () => {
   const archCol = isFix ? COLORS.pass : COLORS.fail;
   const pkt = ((f - T.workflow) * 0.048) % 1;
 
-  // Stage & card coordinates centered identically so every card column aligns pixel-for-pixel under its stage disc!
   const Y = 212;
   const xs = { goal: 72, design: 278, simulate: 544, verify: 810, audit: 1076, end: 1284 };
   const cardW = 228;
   const cardLeft = {
-    design: xs.design - cardW / 2,     // 164 .. 392
-    simulate: xs.simulate - cardW / 2, // 430 .. 658
-    verify: xs.verify - cardW / 2,     // 696 .. 924
-    audit: xs.audit - cardW / 2,       // 962 .. 1190
+    design: xs.design - cardW / 2,
+    simulate: xs.simulate - cardW / 2,
+    verify: xs.verify - cardW / 2,
+    audit: xs.audit - cardW / 2,
   };
 
-  // Progressive live arrival so cards & Chat rail build purposefully as OpenVertical runs
   const simTurnP = approach(f, T.workflow + 12, 12);
   const runCardP = approach(f, T.workflow + 26, 12);
   const cardSim1P = approach(f, T.workflow + 6, 11);
@@ -679,7 +727,6 @@ export const WorkflowAppScene: React.FC = () => {
   const cardVerP = approach(f, T.workflow + 36, 12);
   const cardAudP = approach(f, T.workflow + 46, 12);
 
-  // Live animated telemetry values while Simulate runs
   const runP = clamp(lf / 54, 0, 1);
   const regTemp = mix(runP, 31.4, 44.17).toFixed(2);
   const coilTemp = mix(runP, 29.8, 42.3).toFixed(1);
@@ -694,25 +741,37 @@ export const WorkflowAppScene: React.FC = () => {
     { id: 'audit', label: 'Audit', x: xs.audit, color: COLORS.audit, seed: 3, sub: isFix && f >= T.wfFix + 18 ? '7 of 7 accepted' : 'Independent review', count: 1, done: isFix && f >= T.wfFix + 18, fail: false, active: isFix && f >= T.wfFix + 8 && f < T.wfFix + 26, mood: (isFix && f >= T.wfFix + 18 ? 'done' : 'idle') as 'work' | 'done' | 'oops' | 'idle' },
   ];
 
-  const arch1 = `M ${xs.simulate - 28} ${Y - 40} C ${xs.simulate - 28} ${Y - 122}, ${xs.design + 28} ${Y - 122}, ${xs.design + 28} ${Y - 40}`;
-  const arch2 = `M ${xs.verify - 18} ${Y - 44} C ${xs.verify - 18} ${Y - 178}, ${xs.design + 18} ${Y - 178}, ${xs.design + 18} ${Y - 44}`;
-  const idle = live(f, { drift: 4, push: 0.006, roll: 0, start: T.workflow, seed: 13 });
-
-  // Continuous smooth camera choreography inside the clipped Workflow canvas — keeps BOTH Goal & Finish cleanly inside bounds on every frame!
-  const pIntro = at(f, T.workflow, 58, ease.inOut);
-  const pFail = at(f, T.wfFail - 6, 48, ease.inOut);
-  const pFix = at(f, T.wfFix - 4, 54, ease.inOut);
-  const canvasScale = 0.985 + 0.022 * pIntro + 0.018 * pFail - 0.016 * pFix;
-  const canvasShiftX = 12 * (1 - pIntro) + 10 * pFail - 16 * pFix;
-  const canvasShiftY = 4 * (1 - pIntro) + 8 * pFail - 6 * pFix;
-  const dotBgX = (canvasShiftX * 0.45 - lf * 0.14).toFixed(1);
-  const dotBgY = (canvasShiftY * 0.45 - lf * 0.06).toFixed(1);
+  const arch1 = `M ${xs.simulate - 30} ${Y - 46} C ${xs.simulate - 30} ${Y - 118}, ${xs.design + 32} ${Y - 118}, ${xs.design + 32} ${Y - 46}`;
+  const arch2 = `M ${xs.verify - 12} ${Y - 48} C ${xs.verify + 10} ${Y - 208}, ${xs.design - 102} ${Y - 208}, ${xs.design - 14} ${Y - 50}`;
+  const arch2Draw = isFix ? clamp(fixP * 1.12, 0, 1) : 0;
 
   return (
-    <AbsoluteFill style={{ background: COLORS.ground, fontFamily: TYPE.sans }}>
-      {/* Outer desktop app stays 100% unclipped inside 1920x1080 so zero Chat text or right gate is ever sliced! */}
-      <div style={{ display: 'flex', flexDirection: 'column', width: 1920, height: 1080 }}>
-          {/* Exact App.tsx top header showing active run title, cost, Runs button */}
+    <AbsoluteFill style={{ background: STUDIO_VOID, fontFamily: TYPE.sans }}>
+      {/* Dramatic WHOLE-WINDOW 3D Camera: wide establish -> tilted push onto red -0.045 mm clash -> whip-glide across emerald Verify & Audit -> clean full-window landing! */}
+      <Camera
+        keys={[
+          { f: T.workflow, x: 0, y: 0, zoom: 1.0, rx: 0, ry: 0 },
+          { f: T.workflow + 26, x: 0, y: 0, zoom: 1.02, rx: 0.6, ry: -0.4, curve: ease.glide },
+          { f: T.wfFail + 16, x: 175, y: 24, zoom: 1.38, rx: 4.5, ry: 3.8, curve: ease.inOut },
+          { f: T.wfFix - 8, x: 195, y: 66, zoom: 1.42, rx: 4.0, ry: 2.8, curve: ease.glide },
+          { f: T.wfFix + 26, x: 219, y: -4, zoom: 1.38, rx: 2.8, ry: -1.6, curve: ease.inOut },
+          { f: T.joinHardware, x: 0, y: 0, zoom: 0.98, rx: 0.8, ry: -0.4, curve: ease.out },
+        ]}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            width: 1920,
+            height: 1080,
+            background: COLORS.ground,
+            borderRadius: 12,
+            border: '1px solid rgba(255,255,255,0.08)',
+            overflow: 'hidden',
+            boxShadow: '0 32px 96px rgba(0,0,0,0.85)',
+          }}
+        >
+          {/* Exact App.tsx top header */}
           <div style={{ height: 50, borderBottom: `1px solid ${COLORS.line}`, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 12, background: COLORS.ground }}>
             <span style={{ color: COLORS.ink3, fontSize: 16 }}>◫</span>
             <span style={{ fontSize: 15, fontWeight: 550, color: COLORS.ink }}>Desk press dimmer</span>
@@ -726,18 +785,16 @@ export const WorkflowAppScene: React.FC = () => {
             {/* EXACT 1:1 Chat.tsx Left Rail */}
             <section style={{ borderRight: `1px solid ${COLORS.line}`, display: 'flex', flexDirection: 'column', background: COLORS.ground }}>
               <div style={{ flex: 1, padding: '18px 18px', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
-                {/* User goal bubble (exact bg-surface-3 rounded-2xl) */}
                 <div style={{ borderRadius: 16, background: COLORS.surface3, padding: '12px 15px', fontSize: 14.5, lineHeight: 1.5, color: COLORS.ink }}>
-                  Desk press dimmer: force touch pad, 5 V to 3.3 V board, printed case
+                  {NATURAL_PROMPT}
                 </div>
 
-                {/* Live agent turn blocks */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 560 }}>
                     <ExactBloub color={COLORS.design} size={20} frame={f} seed={0} mood="done" />
                     <span style={{ color: COLORS.design }}>Design</span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: COLORS.ink4, fontWeight: 450 }}>
-                      <MakerLogo id="anthropic" size={13} /> Claude Opus 4.7
+                      <MakerLogo id="anthropic" size={13} /> Claude Opus 5.6
                     </span>
                   </div>
                   <div style={{ fontSize: 14, lineHeight: 1.48, color: COLORS.ink2 }}>
@@ -791,7 +848,7 @@ export const WorkflowAppScene: React.FC = () => {
                       </span>
                     </div>
                     <div style={{ marginTop: 3, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: COLORS.ink4 }}>
-                      <MakerLogo id="anthropic" size={14} /> Claude Opus 4.7, extra high
+                      <MakerLogo id="anthropic" size={14} /> Claude Opus 5.6, extra high
                     </div>
                     <div style={{ marginTop: 6, display: 'flex', justifyContent: 'space-between', fontSize: 13, color: COLORS.ink3 }}>
                       <span>▸ Plan: 9 steps, 4 skills</span>
@@ -808,7 +865,7 @@ export const WorkflowAppScene: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
                     <span style={{ color: COLORS.ink3, fontSize: 14 }}>📎</span>
                     <MakerLogo id="anthropic" size={15} />
-                    <span style={{ fontSize: 13, color: COLORS.ink2 }}>Claude Opus 4.7</span>
+                    <span style={{ fontSize: 13, color: COLORS.ink2 }}>Claude Opus 5.6</span>
                     <span style={{ fontSize: 12.5, color: COLORS.ink3 }}>Extra high</span>
                     <span style={{ marginLeft: 'auto', width: 30, height: 30, borderRadius: '50%', background: COLORS.surface3, color: COLORS.ink4, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>↑</span>
                   </div>
@@ -820,30 +877,17 @@ export const WorkflowAppScene: React.FC = () => {
             <main style={{ display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
               <StageTabBar active="Workflow" />
 
-              {/* Exact ov-dots dot grid canvas with live parallax */}
               <div
                 style={{
                   flex: 1,
                   position: 'relative',
                   overflow: 'hidden',
-                  background: `radial-gradient(circle, #27272e 1.25px, transparent 1.25px) ${dotBgX}px ${dotBgY}px / 24px 24px`,
+                  background: `radial-gradient(circle, #27272e 1.25px, transparent 1.25px) 0 0 / 24px 24px`,
                   backgroundColor: COLORS.ground,
                 }}
               >
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: 62,
-                    top: 16,
-                    width: 1360,
-                    height: 920,
-                    transform: `${idle.transform} translate(${canvasShiftX}px, ${canvasShiftY}px) scale(${canvasScale})`,
-                    transformOrigin: '45% 40%',
-                  }}
-                >
-                  {/* SVG Pipes, Return Arches, AND Curved Parameter Wire Noodles (matching workflow-loop-crop.png!) */}
+                <div style={{ position: 'absolute', left: 62, top: 16, width: 1360, height: 920 }}>
                   <svg width={1360} height={920} style={{ position: 'absolute', inset: 0 }} fill="none">
-                    {/* Forward track pipes */}
                     {[
                       [xs.goal + 32, xs.design - 49, true],
                       [xs.design + 49, xs.simulate - 49, true],
@@ -862,37 +906,27 @@ export const WorkflowAppScene: React.FC = () => {
                       </g>
                     ))}
 
-                    {/* Return Arch 1: Simulate -> Design (flips coral red -> emerald green!) */}
                     {archDraw > 0.01 && (
                       <g stroke={archCol} strokeWidth={2.6} strokeLinecap="round">
                         <path d={arch1} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - archDraw} />
-                        {archDraw > 0.85 && <path d="M -6 -7 L 0 0 L 6 -7" transform={`translate(${xs.design + 28}, ${Y - 40})`} />}
+                        {archDraw > 0.85 && <path d="M -6 -7 L 0 0 L 6 -7" transform={`translate(${xs.design + 32}, ${Y - 46})`} />}
                       </g>
                     )}
 
-                    {/* Return Arch 2: Verify -> Design (emerald once fixed, matching workflow-loop-crop.png!) */}
                     {isFix && (
-                      <g stroke={COLORS.pass} strokeWidth={2.2} strokeLinecap="round" opacity={fixP}>
-                        <path d={arch2} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - fixP} />
-                        {fixP > 0.85 && <path d="M -6 -7 L 0 0 L 6 -7" transform={`translate(${xs.design + 18}, ${Y - 44})`} />}
+                      <g stroke={COLORS.pass} strokeWidth={2.2} strokeLinecap="round" opacity={clamp(fixP * 1.4, 0, 1)}>
+                        <path d={arch2} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - arch2Draw} />
+                        {arch2Draw > 0.92 && <path d="M -6 -7 L 0 0 L 6 -7" transform={`translate(${xs.design - 14}, ${Y - 50})`} />}
                       </g>
                     )}
 
-                    {/* Real curved bezier parameter wire noodles — every endpoint locked to its exact parameter row centerline! */}
                     {[
-                      // Hand calc Row 0 (Cable window, 445) -> Simulate 3.3 V Row 0 (445)
                       { d: `M ${cardLeft.design + cardW} 445 C ${cardLeft.design + cardW + 20} 445, ${cardLeft.simulate - 20} 445, ${cardLeft.simulate} 445`, col: '#8f8f99', active: true, pulseCol: COLORS.copper2 },
-                      // Hand calc Row 1 (Case length, 468) -> Simulate board thermal Row 1 (603)
-                      { d: `M ${cardLeft.design + cardW} 468 C ${cardLeft.design + cardW + 20} 468, ${cardLeft.simulate - 20} 603, ${cardLeft.simulate} 603`, col: isFail ? COLORS.simulate : '#8f8f99', active: true, pulseCol: isFail ? COLORS.simulate : COLORS.copper2 },
-                      // Hand calc Row 4 (Pocket gap -0.045 mm, 537) -> Simulate case stress Row 0 (Hard stop gap, 738)
+                      { d: `M ${cardLeft.design + cardW} 468 C ${cardLeft.design + cardW + 24} 468, ${cardLeft.simulate - 24} 580, ${cardLeft.simulate} 580`, col: isFail ? COLORS.simulate : '#8f8f99', active: true, pulseCol: isFail ? COLORS.simulate : COLORS.copper2 },
                       { d: `M ${cardLeft.design + cardW} 537 C ${cardLeft.design + cardW + 16} 537, ${cardLeft.simulate - 16} 738, ${cardLeft.simulate} 738`, col: isFail ? COLORS.fail : '#8f8f99', active: true, pulseCol: isFail ? COLORS.fail : COLORS.copper2 },
-                      // Simulate 3.3 V Row 0 (445) -> Verify Row 0 (Main board opens, 445)
                       { d: `M ${cardLeft.simulate + cardW} 445 C ${cardLeft.simulate + cardW + 20} 445, ${cardLeft.verify - 20} 445, ${cardLeft.verify} 445`, col: isFix ? COLORS.pass : '#71717a', active: isFix, pulseCol: COLORS.pass },
-                      // Simulate thermal Row 1 (Regulator temp, 603) -> Verify Row 1 (Copper gap, 468)
-                      { d: `M ${cardLeft.simulate + cardW} 603 C ${cardLeft.simulate + cardW + 20} 603, ${cardLeft.verify - 20} 468, ${cardLeft.verify} 468`, col: isFix ? COLORS.pass : '#71717a', active: isFix, pulseCol: COLORS.pass },
-                      // Simulate GPU stress Row 0 (Hard stop gap, 738) -> Verify Row 2 (Hard-stop check, 491)
-                      { d: `M ${cardLeft.simulate + cardW} 738 C ${cardLeft.simulate + cardW + 24} 738, ${cardLeft.verify - 24} 491, ${cardLeft.verify} 491`, col: isFix ? COLORS.pass : isFail ? COLORS.fail : '#71717a', active: isFix || isFail, pulseCol: isFix ? COLORS.pass : COLORS.fail },
-                      // Verify Row 0 (445) -> Second opinion Row 0 (445)
+                      { d: `M ${cardLeft.simulate + cardW} 603 C ${cardLeft.simulate + cardW + 22} 603, ${cardLeft.verify - 22} 468, ${cardLeft.verify} 468`, col: isFix ? COLORS.pass : '#71717a', active: isFix, pulseCol: COLORS.pass },
+                      { d: `M ${cardLeft.simulate + cardW} 738 C ${cardLeft.simulate + cardW + 30} 738, ${cardLeft.verify - 14} 491, ${cardLeft.verify} 491`, col: isFix ? COLORS.pass : isFail ? COLORS.fail : '#71717a', active: isFix || isFail, pulseCol: isFix ? COLORS.pass : COLORS.fail },
                       { d: `M ${cardLeft.verify + cardW} 445 C ${cardLeft.verify + cardW + 20} 445, ${cardLeft.audit - 20} 445, ${cardLeft.audit} 445`, col: isFix ? COLORS.pass : '#71717a', active: isFix, pulseCol: COLORS.pass },
                     ].map((w, i) => (
                       <g key={i}>
@@ -911,13 +945,12 @@ export const WorkflowAppScene: React.FC = () => {
                     ))}
                   </svg>
 
-                  {/* Feedback Arch Pill 1 — cleanly centered ON the apex so the line enters left/right, not the bottom! */}
                   {(isFail || isFix) && (
                     <div
                       style={{
                         position: 'absolute',
                         left: (xs.simulate + xs.design) / 2,
-                        top: Y - 101,
+                        top: Y - 96,
                         transform: `translate(-50%, -50%) scale(${mix(isFix ? fixP : failP, 0.85, 1)})`,
                         padding: '5px 14px',
                         borderRadius: 999,
@@ -933,13 +966,12 @@ export const WorkflowAppScene: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Feedback Arch Pill 2 */}
                   {isFix && (
                     <div
                       style={{
                         position: 'absolute',
                         left: (xs.verify + xs.design) / 2,
-                        top: Y - 144,
+                        top: Y - 160,
                         transform: `translate(-50%, -50%) scale(${mix(fixP, 0.88, 1)})`,
                         opacity: fixP,
                         padding: '5px 14px',
@@ -1006,7 +1038,7 @@ export const WorkflowAppScene: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Exact 4 Conic-Rimmed 96px Bloub Stations */}
+                  {/* 4 Conic-Rimmed Bloub Stations */}
                   {stations.map((s) => {
                     const rim = s.fail ? COLORS.fail : s.done ? COLORS.pass : s.color;
                     return (
@@ -1085,7 +1117,7 @@ export const WorkflowAppScene: React.FC = () => {
                     );
                   })}
 
-                  {/* Exact Stacked Parameter Cards with uniform 24px vertical gaps & port dots locked to exact row centerlines! */}
+                  {/* Stacked Parameter Cards with exact row-aligned port dots */}
                   {[
                     {
                       x: cardLeft.design, y: 374, w: cardW, title: 'Hand calculations', tool: 'build123d · Runout', time: '2m', status: 'pass' as const, arrive: 1,
@@ -1113,7 +1145,7 @@ export const WorkflowAppScene: React.FC = () => {
                         ['Regulator temp', `${regTemp} °C`, false, false],
                         ['Coil (L1) temp', `${coilTemp} °C`, false, false],
                       ],
-                      portsIn: [94], portsOut: [94],
+                      portsIn: [71], portsOut: [94],
                     },
                     {
                       x: cardLeft.simulate, y: 667, w: cardW, title: 'Simulate case stress', tool: 'ovfem (GPU)', time: `${simSecs}s`, status: (isFail ? 'fail' : isFix ? 'pass' : 'wait') as 'pass' | 'fail' | 'wait', arrive: cardSim3P,
@@ -1161,7 +1193,6 @@ export const WorkflowAppScene: React.FC = () => {
                         transform: `translateY(${mix(c.arrive, 14, 0)}px)`,
                       }}
                     >
-                      {/* Port dots */}
                       {(c.portsIn ?? []).map((py) => (
                         <span key={`i${py}`} style={{ position: 'absolute', left: -4.5, top: py - 4, width: 8, height: 8, borderRadius: '50%', background: COLORS.ink, border: `1.5px solid ${COLORS.ground}` }} />
                       ))}
@@ -1205,72 +1236,102 @@ export const WorkflowAppScene: React.FC = () => {
             </main>
           </div>
         </div>
+      </Camera>
     </AbsoluteFill>
   );
 };
 
 // ============================================================================
-// BEAT 7 (f 736..806): 1:1 OpenVertical Stage Viewer + Live 9-Tile GPU Wall
+// BEAT 7 (f 736..806): 1:1 OpenVertical Stage Viewer + Viewer.tsx Chip Bar + Simulations.tsx GPU Wall
 // ============================================================================
 export const LiveGpuWallAppScene: React.FC = () => {
   const f = useCurrentFrame(); // local frame inside <Sequence from={T.wall}>
   const len = T.wakeCube - T.wall;
   const p = at(f, 0, len, ease.inOut);
-  const s = logScale(0.972, 1.008, p);
-  const idle = live(f, { drift: 2.5, push: 0.005, roll: 0, start: 0, seed: 29 });
+  const s = logScale(0.985, 1.07, p);
+  const rx = mix(p, 2.2, 0.2);
 
   return (
-    <AbsoluteFill style={{ background: COLORS.ground, fontFamily: TYPE.sans, overflow: 'hidden' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', width: 1920, height: 1080 }}>
-        {/* Exact Stage.tsx Viewer tab bar */}
-        <StageTabBar active="Viewer" />
-
-        {/* Centered wrapper sized to exact active 3x3 card grid aspect (1682:1078 -> 1418x912) so toolbar & border align edge-to-edge with zero pillarbox strips! */}
+    <AbsoluteFill style={{ background: STUDIO_VOID, fontFamily: TYPE.sans, overflow: 'hidden' }}>
+      <div
+        style={{
+          width: 1920,
+          height: 1080,
+          perspective: 2200,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         <div
           style={{
-            flex: 1,
-            minHeight: 0,
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '10px 40px 26px',
-            boxSizing: 'border-box',
+            width: 1920,
+            height: 1080,
+            background: COLORS.ground,
+            transform: `scale(${s}) rotateX(${rx}deg)`,
+            transformOrigin: '50% 50%',
+            boxShadow: '0 32px 96px rgba(0,0,0,0.85)',
           }}
         >
-          <div style={{ width: 1418, display: 'flex', flexDirection: 'column', gap: 10, transform: `${idle.transform} scale(${s})`, transformOrigin: '50% 50%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, color: COLORS.ink2 }}>
-              <span style={{ padding: '4px 13px', borderRadius: 999, background: COLORS.surface3, color: COLORS.ink, fontWeight: 560 }}>This run</span>
-              <span style={{ padding: '4px 13px', borderRadius: 999, color: COLORS.ink3 }}>All runs</span>
-              <span style={{ flex: 1 }} />
-              <span style={{ display: 'flex', alignItems: 'center', gap: 7, color: COLORS.ink2 }}>
-                <span style={{ width: 15, height: 15, borderRadius: 3, background: COLORS.copper, color: COLORS.ground, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700 }}>✓</span>
-                Turn together
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 7, marginLeft: 12, color: COLORS.ink2 }}>
-                <span style={{ width: 15, height: 15, borderRadius: 3, border: `1.5px solid ${COLORS.ink3}`, display: 'inline-block' }} />
-                Same scale
-              </span>
-            </div>
+          {/* Exact Stage.tsx Viewer tab bar */}
+          <StageTabBar active="Viewer" />
 
-            <div
-              style={{
-                width: 1418,
-                height: 912,
-                borderRadius: 16,
-                overflow: 'hidden',
-                border: `1.5px solid ${COLORS.lineStrong}`,
-                background: COLORS.ground,
-                boxShadow: softShadow(4, COLORS.ground),
-              }}
-            >
-              {/* playbackRate=0.62 samples frames 0..43 strictly BEFORE the clip's 1.533s freeze; cover crops exact 118px source margins! */}
-              <OffthreadVideo
-                src={staticFile('footage/updated_fine_mesh_wall.mp4')}
-                playbackRate={0.62}
-                muted
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
+          {/* Exact Viewer.tsx sub-bar (Simulations | Assembly | PCB | Plots) */}
+          <div style={{ height: 40, flexShrink: 0, borderBottom: `1px solid ${COLORS.line}`, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
+            <span style={{ padding: '4px 13px', borderRadius: 999, background: COLORS.surface3, color: COLORS.ink, fontWeight: 560 }}>Simulations</span>
+            <span style={{ padding: '4px 13px', borderRadius: 999, color: COLORS.ink3 }}>Assembly</span>
+            <span style={{ padding: '4px 13px', borderRadius: 999, color: COLORS.ink3 }}>PCB</span>
+            <span style={{ padding: '4px 13px', borderRadius: 999, color: COLORS.ink3 }}>Plots <span style={{ color: COLORS.ink4 }}>6</span></span>
+          </div>
+
+          {/* Centered wrapper sized to exact active 3x3 card grid aspect (1682:1078 -> 1368x880) */}
+          <div
+            style={{
+              flex: 1,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '8px 40px 20px',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div style={{ width: 1368, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: COLORS.ink2 }}>
+                <span style={{ padding: '4px 13px', borderRadius: 999, background: COLORS.surface3, color: COLORS.ink, fontWeight: 560 }}>This run</span>
+                <span style={{ padding: '4px 13px', borderRadius: 999, color: COLORS.ink3 }}>All runs</span>
+                <span style={{ flex: 1 }} />
+                <span style={{ display: 'flex', alignItems: 'center', gap: 7, color: COLORS.ink2 }}>
+                  <span style={{ width: 15, height: 15, borderRadius: 3, background: COLORS.copper, color: COLORS.ground, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700 }}>✓</span>
+                  Turn together
+                </span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 7, marginLeft: 12, color: COLORS.ink2 }}>
+                  <span style={{ width: 15, height: 15, borderRadius: 3, border: `1.5px solid ${COLORS.ink3}`, display: 'inline-block' }} />
+                  Same scale
+                </span>
+              </div>
+
+              <div
+                style={{
+                  width: 1368,
+                  height: 880,
+                  borderRadius: 16,
+                  overflow: 'hidden',
+                  border: `1.5px solid ${COLORS.lineStrong}`,
+                  background: COLORS.ground,
+                  boxShadow: softShadow(4, COLORS.ground),
+                }}
+              >
+                <OffthreadVideo
+                  src={staticFile('footage/updated_fine_mesh_wall.mp4')}
+                  playbackRate={0.62}
+                  muted
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
             </div>
           </div>
         </div>
