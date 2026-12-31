@@ -79,9 +79,10 @@ def part(before=THERE):
 
 def free(folder):
     """Wake solvers that a service left paused when it was killed. Their folder tells whose they are."""
+    folder = Path(folder).resolve()  # a Mac names its folders in two ways
     for proc in psutil.process_iter():
         try:
-            if proc.status() == psutil.STATUS_STOPPED and Path(proc.cwd()).is_relative_to(folder):
+            if proc.status() == psutil.STATUS_STOPPED and Path(proc.cwd()).resolve().is_relative_to(folder):
                 proc.resume()
         except GONE:
             pass

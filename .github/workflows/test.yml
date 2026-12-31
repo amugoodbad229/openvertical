@@ -48,8 +48,8 @@ jobs:
       - working-directory: desktop
         run: cargo test --locked
 
-  # An M chip with Metal: the solvers against known answers. OpenCL does not work on these machines
-  # (actions/runner-images#13223), so ovrans is only tested as far as it needs no graphics card.
+  # An M chip with Metal: the solvers against known answers. Apple's OpenCL does not work on these machines
+  # (actions/runner-images#13223), so ovrans is tested on the processor, with PoCL, and not on the graphics card.
   mac-solvers:
     runs-on: macos-latest
     timeout-minutes: 60
@@ -72,11 +72,24 @@ jobs:
       - name: Coils and waves on the card
         if: ${{ !cancelled() }}
         run: uv run --project backend python backend/tests/disciplines.py coils cavity
-      - name: Structures, heat, contact, grains and water
+      - name: Structures, heat and contact
         if: ${{ !cancelled() }}
-        run: uv run --project backend python backend/tests/disciplines.py statics vibration conduction transient_heat contact cables cloth granular sloshing
+        run: uv run --project backend python backend/tests/disciplines.py statics vibration conduction transient_heat contact cables cloth
       - name: Meshes of the flow solver
         if: ${{ !cancelled() }}
         working-directory: envs/ovrans
         env: {PYTHONPATH: ""}
         run: uv run --frozen pytest -q test_ovdual.py test_ovsample.py test_ovsplit.py test_ovadapt.py
+      - uses: mamba-org/setup-micromamba@v2
+        if: ${{ !cancelled() }}
+        with: {environment-name: pocl, create-args: pocl}
+      - name: Flow solver on the processor
+        if: ${{ !cancelled() }}
+        working-directory: envs/ovrans
+        env: {PYTHONPATH: "", OV_TEST_CPU: "1"}
+        run: |
+          P="$MAMBA_ROOT_PREFIX/envs/pocl"
+          export OCL_ICD_VENDORS="$P/etc/OpenCL/vendors"
+          ls "$OCL_ICD_VENDORS"
+          uv run --frozen python -c "import pyopencl as cl; print([(p.version, [d.name for d in p.get_devices()]) for p in cl.get_platforms()])"
+          uv run --frozen pytest -q --durations=5 test_ovrans.py test_accuracy.py

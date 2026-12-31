@@ -45,14 +45,14 @@ class Share(unittest.TestCase):
                 with self.assertRaises(subprocess.TimeoutExpired):
                     began = time.monotonic()
                     while time.monotonic() - began < 3:
-                        seen.add((psutil.Process(proc.pid).status(), psutil.Process(agent.pid).status()))
+                        seen.add(tuple(psutil.Process(p.pid).status() == "stopped" for p in (proc, agent)))
                         time.sleep(.02)
                     watch.wait(proc, 1)
                 took = time.monotonic() - began - 3
             finally:
                 watch.over.set()
                 watch.join()
-        self.assertEqual(seen, {("running", "running"), ("stopped", "running")})  # the agent's own is never paused
+        self.assertEqual(seen, {(False, False), (True, False)})  # the agent's own is never paused
         self.assertEqual(behind.call_count, 2)
         self.assertGreater(took, 2)  # one second of work at a quarter of the time
         self.assertNotEqual(psutil.Process(proc.pid).status(), "stopped")

@@ -180,7 +180,7 @@ class GoalRunTests(unittest.TestCase):
         self.assertIsNone(search.read({"vary": {"gone": [1, 2], "name": [1, 2], "flat": [2, 2]}}, {"name": "x", "flat": 2}))
 
     def test_simulations_of_one_design_run_at_the_same_time(self):
-        with patch.object(goal_runs, "_room", lambda young: True):
+        with patch.object(goal_runs, "_room", lambda young: True), patch.object(goal_runs.os, "cpu_count", lambda: 8):
             run = self.run_goal("--several")
             self.assertEqual(run["status"], "verified")
             entry = run["loop"][1]

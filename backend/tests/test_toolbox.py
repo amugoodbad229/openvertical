@@ -283,7 +283,7 @@ class ToolboxTests(unittest.TestCase):
         self.assertEqual((second["title"], second["disk"]), ("Other", 0))  # takes no room on this computer
 
     def test_os_and_gpu_select_matching_tools_and_libraries(self):
-        nv_only = self.zip | {"id": "nv", "only": {"os": ["win32-x64"], "gpu": ["nvidia"]}}
+        nv_only = self.zip | {"id": "nv", "downloads": {"win32-x64": {}}, "only": {"os": ["win32-x64"], "gpu": ["nvidia"]}}
         ml = {
             "id": "ml", "title": "ML", "label": "ML", "name": "ML", "disk": 10, "python": "3.14",
             "libraries": ["numpy"],
