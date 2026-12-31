@@ -1,0 +1,82 @@
+name: test
+on:
+  push:
+    branches: [main, mac-test]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  MPLBACKEND: Agg
+  PYTHONPATH: .
+
+jobs:
+  service:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: npm, cache-dependency-path: ui/package-lock.json}
+      - run: uv sync --frozen --all-packages
+      - name: Web page
+        working-directory: ui
+        shell: bash
+        run: npm ci && npm run build && node --test src/lib/*.test.ts
+      - name: Service
+        run: uv run --frozen --project backend python -m unittest discover -s backend/tests -t . -v
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with: {workspaces: desktop}
+      - working-directory: desktop
+        run: cargo test --locked
+
+  # An M chip with Metal: the solvers against known answers. OpenCL does not work on these machines
+  # (actions/runner-images#13223), so ovrans is only tested as far as it needs no graphics card.
+  mac-solvers:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: Swatinem/rust-cache@v2
+        with: {workspaces: "solvers/ovair\nsolvers/ovem\nsolvers/ovfem\nsolvers/ovflow"}
+      - name: Build
+        run: for s in ovair ovem ovfem ovflow; do (cd solvers/$s && cargo build --release --locked) || exit 1; done
+      - name: Which card
+        run: |
+          system_profiler SPHardwareDataType SPDisplaysDataType | grep -v Serial | grep -v UUID
+          for s in ovair ovem ovfem ovflow; do solvers/$s/target/release/$s info; done
+      - name: Decaying vortex on the card, peak loss 0.0127
+        if: ${{ !cancelled() }}
+        run: |
+          solvers/ovair/target/release/ovair tgv --n 128 | tee tgv.txt
+          awk 'match($0, /dissipation = [0-9.]+/) {v = substr($0, RSTART + 14, RLENGTH - 14); ok = v > 0.0121 && v < 0.0133} END {exit !ok}' tgv.txt
+      - name: Coils and waves on the card
+        if: ${{ !cancelled() }}
+        run: uv run --project backend python backend/tests/disciplines.py coils cavity
+      - name: Structures, heat, contact, grains and water
+        if: ${{ !cancelled() }}
+        run: uv run --project backend python backend/tests/disciplines.py statics vibration conduction transient_heat contact cables cloth granular sloshing
+      - name: Meshes of the flow solver
+        if: ${{ !cancelled() }}
+        working-directory: envs/ovrans
+        env: {PYTHONPATH: ""}
+        run: uv run --frozen pytest -q test_ovdual.py test_ovsample.py test_ovsplit.py test_ovadapt.py

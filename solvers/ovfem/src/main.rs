@@ -678,7 +678,7 @@ fn cmd_heat3d(dir: &Path) -> Result<(), String> {
     let batch = 100u32;
     let mut done = 0u32;
     while done < meta.steps {
-        let chunk = (meta.steps - done).min(batch);
+        let chunk = (meta.steps - done).min(batch).min((100_000_000 / n) as u32).max(1);  // short submissions: Windows resets a card that is silent for 2 s
         let mut enc = gpu.device.create_command_encoder(&Default::default());
         for s in 0..chunk {
             let mut pass = enc.begin_compute_pass(&Default::default());

@@ -247,12 +247,15 @@ export function Recording({ title, onData, ...film }: Film & { title: string; on
   );
 }
 
-const COMPARE = "Compare runs";
-/** Everything that was measured, by what it is about. `compare`: how the runs of the goal stand against each other. */
-export function Readings({ compare, films, title, onFilm, ...film }: Film & { compare: ReactNode; /** More than one recording to read. */ films: string[]; title: string; onFilm: (name: string) => void }) {
+export interface Page { name: string; count: ReactNode; view: ReactNode }
+export const Entry = ({ name, count, on, onOpen }: { name: string; count: ReactNode; on: boolean; onOpen: () => void }) => <button type="button" aria-pressed={on} onClick={onOpen}
+  className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs " + (on ? "bg-surface-3 font-medium text-ink" : "text-ink-2 hover:bg-surface-2")}><span className="min-w-0 flex-1 truncate">{name}</span><span className="text-ink-4">{count}</span></button>;
+
+/** Everything that was measured, by what it is about. `pages`: what else there is to read. */
+export function Readings({ pages, films, title, onFilm, ...film }: Film & { pages: Page[]; /** More than one recording to read. */ films: string[]; title: string; onFilm: (name: string) => void }) {
   const now = useFilm(film), [at, setAt] = useKept("ov-data", ""), t = now.t, box = useRef<HTMLDivElement>(null);
   const about = useMemo(() => topics(t?.signals ?? []), [t]), picked = now.picked ?? "";
-  const wanted = about.find((a) => a.title === at), log = at === "Log" && !!t?.logs.length, compared = at === COMPARE;
+  const wanted = about.find((a) => a.title === at), log = at === "Log" && !!t?.logs.length, page = pages.find((p) => p.name === at);
   const signals = useMemo(() => wanted?.signals ?? t?.signals ?? [], [wanted, t]), groups = useMemo(() => plots(signals), [signals]);
   useEffect(() => {
     const view = groups.find((g) => g.signals.some((s) => s.name === picked))?.key;
@@ -260,15 +263,14 @@ export function Readings({ compare, films, title, onFilm, ...film }: Film & { co
   }, [picked, groups]);
   if (now.wait) return now.wait;
   const { away, playing, pick, seek, clock, unit, hide } = now;
-  const item = (name: string, count: ReactNode, on: boolean) => <button key={name} type="button" aria-pressed={on} onClick={() => setAt(name)}
-    className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs " + (on ? "bg-surface-3 font-medium text-ink" : "text-ink-2 hover:bg-surface-2")}><span className="min-w-0 flex-1 truncate">{name}</span><span className="text-ink-4">{count}</span></button>;
+  const item = (name: string, count: ReactNode, on: boolean) => <Entry key={name} name={name} count={count} on={on} onOpen={() => setAt(name)} />;
   const seen = groups.filter((g) => g.signals.some((s) => !away.has(s.name)));
   return (
     <div {...now.page} className="flex h-full min-h-0 flex-col outline-none">
       <div className="flex min-h-0 flex-1">
         <nav aria-label="Data" className="flex w-48 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-surface-0 p-2">
           {films.length > 1 && <div className="mb-2 flex gap-0.5 rounded-lg bg-surface-2 p-0.5">{films.map((name) => <button key={name} type="button" aria-pressed={name === title} onClick={() => onFilm(name)} className="min-w-0 flex-1 truncate rounded-md px-2 py-1 text-[11px] text-ink-3 aria-pressed:bg-surface-3 aria-pressed:text-ink">{name}</button>)}</div>}
-          {item("All values", t!.signals.length, !wanted && !log && !compared)}
+          {item("All values", t!.signals.length, !wanted && !log && !page)}
           {about.map((a) => <div key={a.title}>{item(a.title, a.signals.length, a === wanted)}
             {a === wanted && a.signals.length > 1 && <ul className="my-0.5 ml-2.5 border-l border-line pl-1.5">{a.signals.map((s) => { const gone = away.has(s.name); return <li key={s.name} className="group flex items-center gap-1 pr-1">
               <button type="button" aria-pressed={picked === s.name} title={s.name} onClick={() => pick(s.name)} className={"min-w-0 flex-1 truncate rounded-md px-1.5 py-1 text-left text-[11.5px] hover:text-ink aria-pressed:bg-surface-2 aria-pressed:text-ink " + (gone ? "text-ink-4" : "text-ink-3")}>{s.name.includes("/") ? s.name.slice(s.name.indexOf("/") + 1) : s.name}</button>
@@ -276,19 +278,19 @@ export function Readings({ compare, films, title, onFilm, ...film }: Film & { co
           </div>)}
           {!!t!.logs.length && item("Log", t!.logs.reduce((n, l) => n + l.texts.length, 0), log)}
           <span className="mx-2.5 my-1.5 shrink-0 border-t border-line" />
-          {item(COMPARE, "", compared)}
+          {pages.map((p) => item(p.name, p.count, p === page))}
         </nav>
-        {compared ? <div className="min-w-0 flex-1">{compare}</div>
+        {page ? <div className="min-w-0 flex-1">{page.view}</div>
           : log ? <div className="relative min-w-0 flex-1"><Words logs={t!.logs} playing={playing} seek={seek} clock={clock} onPick={() => {}} /></div>
           : <div ref={box} className="@container min-w-0 flex-1 overflow-y-auto bg-ground p-2"><div className={"grid min-h-full auto-rows-[minmax(240px,1fr)] gap-2 " + (seen.length > 2 ? "@3xl:grid-cols-2 @3xl:[&>:last-child:nth-child(odd)]:col-span-2" : "")}>
             {seen.map((g) => <Pane key={g.key} view={g.key} title={g.title.replace(` (${g.unit})`, "")} unit={g.unit}><Plot all={g.signals} hidden={away} told={t!} playing={playing} picked={picked} onPick={pick} seek={seek} clock={clock} /></Pane>)}
             {!seen.length && <p className="m-auto text-xs text-ink-4">{groups.length ? "Every value here is hidden." : "No values were recorded."}</p>}
           </div></div>}
-        {!compared && !log && t!.signals.some((s) => s.name === picked) && <aside aria-label="Details" className="w-60 shrink-0 overflow-y-auto border-l border-line bg-surface-0 p-3">
+        {!page && !log && t!.signals.some((s) => s.name === picked) && <aside aria-label="Details" className="w-60 shrink-0 overflow-y-auto border-l border-line bg-surface-0 p-3">
           <div className="mb-3 flex items-start gap-2"><p className="min-w-0 flex-1 break-words text-xs font-medium">{picked}</p><button type="button" aria-label="Done" onClick={() => pick(picked)} className="text-ink-4 hover:text-ink"><X size={13} /></button></div>
           <Numbers signal={t!.signals.find((s) => s.name === picked)!} told={t!} playing={playing} seek={seek} clock={clock} unit={unit} /></aside>}
       </div>
-      {!compared && now.dock(true)}
+      {!page && now.dock(true)}
     </div>
   );
 }

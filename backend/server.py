@@ -17,7 +17,7 @@ from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
 from backend.gpu_dispatcher import detect_gpu_hardware
-from backend import agents, cameras, goal_runs, hardware, motions, orchestrator, prints, toolbox, updates, usage, validation_suite
+from backend import agents, cameras, goal_runs, hardware, motions, orchestrator, prints, share, toolbox, updates, usage, validation_suite
 from backend.providers import DEFAULT_PROVIDER_ID, list_providers, resolve_provider
 
 # An installed app may not write beside itself, so it says where to.
@@ -187,10 +187,15 @@ async def lifespan(app: FastAPI):
     toolbox.start()
     threading.Thread(target=prints.refresh, daemon=True).start()
     threading.Thread(target=_wake, daemon=True).start()
+    threading.Thread(target=share.free, args=(goal_runs.OUTPUT,), daemon=True).start()
+    if goal_runs.SHARE.ident is None:
+        goal_runs.SHARE.start()
     try:
         yield
     finally:
         toolbox.STOP.set()
+        goal_runs.SHARE.over.set()  # no solver may stay paused
+        goal_runs.SHARE.join()
         observer.stop()
         observer.join()
         _MAIN_LOOP = None

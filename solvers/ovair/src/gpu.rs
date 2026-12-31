@@ -84,6 +84,8 @@ pub struct Solver {
     pub vram_bytes: u64,
 
     batch_cap: u32,
+    /// Steps in one submission: a slow card needs seconds for a whole batch, and Windows resets a card after 2 s.
+    per_submit: u32,
     force_out_buf: wgpu::Buffer,
     force_read_buf: wgpu::Buffer,
     look_accum_buf: wgpu::Buffer,
@@ -418,6 +420,7 @@ impl Solver {
             bytes_per_cell,
             vram_bytes,
             batch_cap,
+            per_submit: 2,
             force_out_buf,
             force_read_buf,
             look_accum_buf,
@@ -460,16 +463,25 @@ impl Solver {
         let _ = self.ctx.device.poll(wgpu::PollType::wait_indefinitely());
     }
 
-    /// Run `count` steps in a single GPU submission (up to `batch_cap`), returning force per step `[fx, fy, fz]`.
+    /// A quarter of a second per submission at the speed just measured.
+    fn pace(&mut self, count: u32, began: std::time::Instant) {
+        self.per_submit = ((count as f64 * 0.25 / began.elapsed().as_secs_f64()) as u32).clamp(1, self.batch_cap);
+    }
+
+    /// Run `count` steps (up to `batch_cap`) with one wait at the end, returning force per step `[fx, fy, fz]`.
     pub fn run_batch(&mut self, count: u32, sample_look_at_end: bool) -> Vec<[f32; 3]> {
         assert!(count <= self.batch_cap);
         let mut enc = self.ctx.device.create_command_encoder(&Default::default());
         let gx = self.nx.div_ceil(64);
         let align = self.ctx.uniform_align;
+        let began = std::time::Instant::now();
 
-        {
+        for first in (0..count).step_by(self.per_submit as usize) {
+            if first > 0 {
+                self.ctx.queue.submit(Some(std::mem::replace(&mut enc, self.ctx.device.create_command_encoder(&Default::default())).finish()));
+            }
             let mut pass = enc.begin_compute_pass(&Default::default());
-            for s in 0..count {
+            for s in first..count.min(first + self.per_submit) {
                 let odd = (self.steps & 1) == 1;
                 pass.set_pipeline(if odd { &self.p_step_odd } else { &self.p_step_even });
                 pass.set_bind_group(0, &self.bg0, &[0]);
@@ -489,7 +501,7 @@ impl Solver {
                 }
                 self.steps += 1;
             }
-            if sample_look_at_end && self.n_look > 0 && (self.steps & 1) == 0 {
+            if first + self.per_submit >= count && sample_look_at_end && self.n_look > 0 && (self.steps & 1) == 0 {
                 pass.set_pipeline(&self.p_look);
                 pass.set_bind_group(0, &self.bg0, &[0]);
                 pass.set_bind_group(1, &self.bg1, &[]);
@@ -505,6 +517,7 @@ impl Solver {
 
         if self.n_near == 0 {
             let _ = self.ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            self.pace(count, began);
             return vec![[0.0; 3]; count as usize];
         }
 
@@ -512,12 +525,13 @@ impl Solver {
         let (tx, rx) = std::sync::mpsc::channel();
         slice.map_async(wgpu::MapMode::Read, move |r| { let _ = tx.send(r); });
         let _ = self.ctx.device.poll(wgpu::PollType::wait_indefinitely());
-        rx.recv().unwrap().unwrap();
+        rx.recv().unwrap().expect("the graphics card was reset: it is too slow for this many cells");
         let data = slice.get_mapped_range();
         let vals: &[[f32; 4]] = bytemuck::cast_slice(&data);
         let out: Vec<[f32; 3]> = vals.iter().map(|v| [v[0], v[1], v[2]]).collect();
         drop(data);
         self.force_read_buf.unmap();
+        self.pace(count, began);
         out
     }
 

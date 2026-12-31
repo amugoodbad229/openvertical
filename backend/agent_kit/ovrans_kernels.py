@@ -3,10 +3,16 @@
 State, fluxes and residual sums use FP64. Gradients, face skew offsets, slope
 limiters and multigrid corrections use FP32. Accuracy must be checked for
 each case. MUSCL reconstruction applies to density, velocity and pressure.
+SPLIT is for cards without FP64 (Apple M, many Intel): the state is a pair of
+FP32 numbers, value and rest, which together hold about 48 bits.
 """
 
 SOURCE = r"""
+#ifdef SPLIT
+#define double fp64_is_not_there    // any FP64 left in the source stops the build, on every card
+#else
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
+#endif
 #ifndef G
 #define G 1.4
 #endif
@@ -694,23 +700,34 @@ kernel void flow_matvec(global State *q,global int *ptr,global int *nb,global re
     }
     w_out[i]=(State)((real)res.s0,(real)res.s1,(real)res.s2,(real)res.s3,(real)res.s4,0.,0.,0.);
 }
-// Deterministic workgroup parallel dot product over the 5 mean-flow components (FP64 partial sums).
-kernel void flow_dot(global StateF *a,global StateF *b,global double *partials,int count){
-    local double sdata[128];
+#ifdef SPLIT
+typedef float2 sum_t;
+inline float2 add2(float2 a,float2 b){ float s=a.x+b.x,t=s-a.x,e=(a.x-(s-t))+(b.x-t)+a.y+b.y,h=s+e; return (float2)(h,e-(h-s)); }
+inline float2 mul2(float a,float b){ float p=a*b; return (float2)(p,fma(a,b,-p)); }
+inline float2 dot5(StateF x,StateF y){
+    return add2(add2(add2(add2(mul2(x.s0,y.s0),mul2(x.s1,y.s1)),mul2(x.s2,y.s2)),mul2(x.s3,y.s3)),mul2(x.s4,y.s4));
+}
+#else
+typedef double sum_t;
+inline double add2(double a,double b){ return a+b; }
+inline double dot5(StateF x,StateF y){
+    return (double)x.s0*(double)y.s0 + (double)x.s1*(double)y.s1
+         + (double)x.s2*(double)y.s2 + (double)x.s3*(double)y.s3
+         + (double)x.s4*(double)y.s4;
+}
+#endif
+// Deterministic workgroup parallel dot product over the 5 mean-flow components (FP64 or paired FP32 partial sums).
+kernel void flow_dot(global StateF *a,global StateF *b,global sum_t *partials,int count){
+    local sum_t sdata[128];
     int gid=get_global_id(0);
     int lid=get_local_id(0);
     int lsz=get_local_size(0);
-    double acc=0.0;
-    if(gid<count){
-        StateF x=a[gid], y=b[gid];
-        acc = (double)x.s0*(double)y.s0 + (double)x.s1*(double)y.s1
-            + (double)x.s2*(double)y.s2 + (double)x.s3*(double)y.s3
-            + (double)x.s4*(double)y.s4;
-    }
+    sum_t acc=0;
+    if(gid<count) acc=dot5(a[gid],b[gid]);
     sdata[lid]=acc;
     barrier(CLK_LOCAL_MEM_FENCE);
     for(int s=lsz>>1; s>0; s>>=1){
-        if(lid<s) sdata[lid]+=sdata[lid+s];
+        if(lid<s) sdata[lid]=add2(sdata[lid],sdata[lid+s]);
         barrier(CLK_LOCAL_MEM_FENCE);
     }
     if(lid==0) partials[get_group_id(0)]=sdata[0];
@@ -759,23 +776,47 @@ kernel void prolong(global StateF *x,global int *group,global StateF *cx,int cou
     x[i].s0123+=c.s0123;
     x[i].s4+=c.s4;
 }
-inline double pressure(double8 q){ return (double)GM1*(q.s4-0.5*dot(q.s123,q.s123)/q.s0); }
-#ifdef MIXED
-kernel void pack(global double8 *q,global StateF *qf,int count){ int i=get_global_id(0); if(i<count) qf[i]=convert_float8(q[i]); }
+#ifdef SPLIT
+typedef float wide; typedef float8 wide8;
+#define convert_wide8 convert_float8
+typedef float16 Kept;
+inline float8 value(Kept k){ return k.lo; }
+// value + rest + d, exact but for the last bits of the rest: those are cut so that the pair fits one FP64 number
+// and a restart goes on bit for bit.
+inline Kept plus(Kept k,float8 d){
+    float8 s=k.lo+d,t=s-k.lo,e=(k.lo-(s-t))+(d-t)+k.hi,c=fabs(s)*2.7939677e-9f;
+    e=(e+c)-c;
+    float8 h=s+e;
+    return (Kept)(h,e-(h-s));
+}
+inline Kept with5(Kept k,float v){ if(v>k.s5){ k.s5=v; k.sd=0; } return k; }
+inline Kept with6(Kept k,float v){ if(v>k.s6){ k.s6=v; k.se=0; } return k; }
+#else
+typedef double wide; typedef double8 wide8; typedef double8 Kept;
+#define convert_wide8 convert_double8
+inline double8 value(Kept k){ return k; }
+inline Kept plus(Kept k,double8 d){ return k+d; }
+inline Kept with5(Kept k,double v){ k.s5=fmax(k.s5,v); return k; }
+inline Kept with6(Kept k,double v){ k.s6=fmax(k.s6,v); return k; }
 #endif
-kernel void advance(global double8 *q,global StateF *dx,global State *freev,int model,int order,global int *flag,int count){
+inline wide pressure(wide8 q){ return (wide)GM1*(q.s4-0.5*dot(q.s123,q.s123)/q.s0); }
+#ifdef MIXED
+kernel void pack(global Kept *q,global StateF *qf,int count){ int i=get_global_id(0); if(i<count) qf[i]=convert_float8(value(q[i])); }
+#endif
+kernel void advance(global Kept *q,global StateF *dx,global State *freev,int model,int order,global int *flag,int count){
     int i=get_global_id(0); if(i>=count) return;
-    double8 old=q[i],d=convert_double8(dx[i]); d.s7=0;
-    double p_old=pressure(old), tiny=1e-7, zero=0;
+    Kept kept=q[i];
+    wide8 old=value(kept),d=convert_wide8(dx[i]); d.s7=0;
+    wide p_old=pressure(old), tiny=1e-7;
     // Smooth relative change guard: bounds startup shocks at 25%/step while preserving full Newton step at steady state.
-    double dr_rel=fabs(d.s0)/fmax(old.s0,tiny);
-    double8 cand=old+d;
-    double dp_rel=cand.s0>1e-7 ? fabs(pressure(cand)-p_old)/fmax(p_old,tiny) : 1.0;
-    double max_rel=fmax(dr_rel,dp_rel);
-    double w=max_rel>0.25 ? 0.25/max_rel : 1.0;
+    wide dr_rel=fabs(d.s0)/fmax(old.s0,tiny);
+    wide8 cand=old+d;
+    wide dp_rel=cand.s0>1e-7 ? fabs(pressure(cand)-p_old)/fmax(p_old,tiny) : 1.0;
+    wide max_rel=fmax(dr_rel,dp_rel);
+    wide w=max_rel>0.25 ? 0.25/max_rel : 1.0;
     // Defect-correction damping (1st-order LHS preconditioning 2nd-order MUSCL RHS has spectral radius <= 2.0;
     // factor 0.70 keeps |1 - 0.70*lambda| <= 0.40 for all wavenumbers at arbitrarily high CFL).
-    double w_dc = (order >= 2) ? 0.70 * w : w;
+    wide w_dc = (order >= 2) ? 0.70 * w : w;
     d.s0123 *= w_dc;
     d.s4 *= w_dc;
     if(model>=2){
@@ -784,13 +825,14 @@ kernel void advance(global double8 *q,global StateF *dx,global State *freev,int 
     }else{
         d.s56=0.0;
     }
-    double a=1.;
+    wide a=1.;
     for(int k=0;k<16;k++,a*=0.5){
-        double8 v=old+a*d;
+        Kept next=plus(kept,a*d);
+        wide8 v=value(next);
         if(all(isfinite(v)) && v.s0>1e-7 && pressure(v)>1e-7){
-            if(model>=2)v.s5=fmax(v.s5,fmax(old.s5*0.05,(double)freev->s5*1e-6*v.s0));
-            if(model==3)v.s6=fmax(v.s6,fmax(old.s6*0.05,(double)freev->s6*1e-3*v.s0));
-            q[i]=v;
+            if(model>=2)next=with5(next,fmax(old.s5*0.05,(wide)freev->s5*1e-6*v.s0));
+            if(model==3)next=with6(next,fmax(old.s6*0.05,(wide)freev->s6*1e-3*v.s0));
+            q[i]=next;
             if(k) atomic_inc(flag+1);
             return;
         }

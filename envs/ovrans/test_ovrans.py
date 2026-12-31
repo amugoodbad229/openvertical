@@ -29,7 +29,7 @@ def test_pressure_dissipation_transports_shear_with_mass(monkeypatch):
     # must agree even with different tangential velocities and turbulence.
     probe = """
     kernel void face_probe(global State *inputs, global State *output){
-        int i=get_global_id(0);
+        int i=get_global_id(0); if(i>=8) return;
         double3 n=(double3)(0.6,0.8,0.);
         State l=inputs[2*(i/2)],r=inputs[2*(i/2)+1];
         output[i]=(i%2)?normal_llf(r,l,-n,3.):normal_llf(l,r,n,3.);
@@ -103,7 +103,18 @@ def test_viscous_gradient_storage():
     np.testing.assert_allclose(actual, expected, rtol=1e-6, atol=1e-7)
     restored = np.empty_like(q)
     gpu.copy(restored, gpu.q)
-    np.testing.assert_array_equal(restored, q)
+    np.testing.assert_allclose(restored, q, rtol=1e-14, atol=0)  # FP32 pairs keep 48 of the 53 bits
+
+
+def test_card_without_fp64_gives_the_same_flow(monkeypatch, tmp_path):
+    m, found = ramp(9), {}
+    for fp64 in "10":
+        monkeypatch.setenv("OV_FP64", fp64)
+        found[fp64] = ovrans.solve(m, ovrans.Case(2.0, 0.0, 165000.0, 1.0, "sst"), tmp_path / fp64, steps=100)
+    a, b = found["1"], found["0"]
+    assert b["state"] == "FP32 pairs"
+    for name in ("CA", "CA_viscous", "residual"):
+        assert b["history"][-1][name] == pytest.approx(a["history"][-1][name], rel=1e-3)
 
 
 @pytest.mark.parametrize("model", ["sst", "sa", "euler", "laminar"])
@@ -123,6 +134,20 @@ def test_restart(model, tmp_path):
         ovrans.solve(m, replace(cfg, alpha=2), b, steps=60, resume=True)
     with pytest.raises(FileExistsError):
         ovrans.solve(m, cfg, b, steps=60)
+
+
+def test_settled_run_is_kept_small_and_can_go_on(tmp_path, monkeypatch):
+    m, cfg = ramp(5), ovrans.Case(2.0, 0.0, 165000.0, 1.0, "sa")
+    ovrans.solve(m, cfg, tmp_path / "a", steps=20)
+    full, whole = np.load(tmp_path / "a/state.npz")["state"], (tmp_path / "a/state.npz").stat().st_size
+    with monkeypatch.context() as patch:
+        patch.setattr(ovrans, "assess", lambda history: {"converged": False, "settled": True})
+        ovrans.solve(m, cfg, tmp_path / "b", steps=20)
+    small = np.load(tmp_path / "b/state.npz")["state"]
+    assert small.dtype == np.float32 and (tmp_path / "b/state.npz").stat().st_size < whole / 2
+    np.testing.assert_allclose(small, full, rtol=1e-7, atol=1e-7)
+    a, b = (ovrans.solve(m, cfg, tmp_path / k, steps=40, resume=True)["history"][-1] for k in "ab")
+    assert abs(a["CA"] - b["CA"]) < 1e-6 and abs(a["CN"] - b["CN"]) < 1e-6
 
 
 def test_layers_and_bad_mesh():
@@ -324,6 +349,7 @@ def test_validation_is_scoped():
     assert not both["accepted_coefficients"] and not both["validated"]
     miss = ovrans.verify(reports, ref | {"CN": (0.2, 0.01)}, wall_reviews=reviews)
     assert not miss["comparison"]["CN"]["within_tolerance"]
+    assert np.isclose(miss["comparison"]["CN"]["tolerance_pct"], 5)                                 # 0.01 of 0.2
     assert not miss["matching_at_this_condition"]
     unreferenced = ovrans.verify(reports, wall_reviews=reviews)
     assert unreferenced["blockers"] == ["no experimental reference"]

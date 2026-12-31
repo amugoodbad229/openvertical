@@ -10,6 +10,7 @@ mod chat;
 mod clikit;
 mod dialogs;
 mod flow;
+mod graphs;
 mod here;
 mod learn;
 mod look;

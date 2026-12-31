@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { extent } from "d3-array";
 import { scaleLinear } from "d3-scale";
-import { Readings } from "@/components/studio/Recording";
+import { figures, Graphs, Pictures } from "@/components/studio/Graphs";
+import { Entry, Readings, type Page } from "@/components/studio/Recording";
 import { FILMS } from "@/components/studio/Viewer";
-import { checkState, fileUrl, limits, num, str, type Detail, type Run } from "@/lib/api";
+import { checkState, fileUrl, limits, num, str, useKept, type Detail, type Run } from "@/lib/api";
 
 const W = 360, H = 240, L = 48, R = 12, T = 12, B = 34;
 const COLOR: Record<string, string> = { passed: "var(--color-pass)", failed: "var(--color-fail)", needs_physical_test: "var(--color-warn)" };
@@ -74,12 +75,30 @@ function Sweep({ rows, searched }: { rows: Record<string, unknown>[]; searched: 
   );
 }
 
-/** What this run measured over time, and how the runs of the goal stand against each other. */
+/** What this run measured, its graphs and pictures, and how the runs of the goal stand against each other. */
 export function Data({ run, onSelect }: { run: Detail; onSelect: (run: Run) => void }) {
   const films = FILMS.filter((name) => run.files.includes(name)).reverse(), [picked, setPicked] = useState(""), open = films.includes(picked) ? picked : films[0];
-  const compare = <Compare run={run} onSelect={onSelect} />, label = (name: string) => (name === "motion.glb" ? "Motion" : "Recording");
+  const { graphs, pictures } = figures(run.files), label = (name: string) => (name === "motion.glb" ? "Motion" : "Recording");
+  const pages: Page[] = [
+    ...(graphs.length ? [{ name: "Graphs", count: graphs.length, view: <Graphs key={run.id} run={run} names={graphs} /> }] : []),
+    ...(pictures.length ? [{ name: "Pictures", count: pictures.length, view: <Pictures key={run.id} run={run} names={pictures} /> }] : []),
+    { name: "Compare runs", count: "", view: <Compare run={run} onSelect={onSelect} /> },
+  ];
   return open ? <Readings key={`${run.id} ${open}`} url={`${fileUrl(run.id, open)}?v=${run.versions?.[open] ?? 0}`} live={run.status === "running"} file={(name) => fileUrl(run.id, name)}
-    compare={compare} films={films.map(label)} title={label(open)} onFilm={(name) => setPicked(films.find((f) => label(f) === name)!)} /> : compare;
+    pages={pages} films={films.map(label)} title={label(open)} onFilm={(name) => setPicked(films.find((f) => label(f) === name)!)} /> : <Shelf pages={pages} />;
+}
+
+function Shelf({ pages }: { pages: Page[] }) {
+  const [at, setAt] = useKept("ov-data", ""), page = pages.find((p) => p.name === at) ?? pages[0];
+  if (pages.length === 1) return page.view;
+  return (
+    <div className="flex h-full min-h-0">
+      <nav aria-label="Data" className="flex w-48 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-surface-0 p-2">
+        {pages.map((p) => <Entry key={p.name} name={p.name} count={p.count} on={p === page} onOpen={() => setAt(p.name)} />)}
+      </nav>
+      <div className="min-w-0 flex-1">{page.view}</div>
+    </div>
+  );
 }
 
 function Compare({ run, onSelect }: { run: Detail; onSelect: (run: Run) => void }) {

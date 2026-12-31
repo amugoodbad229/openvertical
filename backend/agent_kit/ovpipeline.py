@@ -78,7 +78,7 @@ def regime(
     unsteady = blunt or (k_red > 0.05) or (mach >= 0.75 and mach < 1.05 and shedding_hz is not None) or acoustic
 
     if compressible:
-        primary_solver = "ovflow_gpu (2D Vulkan/Metal/DX12) / ovrans (experimental 3D OpenCL FP64, verify before use)"
+        primary_solver = "ovflow_gpu (2D Vulkan/Metal/DX12) / ovrans (experimental 3D OpenCL, verify before use)"
     elif blunt or unsteady:
         primary_solver = "ovair (Vulkan/Metal/DX12 D3Q27 LBM) / ovxlb (CUDA Bouzidi LBM) + ovfoam (3D RANS/DES)"
     else:

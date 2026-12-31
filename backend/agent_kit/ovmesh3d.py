@@ -1,6 +1,8 @@
 """Mixed-element unstructured finite-volume geometry for ovrans. Coordinates in metres."""
 
 import itertools
+import json
+import zipfile
 
 import numpy as np
 
@@ -277,6 +279,90 @@ def prepare(points, blocks, bounds, walls, monitor, symmetry=(), far=("far",)):
         "group": group,
         "members": members,
     }
+
+
+def _pack(archive, name, data):
+    """one array, its bytes sorted by weight: numbers of like size then compress well"""
+    data = np.ascontiguousarray(data)
+    head = json.dumps([data.dtype.str, data.shape]).encode()
+    archive.writestr(name, len(head).to_bytes(4, "little") + head + data.view(np.uint8).reshape(-1, data.itemsize).T.tobytes())
+
+
+def _unpack(archive, name):
+    raw = archive.read(name)
+    n = int.from_bytes(raw[:4], "little")
+    kind, shape = json.loads(raw[4:4 + n])
+    kind = np.dtype(kind)
+    return np.frombuffer(raw, np.uint8, offset=4 + n).reshape(kind.itemsize, -1).T.copy().view(kind).reshape(shape)
+
+
+def _derived(own, nb, x, unit, face):
+    """what follows from the centres of cells and faces: the way to the neighbour, its share along the normal, the offset of the face from the middle, the gap"""
+    inside = nb >= 0
+    way = x[np.where(inside, nb, 0)] - x[own]
+    way[~inside] = face[~inside]
+    skew = np.where(inside[:, None], face - 0.5 * way, 0)
+    return way, (way * unit).sum(1), skew, (face * unit).sum(1)
+
+
+def save(path, mesh):
+    """A mesh in about a sixth of the space: every face once, and nothing that can be worked out again.
+
+    Same numbers to nine digits for the areas and eight for the offsets, more than any mesh error. Cells keep their order, the faces of a cell may not."""
+    ptr, nb, x = mesh["ptr"], mesh["nb"], mesh["x"]
+    own = np.repeat(np.arange(len(x), dtype=np.int32), np.diff(ptr))
+    once = np.flatnonzero((nb < 0) | (own < nb))
+    if 2 * ((nb >= 0) & (own < nb)).sum() != (nb >= 0).sum():
+        raise ValueError("Some faces have only one side")
+    i, j, normal = own[once], nb[once], mesh["normal"][once]
+    inside = j >= 0
+    face = np.where(inside[:, None], mesh["skew"][once, :3] + 0.5 * mesh["delta"][once, :3], mesh["delta"][once, :3]).astype(np.float32)
+    area = normal[:, :3] * normal[:, 3:]
+    rough = area.astype(np.float32)
+    rest = np.round((area - rough) / np.maximum(np.spacing(abs(rough)), 1e-300) * 1000).astype(np.int16)   # three more digits
+    core = {"count": np.bincount(i, minlength=len(x)).astype(np.uint16), "nb": np.where(inside, j - i, j - 2**30).astype(np.int32), "x": x, "area": rough, "rest": rest, "face": face,
+            "vol": mesh["vol"], "dist": mesh["dist"].astype(np.float32), "corners": mesh["corners"], "order": np.zeros(0, np.int32) if np.array_equal(mesh["members"], np.arange(len(x))) else mesh["members"]}
+    back = _whole(core)                                                          # a few faces of bad cells were given another size on purpose: kept as they are
+    same = np.lexsort((nb, own)), np.lexsort((back["nb"], np.repeat(np.arange(len(x), dtype=np.int32), np.diff(back["ptr"]))))
+    odd = np.zeros(len(nb), bool)
+    scale = np.linalg.norm(mesh["delta"][same[0], :3], axis=1)
+    for a, b in ((mesh["delta"][same[0], 3], back["delta"][same[1], 3]), (mesh["skew"][same[0], 3], back["skew"][same[1], 3])):
+        odd |= abs(a - b) > 1e-6 * scale
+    core |= {"own_" + k: mesh[k] for k in set(mesh) - set(back)}                 # anything else that came with it
+    core["odd"] = same[1][odd]
+    core["odd_value"] = np.c_[mesh["delta"][same[0][odd], 3], mesh["skew"][same[0][odd], 3]]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+        for name, data in core.items():
+            _pack(archive, name, data)
+
+
+def _whole(core):
+    x, inside = core["x"], core["nb"] > -(2**29)
+    i = np.repeat(np.arange(len(x), dtype=np.int32), core["count"])
+    j = np.where(inside, core["nb"] + i, core["nb"] + 2**30).astype(np.int32)
+    area = core["area"] + core["rest"] * (np.spacing(abs(core["area"])).astype(float) / 1000)
+    face = core["face"].astype(float)
+    own = np.r_[i, j[inside]]
+    order = np.argsort(own, kind="stable")
+    own, nb = own[order], np.r_[j, i[inside]][order]
+    area = np.r_[area, -area[inside]][order]
+    face = np.r_[face, face[inside] - (x[j[inside]] - x[i[inside]])][order]
+    size = np.linalg.norm(area, axis=1)
+    unit = area / size[:, None]
+    way, along, skew, gap = _derived(own, nb, x, unit, face)
+    if "odd" in core:
+        along[core["odd"]], gap[core["odd"]] = core["odd_value"].T
+    n = len(x)
+    members = core["order"] if len(core["order"]) else np.arange(n, dtype=np.int32)
+    group = np.empty(n, np.int32)
+    group[members] = np.arange(n) // 8
+    return {"x": x, "corners": core["corners"], "vol": core["vol"], "dist": core["dist"].astype(float), "ptr": np.r_[0, np.bincount(own, minlength=n).cumsum()].astype(np.int32), "nb": nb,
+            "normal": np.c_[unit, size], "delta": np.c_[way, along], "skew": np.c_[skew, gap].astype(np.float32), "group": group, "members": members, **{k[4:]: core[k] for k in core if k.startswith("own_")}}
+
+
+def load(path):
+    with zipfile.ZipFile(path) as archive:
+        return _whole({name: _unpack(archive, name) for name in archive.namelist()})
 
 
 def transition(mesh):

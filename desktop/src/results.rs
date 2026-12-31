@@ -40,6 +40,7 @@ pub struct Results {
     pub player: player::Player,
     /// How a recording is looked at.
     pub record: crate::recording::Room,
+    pub graphs: crate::graphs::Room,
     /// Which values are read in Data. It stays from run to run.
     pub about: String,
     /// Nothing in 3D is on screen, so nothing is drawn.
@@ -72,9 +73,6 @@ pub const FILMS: [&str; 2] = ["mp4", "webm"];
 /// Pictures that can be shown small beside a message.
 pub fn pictured(name: &str) -> bool {
     ends(name, &["png", "jpg", "jpeg", "gif", "webp"])
-}
-pub fn viewable(name: &str) -> bool {
-    ends(name, &["glb", "html"]) || ends(name, &PICTURES) || ends(name, &FILMS)
 }
 fn binary(name: &str) -> bool {
     ends(name, &["glb", "stl", "step", "stp", "zip", "msh", "npz", "npy", "html", "png", "jpg", "jpeg", "gif"]) || ends(name, &FILMS)
@@ -197,7 +195,7 @@ pub fn sync(s: &mut App) {
     let mut wanted: Vec<(String, String)> = Vec::new(); // address, name
     match s.tab {
         Tab::Overview | Tab::Viewer => wanted.extend(viewer::shown(&s.results, run).filter(|n| !paged(n)).map(|n| (api::file_url(&id, &n, "files"), n))),
-        Tab::Data => wanted.extend(crate::recording::read(&s.results, run).map(|n| (api::file_url(&id, n, "files"), n.to_owned()))),
+        Tab::Data => wanted.extend(crate::recording::read(&s.results, run).map(str::to_owned).into_iter().chain(crate::graphs::needs(&s.results, run)).map(|n| (api::file_url(&id, &n, "files"), n))),
         Tab::Files => wanted.extend(s.results.file(run).filter(|n| !binary(n)).map(|n| {
             let kind = if run.changed.iter().any(|c| c == n) && !s.results.whole { "diff" } else { "files" };
             (api::file_url(&id, n, kind), n.to_owned())
@@ -413,10 +411,10 @@ fn numeric<'a>(rows: impl Iterator<Item = &'a serde_json::Map<String, Value>>) -
     keys
 }
 
-/// What this run measured over time, and how the runs of the goal stand against each other.
+/// What this run measured, its graphs and pictures, and how the runs of the goal stand against each other.
 fn data(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
-    let Some(name) = recording::read(&s.results, run) else { return compare(s, run, s.results.width, layer) };
-    let other = recording::compares(s).then(|| compare(s, run, s.results.width - recording::SIDE, layer));
+    let Some(name) = recording::read(&s.results, run) else { return crate::graphs::shelf(s, run, layer, |width, layer| compare(s, run, width, layer)) };
+    let other = crate::graphs::page(&s.results, run).map(|_| crate::graphs::wall(s, run, layer).unwrap_or_else(|| compare(s, run, s.results.width - recording::SIDE, layer)));
     recording::readings(s, run, &api::file_url(&run.id, name, "files"), other)
 }
 

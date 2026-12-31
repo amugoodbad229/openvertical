@@ -104,14 +104,12 @@ class Adjoint:
         if not gpu.mixed:
             raise ValueError("The error estimate needs precision='mixed'")
         self.g, self.cl = gpu, cl
-        self.inv = cl.Buffer(gpu.queue.context, cl.mem_flags.READ_WRITE, gpu.n * 100)
+        self.inv = cl.Buffer(gpu.context, cl.mem_flags.READ_WRITE, gpu.n * 100)
         gpu.evaluate()
 
     def _build(self, floor):
-        case, g = self.g.case, self.g
-        opts = [f"-DG={float(case.gamma):.17g}", f"-DPR={float(case.prandtl):.17g}", f"-DPRT={float(case.prandtl_t):.17g}",
-                "-DMIXED", "-cl-single-precision-constant", f"-DFLOOR={floor}f"]
-        prog = self.cl.Program(g.queue.context, ovrans.SOURCE + KERNELS).build(options=opts)
+        g = self.g
+        prog = self.cl.Program(g.context, ovrans.SOURCE + KERNELS).build(options=g.options + [f"-DFLOOR={floor}f"])
         for k in ("adj_diag", "adj_prec", "adj_mul", "adj_error"):
             g.kernels[k], g.workgroups[k] = getattr(prog, k), 64
 

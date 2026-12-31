@@ -204,6 +204,8 @@ fn vendor_from(text: &str) -> &'static str {
         "apple"
     } else if low.contains("intel") || low.contains("ven_8086") || low.contains("0x8086") {
         "intel"
+    } else if low.contains("moore threads") || low.contains("ven_1ed5") || low.contains("0x1ed5") || low.contains("mtt s") {
+        "moore"
     } else {
         "unknown"
     }
@@ -216,7 +218,7 @@ fn backend_for(vendor: &str) -> &'static str {
     match vendor {
         "nvidia" => "Vulkan / CUDA",
         "amd" => if cfg!(target_os = "linux") { "Vulkan / HIP" } else { "Vulkan / OpenCL" },
-        "intel" => "Vulkan / OpenCL",
+        "intel" | "moore" => "Vulkan / OpenCL",
         _ => "CPU",
     }
 }
@@ -253,7 +255,7 @@ fn parse_nvidia_smi(said: &str) -> Vec<Gpu> {
 }
 
 fn pick_primary(gpus: &[Gpu]) -> Option<&Gpu> {
-    let rank = |v: &str| match v { "nvidia" | "amd" | "apple" => 3u8, "intel" => 2, _ => 1 };
+    let rank = |v: &str| match v { "nvidia" | "amd" | "apple" | "moore" => 3u8, "intel" => 2, _ => 1 };
     gpus.iter().max_by(|a, b| {
         a.discrete.cmp(&b.discrete)
             .then_with(|| a.vram_gb.total_cmp(&b.vram_gb))

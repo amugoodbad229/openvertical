@@ -32,3 +32,24 @@ def test_polyhedra_from_any_mesh_are_solved_too(tmp_path):
     drag = np.mean([x["CA"] for x in r["history"][-10:]])
     print(drag)
     assert abs(drag) < 0.05
+
+
+def test_a_bad_cell_does_not_end_the_run(tmp_path, monkeypatch):
+    """a state that turns impossible is taken back and the run goes on with smaller steps"""
+    m = ovmesh3d.prepare(*ball.mesh(0.12), **ball.SIDES)
+    step, seen = ovrans.GPU.step, []
+
+    def spoiled(self):
+        step(self)
+        seen.append(self.cfl_now)
+        if len(seen) == 73:
+            q = np.empty((self.n, 8))
+            self.copy(q, self.q)
+            q[5, 0] = np.nan
+            self.copy(self.q, q)
+
+    monkeypatch.setattr(ovrans.GPU, "step", spoiled)
+    r = ovrans.solve(m, CASE, tmp_path / "spoiled", steps=200, checkpoint=200)
+    assert [x["back_to"] for x in r["recoveries"]] == [50] and r["recoveries"][0]["iteration"] == 80
+    assert [h["iteration"] for h in r["history"]] == list(range(10, 201, 10))
+    assert seen[80] < seen[72] and np.isfinite(r["history"][-1]["CA"])

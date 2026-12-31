@@ -58,6 +58,8 @@ _EXPORTABLE = {
     "ovpyfr",
     "ovrans",
     "ovrans_kernels",
+    "ovsample",
+    "ovsplit",
     "ovxlb",
 }
 

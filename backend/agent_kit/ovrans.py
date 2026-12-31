@@ -103,21 +103,23 @@ def load(path, **kwargs):
     )
 
 
-def select_device(cl):
-    """Select a physical FP64 accelerator. Skip broken ICDs on mixed-driver hosts."""
+def select_device(cl, fp64=False):
+    """Select a physical GPU, with FP64 only when a run asks for it. Skip broken ICDs on mixed-driver hosts."""
     match = os.environ.get("OV_DEVICE", "").strip().casefold()
     devices, errors = [], []
     for platform in cl.get_platforms():
         try:
             for device in platform.get_devices(cl.device_type.GPU):
-                if (device.type & cl.device_type.GPU and device.double_fp_config
+                if (device.type & cl.device_type.GPU and (device.double_fp_config or not fp64)
                         and match in device.name.casefold()):
                     devices.append(device)
         except cl.Error as exc:
             errors.append(str(exc))
     if not devices:
-        raise RuntimeError(f"No FP64 OpenCL GPU matches OV_DEVICE={match!r}. " + " ".join(errors))
-    return max(devices, key=lambda d: ("nvidia" in d.vendor.casefold(), d.global_mem_size))
+        need = " with FP64, which precision='double' needs; 'mixed' runs on any GPU" if fp64 else ""
+        raise RuntimeError(f"No OpenCL GPU matches OV_DEVICE={match!r}{need}. " + " ".join(errors))
+    # a graphics card before the graphics inside a processor, which counts the whole RAM as its own
+    return max(devices, key=lambda d: ("nvidia" in d.vendor.casefold(), not d.host_unified_memory, d.global_mem_size))
 
 
 def _away(mesh):
@@ -158,8 +160,8 @@ class GPU:
         import pyopencl as cl
 
         self.cl = cl
-        self.device = select_device(cl)
-        context = cl.Context([self.device])
+        self.device = select_device(cl, fp64=case.precision == "double")
+        self.context = context = cl.Context([self.device])
         self.queue = cl.CommandQueue(context)
         opts = [
             f"-DG={float(case.gamma):.17g}",
@@ -168,11 +170,16 @@ class GPU:
         ]
         # mixed: fluxes, gradients and the implicit solve in FP32, the state and its update in FP64
         self.mixed = case.precision == "mixed"
+        # split: no FP64 on this card, so the state is a pair of FP32 numbers; OV_FP64=0 asks for it anywhere
+        self.split = self.mixed and (not self.device.double_fp_config or os.environ.get("OV_FP64") == "0")
         self.real = real = np.float32 if self.mixed else np.float64
         if self.mixed:
             opts += ["-DMIXED", "-cl-single-precision-constant"]
+        if self.split:
+            opts.append("-DSPLIT")
         if mesh.get("exact"):
             opts.append("-DEXACT")
+        self.options = opts
         program = cl.Program(context, SOURCE).build(options=opts)
         self.kernels = {k.function_name: k for k in program.all_kernels()}
         self.workgroups = {}
@@ -218,7 +225,7 @@ class GPU:
         self.vol = buf(real(mesh["vol"] / case.length**3))
         self.wall = buf(real(mesh["dist"] / case.length))
         self.away = buf(_away(mesh))
-        self.q = buf(q)
+        self.q = buf(self._pair(q) if self.split else q)
         self.qf = buf(n * 32) if self.mixed else self.q  # the state as the kernels read it
         self.free = buf(real(case.free()))
         # FP32 gradients (8 float4 = 128 B/cell) + Venkatakrishnan limiters (float8 = 32 B/cell)
@@ -254,7 +261,7 @@ class GPU:
                 self.gmres_turb = buf(n * 32)
                 self.gmres_v = tuple(buf(n * 32) for _ in range(max_m))
                 self.dot_partials = buf(n_groups * 8)
-                self.dot_host = np.empty(n_groups, dtype=np.float64)
+                self.dot_host = np.empty((n_groups, 2), np.float32) if self.split else np.empty(n_groups)
         self.flags = buf(np.zeros(2, np.int32))
         self.cfl_now = float(case.cfl)
         self.limiter_frozen = False
@@ -266,7 +273,20 @@ class GPU:
         self.host = np.empty(q.shape, real)
         self.res_host = np.empty(q.shape, real)
 
+    @staticmethod
+    def _pair(q):
+        """FP64 state as the FP32 pair of a card without FP64: 8 values, then their 8 rests"""
+        value = q.astype(np.float32)
+        return np.hstack((value, (q - value).astype(np.float32)))
+
     def copy(self, target, src):
+        if self.split and src is self.q and isinstance(target, np.ndarray):
+            pair = np.empty((self.n, 16), np.float32)
+            self.cl.enqueue_copy(self.queue, pair, src, is_blocking=True)
+            np.add(pair[:, :8], pair[:, 8:], out=target, dtype=np.float64)
+            return
+        if self.split and target is self.q and isinstance(src, np.ndarray):
+            src = self._pair(src)
         self.cl.enqueue_copy(self.queue, target, src, is_blocking=True)
 
     def _run(self, name, *args):
@@ -282,7 +302,7 @@ class GPU:
     def _dot5(self, a, b):
         self._run("flow_dot", a, b, self.dot_partials)
         self.copy(self.dot_host, self.dot_partials)
-        return float(self.dot_host.sum())
+        return float(self.dot_host.sum(dtype=np.float64))
 
     def evaluate(self):
         """Evaluate the fluxes at the current state without advancing pseudo-time."""
@@ -432,6 +452,20 @@ class GPU:
             np.int32(self.case.order),
             self.flags,
         )
+
+    def snapshot(self, into=None):
+        """copy of the flow state on the graphics card"""
+        import pyopencl as cl
+
+        into = into or cl.Buffer(self.context, cl.mem_flags.READ_WRITE, self.q.size)
+        cl.enqueue_copy(self.queue, into, self.q)
+        return into
+
+    def restore(self, state, limited=0):
+        import pyopencl as cl
+
+        cl.enqueue_copy(self.queue, self.q, state)
+        self.copy(self.flags, np.array([0, limited], np.int32))
 
     def sample(self, it):
         flags = np.empty(2, np.int32)
@@ -638,7 +672,7 @@ def solve(
         with np.load(restart, allow_pickle=False) as z:
             if str(z["sig"]) != sig or str(z["scope"]) != scope:
                 raise ValueError("Restart inputs changed")
-            q = z["state"]
+            q = z["state"].astype(float)
             history = json.loads(str(z["history"]))
             start = history[-1]["iteration"]
             if "lim" in z:
@@ -666,14 +700,31 @@ def solve(
     prev_limited = history[-1]["limited_updates"] if history else 0
     prev_res = history[-1]["residual"] if history else None
     t = time.perf_counter()
-    for it in range(start + 1, steps + 1):
+    good, good_at, top, recoveries = gpu.snapshot(), start, max(case.cfl, case.cfl_max), []
+    it = start
+    while it < steps:
+        it += 1
         if case.freeze_limiter and it > case.freeze_limiter and not gpu.limiter_frozen:
             gpu.evaluate()
             gpu.limiter_frozen = True
         gpu.step()
         if it % 10:
             continue
-        row = gpu.sample(it)
+        try:
+            row = gpu.sample(it)
+        except FloatingPointError:
+            # One bad cell (a sharp edge, a skewed layer) must not end the run: go back and take smaller steps from there.
+            if len(recoveries) == 5:
+                raise
+            recoveries.append({"iteration": it, "back_to": good_at, "cfl": float(gpu.cfl_now)})
+            history = [h for h in history if h["iteration"] <= good_at]
+            prev_limited = history[-1]["limited_updates"] if history else 0
+            prev_res = history[-1]["residual"] if history else None
+            top = max(gpu.cfl_now / 2, 0.5)
+            gpu.cfl_now = top / 2
+            gpu.restore(good, prev_limited)
+            it = good_at
+            continue
         # Residual-monitored SER adaptive CFL (deterministic & stored in history for bit-exact restarts).
         if case.cfl_max > case.cfl:
             if row["limited_updates"] > prev_limited:
@@ -681,11 +732,13 @@ def solve(
             elif prev_res is not None and row["residual"] > 2.0 * prev_res:  # a real rise; small waves are normal on the way
                 gpu.cfl_now = max(case.cfl, gpu.cfl_now * 0.7)
             elif prev_res is not None:
-                gpu.cfl_now = min(case.cfl_max, gpu.cfl_now * 1.2)
+                gpu.cfl_now = min(top, gpu.cfl_now * 1.2)
         prev_limited = row["limited_updates"]
         prev_res = row["residual"]
         row["next_cfl"] = float(gpu.cfl_now)
         history.append(row)
+        if it % 50 == 0:
+            good, good_at = gpu.snapshot(good), it
         if it % checkpoint and it != steps:
             continue
         gpu.copy(q, gpu.q)
@@ -694,18 +747,21 @@ def solve(
         gpu.evaluate()
         gpu.copy(gpu.host, gpu.mon)
         pressure = pressure_screen(mesh, case, q, gpu.host)
+        assessment = assess(history)
+        done = it == steps and assessment["settled"]
         with (path / "state.tmp").open("wb") as f:
+            # Only a run that is still on its way has to go on bit for bit; a settled one is kept in a fifth of the space.
             payload = dict(
-                state=q,
+                state=q.astype(np.float32) if done else q,
                 history=json.dumps(history, allow_nan=False),
                 sig=sig,
                 scope=scope,
             )
-            if gpu.limiter_frozen:
+            if gpu.limiter_frozen and not done:
                 lim_host = np.empty((n, 8), np.float32)
                 gpu.copy(lim_host, gpu.lim)
                 payload["lim"] = lim_host
-            np.savez(f, **payload)
+            (np.savez_compressed if done else np.savez)(f, **payload)
         _commit(path / "state.tmp", restart)
         report = {
             "family": family,
@@ -714,6 +770,7 @@ def solve(
             "signature": sig,
             "cells": n,
             "device": gpu.device.name,
+            "state": "FP32 pairs" if gpu.split else "FP64",
             "smoother": (
                 ("gmres_lusgs_prism_lines" if gpu.line_args else "gmres_lusgs_point")
                 if gpu.gmres_v
@@ -723,8 +780,9 @@ def solve(
             "device_buffer_bytes": gpu.allocated,
             "seconds_this_segment": time.perf_counter() - t,
             "start_iteration": start,
+            "recoveries": recoveries,
             "history": history,
-            "assessment": assess(history),
+            "assessment": assessment,
             "mesh_quality": mesh_quality,
             "post_update_pressure": pressure,
             "pre_update_residuals": residual_screen(gpu.res_host, interface),
@@ -836,6 +894,9 @@ def verify(reports, reference=None, *, wall_reviews=None):
             comparison[key] = {
                 "error": diff,
                 "within_tolerance": bool(abs(diff) <= tolerance),
+                "error_pct": 100 * diff / abs(value) if value else None,
+                # A match proves no more than this: a coarse balance agrees with almost anything.
+                "tolerance_pct": 100 * tolerance / abs(value) if value else None,
             }
         if not comparison:
             reasons.append("no comparable force")
@@ -858,8 +919,10 @@ def verify(reports, reference=None, *, wall_reviews=None):
 
 
 def check():
-    """Uniform Mach 2 flow through a two-prism box on the actual GPU."""
+    """Uniform Mach 2 flow through a two-prism box on the actual GPU, and a state that keeps tiny steps."""
     import tempfile
+
+    import pyopencl as cl
 
     xy = [[0, 0], [1, 0], [1, 1], [0, 1]]
     t = np.array([[0, 1, 2], [0, 2, 3]])
@@ -876,7 +939,20 @@ def check():
         ),
     ]
     mesh = ovmesh3d.prepare(pts, [("wedge", w)], {"far": faces}, [], [])
+    case = Case(2.0, 0.0, 1e5, 1.0, "euler", order=1)
+    q = np.tile(case.free(), (len(mesh["vol"]), 1))
+    q[:, 4] = 1 / 0.56 + 2
+    gpu = GPU(mesh, case, q)
+    gpu.copy(gpu.dx, np.full(q.shape, 1e-9, np.float32))
+    for _ in range(1000):
+        gpu._run("advance", gpu.q, gpu.dx, gpu.free, gpu.props[-1], np.int32(1), gpu.flags)
+    after = np.empty_like(q)
+    gpu.copy(after, gpu.q)
+    if np.abs((after - q)[:, :5] - 1e-6).max() > 1e-9:  # a plain FP32 state would not move at all
+        raise ValueError(f"{gpu.device.name} loses small steps of the flow state")
     for precision, limit in (("double", 1e-12), ("mixed", 1e-6)):
+        if precision == "double" and not select_device(cl).double_fp_config:
+            continue
         with tempfile.TemporaryDirectory() as folder:
             case = Case(2.0, 0.0, 1e5, 1.0, "euler", precision=precision)
             result = solve(mesh, case, folder, steps=10, scope="benchmark")

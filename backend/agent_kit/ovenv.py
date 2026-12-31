@@ -616,7 +616,7 @@ def recommend_solvers(
                 }
             elif regime.compressibility_regime in ("transonic", "supersonic", "hypersonic"):
                 avail = [
-                    "ovrans (OpenCL FP64 GPU, 3D compressible RANS with env gamma/Pr/Sutherland)",
+                    "ovrans (OpenCL GPU, 3D compressible RANS with env gamma/Pr/Sutherland)",
                     "ovflow (Rust/wgpu Vulkan/Metal/DX12 GPU, 2D compressible RANS/Euler)",
                     "ovpyfr (PyFR CUDA/HIP/OpenCL/Metal GPU, high-order compressible LES/Euler)",
                 ]

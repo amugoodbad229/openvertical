@@ -45,12 +45,12 @@ SOLVERS: dict[str, SolverSpec] = {
     "ovrans": SolverSpec(
         id="ovrans",
         module="ovrans",
-        backend="PyOpenCL FP64 GPU (no CPU fallback)",
+        backend="PyOpenCL GPU (no CPU fallback)",
         regime="3D compressible Euler / laminar / SA / SST-2003V RANS on unstructured Gmsh/SU2 tet+prism meshes (configurable gamma/Pr/Sutherland; up to 4.45M cells in 4.07 GB VRAM)",
         project="envs/ovrans",
         check_expr="import ovrans; ovrans.check()",
         status="Matrix-free 3D Euler-Jacobian lusgs_prism_lines, bounded corr(), geometric skew/volume guards; isolated Square reaches res=6.09e-5/w=1.68e-5/y+=0.164; 4.45M-cell installed Square_DW reaches y+=0.912 (wall_yplus_ok=True) & CA=0.1118",
-        limits="Requires an FP64 OpenCL GPU. Isolated k lingers near 2-4e-4; installed Square_DW needs more iterations for <1e-4 & leading-edge p/p0>1 review remains open.",
+        limits="Needs an OpenCL GPU (FP64 only for precision='double'). Isolated k lingers near 2-4e-4; installed Square_DW needs more iterations for <1e-4 & leading-edge p/p0>1 review remains open.",
         skills=("aero-study", "aero-fast"),
     ),
     "ovmesh3d": SolverSpec(

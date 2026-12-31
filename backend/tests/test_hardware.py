@@ -16,6 +16,12 @@ class HardwareTests(unittest.TestCase):
         self.assertEqual(hardware.short_gpu("Intel(R) Arc(TM) A770 Graphics"), "Arc A770")
         self.assertEqual(hardware.short_gpu("Apple M3 Max"), "Apple M3 Max")
 
+    def test_moore_threads_is_a_graphics_card(self):
+        for text in ("Moore Threads MTT S180", "MTT S80", "0x1ed5", r"PCI\VEN_1ED5&DEV_0200"):
+            self.assertEqual(hardware._vendor_from_text(text), "moore")
+        with patch("backend.hardware.sys.platform", "win32"):
+            self.assertEqual(hardware._backend_for("moore"), "Vulkan / OpenCL")
+
     def test_primary_gpu_prefers_discrete_amd_or_nvidia_over_igpu(self):
         mixed = [
             {"vendor": "amd", "model": "AMD Radeon(TM) Graphics", "short": "Radeon", "vram_gb": 0.5, "vram_free_gb": 0.4, "discrete": False, "backend": "Vulkan / OpenCL"},

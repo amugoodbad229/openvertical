@@ -39,7 +39,7 @@ Pick the cheapest solver that captures the physics of your problem, then cross-c
 | `ovaero` | Air/tunnel state, 3D finite-wing VLM, stability derivatives, strip flutter, choking area, 3-grid ASME GCI | CPU NumPy | `backend` | **12/12 pass.** Inviscid thin-wing (`M < 0.7`, no stall/friction). |
 | `ovflow` | 2D compressible Euler, laminar NS, SA-neg RANS airfoils, shocks, nozzles (2–15 MB VRAM; `ovflow_gpu` compat alias) | Native Rust/wgpu Vulkan/Metal/DX12 GPU (NVIDIA, AMD, Intel, Apple; no CPU fallback) | `backend` + `solvers/ovflow` | **Fixed** perturbation fluxes + `no_fold` 48-bit double-single `TwoSum`, exact stretched-grid `κ = 1/3` MUSCL, wake-coupled IRS; flow eqs reach `2e-6–1e-5`, SA reaches `5.3e-5` (pilot) / `1.04e-4` (97-pt Ladson), 3-grid diagnostic drag GCI `0.99%` (`CD = 0.008348`, Richardson `0.008282` vs Ladson `0.008280`). Limit: full 5-angle Ladson sweep & sub-`1e-4` SA on finest 61k grid still need ~135k steps. |
 | `su2` | Legacy 2D/3D compressible & incompressible RANS, pitching, gusts, adjoint sensitivities | SU2 8.6.0 CPU (legacy reference) | `backend --with gmsh` + toolbox `SU2_CFD` | **10/10 ledger**; **15/15** Ladson low-Mach converged, **0/15** `p/p₀` flags, **5/5** lift GCI ≤ 1.5%. Limit: CPU-only; 4/5 Ladson drag GCI > 1.5% on coarse `65/97/145` family; 3/7 TMR α=0° residual misses. |
-| `ovrans` + `ovmesh3d` | 3D compressible Euler / laminar / SA / SST-2003V RANS on unstructured Gmsh/SU2 tet+prism meshes (configurable `gamma`/`Pr`/`sutherland` for Earth, Mars CO₂, etc.; tested up to **4.45M cells** in 4.07 GB VRAM) | PyOpenCL FP64 GPU (no CPU fallback) | `envs/ovrans` | **Upgraded** matrix-free 3D Euler-Jacobian `lusgs_prism_lines`, bounded `corr()`, geometric skew/volume guards, optional `freeze_limiter`, native `.su2` reader + conformal slip-patch prism inflation (`ovmesh3d`). Isolated `Square` reaches `res = 6.09e-5`, `ω = 1.68e-5`, `y⁺ = 0.164`; installed `Square_DW` (4.45M cells) recovers `CA = 0.1118` (`-1.4%` vs HiSA). ONERA M6 on NASA's meshes: CD 0.0186 / 0.0175 at 135k / 1.08M cells (NASA codes 0.0190-0.0213 / 0.0172-0.0177, final 0.01695). Limit: requires FP64 OpenCL GPU; isolated `k` lingers near `2–4e-4` and leading-edge `p/p₀ > 1` review remains open. |
+| `ovrans` + `ovmesh3d` | 3D compressible Euler / laminar / SA / SST-2003V RANS on unstructured Gmsh/SU2 tet+prism meshes (configurable `gamma`/`Pr`/`sutherland` for Earth, Mars CO₂, etc.; tested up to **4.45M cells** in 4.07 GB VRAM) | PyOpenCL GPU, any brand (no CPU fallback) | `envs/ovrans` | **Upgraded** matrix-free 3D Euler-Jacobian `lusgs_prism_lines`, bounded `corr()`, geometric skew/volume guards, optional `freeze_limiter`, native `.su2` reader + conformal slip-patch prism inflation (`ovmesh3d`). Isolated `Square` reaches `res = 6.09e-5`, `ω = 1.68e-5`, `y⁺ = 0.164`; installed `Square_DW` (4.45M cells) recovers `CA = 0.1118` (`-1.4%` vs HiSA). ONERA M6 on NASA's meshes: CD 0.0186 / 0.0175 at 135k / 1.08M cells (NASA codes 0.0190-0.0213 / 0.0172-0.0177, final 0.01695). Without FP64 (Apple M, many Intel) the state is kept as FP32 pairs with the same results; only `precision="double"` needs FP64. Limit: isolated `k` lingers near `2–4e-4` and leading-edge `p/p₀ > 1` review remains open. |
 | `ovpyfr` | High-order compressible shocks, wave drag, scale-resolving LES/DNS on Gmsh meshes | PyFR GPU (OpenCL/CUDA/Metal/HIP; CPU disabled) | `--no-project --python 3.14 --with pyfr ...` | **7/7 pass** (Mach 3 wedge, Mach 2 diamond airfoil). |
 | `ovair` | 3D unsteady incompressible wakes, bluff bodies, vortex shedding, gusts (55 B/cell FP16S) | Native Rust/wgpu Vulkan/Metal/DX12 GPU (no CPU fallback) | `backend --with gmsh` + `solvers/ovair` | **22/22 pass** (`LBM-03`, `LBM-06`, `LBM-10` verified `settled: true` on Vulkan GPU). Incompressible `M < 0.3` only. |
 | `ovxlb` | High-resolution 3D CUDA LBM bluff-body wakes & Bouzidi curved walls (optional Modal cloud) | NVIDIA CUDA/Warp GPU | `envs/xlb` | **5/5 pass** (TGV, cube, disc). NVIDIA CUDA only; `M < 0.3`. |
@@ -75,6 +75,16 @@ rep = ovrans.solve(mesh, case, "out/run_01", steps=2400, checkpoint=800, scope="
 
 ver = ovrans.verify([rep])  # strict gate: never promotes unconverged/single-grid runs
 ```
+
+Let the mesh refine itself for one force (starts coarse, stops at the tolerance or at `most` cells):
+
+```python
+import ovsplit
+case = ovrans.Case(mach=0.84, alpha=3.06, reynolds=14.6e6, area=1.153, model="sa", temperature=300.0, gmres=6, precision="mixed")
+mesh, state, rows = ovsplit.study(pts, blocks, bounds, case, drag_direction, walls=["wing"], flat=["side"], tolerance=0.05)
+```
+
+`rows` holds force and estimated error of every mesh. Tested on one wing (ONERA M6): drag 0.0214, 0.0184, 0.0177 with 110,000, 237,000 and 484,000 cells; NASA's final value is 0.0170. The estimate was 1.7 to 2.7 times the true error there, so read it as a bound, not as a correction.
 
 ### 2. 2D Compressible Airfoil RANS on Native GPU (`ovflow`)
 

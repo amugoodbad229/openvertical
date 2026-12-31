@@ -69,6 +69,8 @@ def _vendor_from_text(text: str) -> str:
         return "apple"
     if "intel" in low or "ven_8086" in low or "0x8086" in low:
         return "intel"
+    if "moore threads" in low or "ven_1ed5" in low or "0x1ed5" in low or re.search(r"\bmtt s\d", low):
+        return "moore"
     return "unknown"
 
 
@@ -79,7 +81,7 @@ def _backend_for(vendor: str) -> str:
         return "Vulkan / CUDA"
     if vendor == "amd":
         return "Vulkan / HIP" if sys.platform.startswith("linux") else "Vulkan / OpenCL"
-    if vendor == "intel":
+    if vendor in ("intel", "moore"):
         return "Vulkan / OpenCL"
     return "CPU"
 
@@ -397,7 +399,7 @@ def pick_primary_gpu(gpus: list[dict]) -> dict | None:
     """Choose the primary compute GPU: discrete before integrated, then highest VRAM, then vendor order."""
     if not gpus:
         return None
-    rank = {"nvidia": 3, "amd": 3, "apple": 3, "intel": 2, "unknown": 1}
+    rank = {"nvidia": 3, "amd": 3, "apple": 3, "moore": 3, "intel": 2, "unknown": 1}
     return max(gpus, key=lambda g: (bool(g.get("discrete")), float(g.get("vram_gb") or 0.0), rank.get(g.get("vendor", ""), 0)))
 
 

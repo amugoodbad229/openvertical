@@ -34,6 +34,17 @@ class Adapt(unittest.TestCase):
     def test_merged_cells_fall_apart_before_they_are_split(self):
         P, blocks, bounds = box(4, "hexahedron"); t = ovadapt.Tree(P, blocks, bounds, ["wall"], ["wall"], group=np.arange(64) // 2); m = t.mesh(); self.assertEqual(len(m["vol"]), 32)
         t.refine([0]); self.assertEqual(len(t.mesh()["vol"]), 33); t.refine([int(np.flatnonzero(np.bincount(t.group) == 1)[0])]); self.assertEqual(len(t.mesh()["vol"]), 40)
+
+    def test_thin_layers_on_a_curved_wall_close(self):
+        class Bent(ovadapt.Tree):                                                   # new points lie on the true cylinder, the bend is far deeper than a layer
+            def _place(self):
+                x, y, z = self.points.T; r = 1 + 1e-3 * z; return np.c_[r * np.sin(x), y, r * np.cos(x)]
+        P, blocks, bounds = box(4, "hexahedron"); P = np.round(4 * P) / 4; t = Bent(P, blocks, bounds, ["wall"], ["wall"]); m = t.mesh(); rng = np.random.default_rng(3); n = len(m["vol"])
+        for _ in range(3):
+            column = ovadapt.stacks(m); m, old = t.adapt(np.flatnonzero(rng.random(column.max() + 1)[column] < .2))
+            self.assertEqual(len(old), len(m["vol"])); self.assertLess(old.max(), n); self.assertGreater(m["vol"].min(), 0); n = len(m["vol"])
+        exact = ((1 + 1e-3) ** 2 - 1) / 2; self.assertLess(abs(m["vol"].sum() / exact - 1), .1)
+
     def test_marks_whole_wall_stacks_and_keeps_to_the_budget(self):
         z = np.r_[0, .002, .006, .014, .03, .062, .126, .25, .5, 1]; g = np.linspace(0, 1, 9); P = np.stack(np.meshgrid(g, g, z, indexing="ij"), -1).reshape(-1, 3); i = np.arange(len(P)).reshape(9, 9, 10)
         c = lambda a, b, d: i[a:8 + a, b:8 + b, d:9 + d].ravel(); h = np.stack([c(0, 0, 0), c(1, 0, 0), c(1, 1, 0), c(0, 1, 0), c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)], 1)

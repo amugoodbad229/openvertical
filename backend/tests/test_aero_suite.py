@@ -63,7 +63,8 @@ class AeroSuiteTests(unittest.TestCase):
         from types import SimpleNamespace as NS
         from backend.agent_kit.ovrans import select_device
         def device(vendor, memory, fp64=True, kind=4):
-            return NS(name=vendor, vendor=vendor, type=kind, double_fp_config=fp64, global_mem_size=memory)
+            return NS(name=vendor, vendor=vendor, type=kind, double_fp_config=fp64, global_mem_size=memory,
+                      host_unified_memory=vendor == "Intel")
         devices = [device("Intel", 32, False), device("CPU", 100, kind=2),
                    device("AMD", 12), device("NVIDIA", 6)]
         cl = NS(device_type=NS(GPU=4), Error=RuntimeError, get_platforms=lambda: [
@@ -72,9 +73,16 @@ class AeroSuiteTests(unittest.TestCase):
             self.assertEqual(select_device(cl).name, "NVIDIA")
         with patch.dict("os.environ", OV_DEVICE="amd"):
             self.assertEqual(select_device(cl).name, "AMD")
-        for missing in ("cpu", "Intel", "unknown"):
+        with patch.dict("os.environ", OV_DEVICE="Intel"):  # no FP64: good for every run but a double one
+            self.assertEqual(select_device(cl).name, "Intel")
+            with self.assertRaisesRegex(RuntimeError, "any GPU"):
+                select_device(cl, fp64=True)
+        for missing in ("cpu", "unknown"):
             with patch.dict("os.environ", OV_DEVICE=missing), self.assertRaises(RuntimeError):
                 select_device(cl)
+        devices.pop()
+        with patch.dict("os.environ", OV_DEVICE=""):  # the graphics in a processor count the RAM as theirs
+            self.assertEqual(select_device(cl).name, "AMD")
 
     def test_no_cpu_fallback(self):
         from backend.agent_kit import ovpyfr

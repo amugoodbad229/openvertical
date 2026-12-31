@@ -1,4 +1,4 @@
-"""Minimal example: 3D FP64 OpenCL GPU RANS via ovmesh3d + ovrans.
+"""Minimal example: 3D OpenCL GPU RANS via ovmesh3d + ovrans.
 
 Runs a quick uniform Mach 2 prism verification box by default, or solves any Gmsh .msh file
 with optional adaptive prism-layer inflation when `--mesh` is provided.

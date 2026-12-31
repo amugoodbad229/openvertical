@@ -601,27 +601,23 @@ pub fn page(s: &App, run: &Run, url: &str) -> El {
 }
 
 pub const SIDE: f32 = 192.0;
-const COMPARE: &str = "Compare runs";
-/// How the runs stand against each other is what is asked for.
-pub fn compares(s: &App) -> bool { s.results.about == COMPARE }
 
-/// Everything that was measured, by what it is about. `compare`: how the runs of the goal stand against each other.
-pub fn readings(s: &App, run: &Run, url: &str, compare: Option<El>) -> El {
+/// Everything that was measured, by what it is about. `page`: what else is open instead, such as the graphs.
+pub fn readings(s: &App, run: &Run, url: &str, page: Option<El>) -> El {
     let Some((model, motion, [width, height])) = ready(s, url) else { return root().child(viewer::solid(s, url)) };
     let (r, film, signals, hidden) = (&s.results.record, &motion.film, &motion.signals, &s.results.hidden);
     let (clock, unit) = clock(motion);
     let about = topics(signals);
     let wanted = about.iter().find(|(title, _)| *title == s.results.about);
     let log = s.results.about == "Log" && !film.logs.is_empty();
-    let item = |name: &str, count: String, on: bool| { let to = name.to_owned(); row().key(format!("about-{name}")).w_full().h(28.0).px(10.0).gap(8.0).center_y().radius(8.0).role("button").a11y_selected(on).label(name.to_owned()).fill(if on { SURFACE_3 } else { SURFACE_0 }).hover_fill(if on { SURFACE_3 } else { SURFACE_2 })
-        .child(text(name.to_owned()).font(TextStyle::new(12.0, if on { 500.0 } else { 400.0 })).color(if on { INK } else { INK_2 }).truncate().grow(1.0).min_w(0.0)).child(say(count, 12.0, INK_4)).on_press(move |s: &mut App| s.results.about.clone_from(&to)) };
+    let item = crate::graphs::entry;
 
     let mut side = col().key("about").w(SIDE).h_full().padding(8.0).gap(2.0).fill(SURFACE_0).border_sides([0.0, 1.0, 0.0, 0.0], LINE).scroll(ScrollSpec { stick_bottom: false }).role("navigation").label("Data");
     let (all, open): (Vec<_>, _) = (films(run).collect(), read(&s.results, run));
     if all.len() > 1 {
         side = side.child(row().w_full().padding(2.0).gap(2.0).radius(8.0).fill(SURFACE_2).children(all.into_iter().map(|name| { let (on, words) = (Some(name) == open, if name == "motion.glb" { "Motion" } else { "Recording" }); row().key(name).grow(1.0).h(22.0).center().radius(6.0).role("button").a11y_selected(on).label(words).fill(if on { SURFACE_3 } else { SURFACE_2 }).child(say(words, 11.0, if on { INK } else { INK_3 })).on_press(move |s: &mut App| { s.results.view = Some(name.into()); sync(s); }) }))).child(el().h(6.0));
     }
-    side = side.child(item("All values", signals.len().to_string(), wanted.is_none() && !log && compare.is_none()));
+    side = side.child(item("All values", signals.len().to_string(), wanted.is_none() && !log && page.is_none()));
     for (title, own) in &about {
         let on = wanted.is_some_and(|w| w.0 == *title);
         side = side.child(item(title, own.len().to_string(), on));
@@ -636,10 +632,10 @@ pub fn readings(s: &App, run: &Run, url: &str, compare: Option<El>) -> El {
         })));
     }
     if !film.logs.is_empty() { side = side.child(item("Log", film.logs.iter().map(|l| l.texts.len()).sum::<usize>().to_string(), log)); }
-    side = side.child(el().w_full().px(10.0).py(6.0).child(rule())).child(item(COMPARE, String::new(), compare.is_some()));
+    side = side.child(el().w_full().px(10.0).py(6.0).child(rule())).children(crate::graphs::pages(run).into_iter().map(|(name, count)| item(name, count, s.results.about == name)));
 
     let line = row().w_full().grow(1.0).min_h(0.0).child(side);
-    if let Some(compare) = compare { return root().child(line.child(el().grow(1.0).min_w(0.0).h_full().child(compare))); }
+    if let Some(page) = page { return root().child(line.child(el().grow(1.0).min_w(0.0).h_full().child(page))); }
     let foot = dock(s, model, motion, width);
     if log { return root().child(line.child(el().grow(1.0).min_w(0.0).h_full().child(words(s, film, &clock)))).children(foot); }
 

@@ -16,6 +16,9 @@ use bytemuck::{Pod, Zeroable};
 use serde::{Deserialize, Serialize};
 use wgpu::util::DeviceExt;
 
+#[path = "../../hardware.rs"]
+mod hardware;
+
 const MU0: f64 = 4.0e-7 * std::f64::consts::PI;
 const EPS0: f64 = 8.8541878128e-12;
 const C0: f64 = 299_792_458.0;
@@ -30,31 +33,7 @@ struct Gpu {
 
 impl Gpu {
     fn init() -> Result<Self, String> {
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::DX12,
-            ..Default::default()
-        });
-        let adapters: Vec<_> = instance.enumerate_adapters(
-            wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::DX12,
-        );
-        let adapter = adapters
-            .into_iter()
-            .max_by_key(|a| {
-                let info = a.get_info();
-                let d = match info.device_type {
-                    wgpu::DeviceType::DiscreteGpu => 100,
-                    wgpu::DeviceType::IntegratedGpu => 50,
-                    wgpu::DeviceType::VirtualGpu => 20,
-                    _ => 1,
-                };
-                let b = match info.backend {
-                    wgpu::Backend::Vulkan | wgpu::Backend::Metal => 10,
-                    wgpu::Backend::Dx12 => 5,
-                    _ => 1,
-                };
-                d + b
-            })
-            .ok_or("No wgpu GPU adapter found")?;
+        let adapter = hardware::select("auto", 12, 16)?;
 
         let info = adapter.get_info();
         let limits = adapter.limits();
@@ -873,7 +852,7 @@ fn cmd_mag3d(dir: &Path) -> Result<(), String> {
         let air_sweeps = meta.steps.clamp(220, 600);
         let mut done = 0u32;
         while done < air_sweeps {
-            let chunk = (air_sweeps - done).min(100);
+            let chunk = (air_sweeps - done).min(100).min((100_000_000 / n) as u32).max(1);  // short submissions: Windows resets a card that is silent for 2 s
             let mut enc = gpu.device.create_command_encoder(&Default::default());
             for _ in 0..chunk {
                 let mut pass = enc.begin_compute_pass(&Default::default());
@@ -977,7 +956,7 @@ fn cmd_mag3d(dir: &Path) -> Result<(), String> {
             // Batched zero-sync GPU PCG iterations!
             let mut done = 0u32;
             while done < pcg_iters {
-                let chunk = (pcg_iters - done).min(50);
+                let chunk = (pcg_iters - done).min(50).min((100_000_000 / n) as u32).max(1);
                 let mut enc = gpu.device.create_command_encoder(&Default::default());
                 for _ in 0..chunk {
                     let mut pass = enc.begin_compute_pass(&Default::default());
@@ -1379,6 +1358,7 @@ fn cmd_fdtd(dir: &Path) -> Result<(), String> {
     let mut next_slice = 0usize;
 
     let t_gpu = Instant::now();
+    let mut earlier = None;
     for s in 0..meta.steps {
         let t = (s as f64) * dt;
         let t_off = t - meta.source_t0 as f64;
@@ -1428,7 +1408,11 @@ fn cmd_fdtd(dir: &Path) -> Result<(), String> {
                 pass.dispatch_workgroups(gp, 1, 1);
             }
         }
-        gpu.queue.submit(Some(enc.finish()));
+        let sent = gpu.queue.submit(Some(enc.finish()));
+        if s % 128 == 127 {
+            // never far ahead of a slow card: waiting steps take memory, 16,000 of them all of it
+            let _ = gpu.device.poll(wgpu::PollType::Wait { submission_index: earlier.replace(sent), timeout: None });
+        }
         while next_slice < slice_steps.len() && slice_steps[next_slice] == s {
             let e_all = gpu.read_buf::<f32>(&buf_e, 4 * n);
             let comp = (meta.source_axis as usize).min(2);
@@ -1596,7 +1580,7 @@ fn cmd_estat(dir: &Path) -> Result<(), String> {
     let t_gpu = Instant::now();
     let mut done = 0u32;
     while done < meta.steps {
-        let chunk = (meta.steps - done).min(100);
+        let chunk = (meta.steps - done).min(100).min((100_000_000 / n) as u32).max(1);
         let mut enc = gpu.device.create_command_encoder(&Default::default());
         for _ in 0..chunk {
             let mut pass = enc.begin_compute_pass(&Default::default());

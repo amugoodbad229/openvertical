@@ -16,7 +16,15 @@ pub fn build_wgsl(use_f16: bool) -> String {
         "alias FStore = f32;\n"
     };
     let pack_fn = if use_f16 {
-        "fn pack_f(v: f32) -> FStore { return f16(clamp(v * 32768.0, -65504.0, 65504.0)); }\n\
+        // f16() may cut off instead of round (AMD does), and that one-way loss piles up over thousands of steps:
+        // take the next number up or down when it is closer.
+        "fn pack_f(v: f32) -> FStore {\n\
+             let x = clamp(v * 32768.0, -65504.0, 65504.0);\n\
+             let near = f16(x);\n\
+             let rest = x - f32(near);\n\
+             let other = f16(clamp(x + rest, -65504.0, 65504.0));\n\
+             return select(near, other, abs(x - f32(other)) < abs(rest));\n\
+         }\n\
          fn unpack_f(v: FStore) -> f32 { return f32(v) * (1.0 / 32768.0); }\n"
     } else {
         "fn pack_f(v: f32) -> FStore { return v; }\n\

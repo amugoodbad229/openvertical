@@ -9,7 +9,7 @@ use crate::api::{self, Run, show};
 use crate::bots::STILL;
 use crate::look::*;
 use crate::model::{Eye, Look, Model, Shot, Stand};
-use crate::results::{FILMS, PICTURES, Results, ends, names, paged, sync, viewable};
+use crate::results::{FILMS, PICTURES, Results, ends, names, paged, sync};
 use crate::teardown::{Way, labels, poses};
 use crate::ui::*;
 use crate::{App, player, prints, recording, wall};
@@ -35,9 +35,9 @@ fn models(run: &Run) -> Vec<(String, String)> {
     });
     own.chain(more).collect()
 }
+/// Graphs and pictures are under Data.
 fn others(run: &Run) -> Vec<&String> {
-    let own = models(run);
-    run.files.iter().filter(|n| viewable(n) && !wall::picture(n) && !n.starts_with("view/") && !own.iter().any(|(file, _)| file == *n)).collect()
+    run.files.iter().filter(|n| ends(n, &FILMS)).collect()
 }
 /// The file that is picked, and whether it is one of the plots.
 fn chosen(r: &Results, run: &Run) -> Option<(String, bool)> {
@@ -46,7 +46,7 @@ fn chosen(r: &Results, run: &Run) -> Option<(String, bool)> {
         let file = &own.iter().find(|(file, _)| r.view.as_ref() == Some(file)).unwrap_or(&own[0]).0;
         return Some((file.clone(), false));
     }
-    let file = others.iter().find(|n| r.view.as_ref() == Some(n)).or_else(|| others.iter().find(|n| ends(n, &["glb"]))).or(others.first())?;
+    let file = others.iter().find(|n| r.view.as_ref() == Some(n)).or(others.first())?;
     Some(((*file).clone(), true))
 }
 const WALL: &str = "simulations";
@@ -78,7 +78,7 @@ pub fn shown(r: &Results, run: &Run) -> Option<String> {
 
 pub fn viewer(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
     let walled = walled(&s.results, run);
-    let Some((file, plots)) = chosen(&s.results, run).map(|(file, plots)| (file, plots && !walled)).or(walled.then(Default::default)) else { return empty("No models or plots yet.") };
+    let Some((file, plots)) = chosen(&s.results, run).map(|(file, plots)| (file, plots && !walled)).or(walled.then(Default::default)) else { return empty("No models yet.") };
     let (own, others) = (models(run), others(run));
     let chip = |key: &str, words: &str, on: bool, mark: Option<&'static rune::Icon>| row().key(key.to_owned()).h(26.0).px(12.0).gap(5.0).center().radius(13.0).role("button").a11y_selected(on).label(words.to_owned())
         .fill(if on { SURFACE_3 } else { GROUND }).hover_fill(if on { SURFACE_3 } else { SURFACE_2 }).children(mark.map(|m| icon(m, 13.0).color(if on { INK } else { INK_3 }))).child(text(words.to_owned()).font(TextStyle::new(12.0, if on { 500.0 } else { 400.0 })).color(if on { INK } else { INK_3 }));
@@ -96,7 +96,7 @@ pub fn viewer(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
             bar = bar.child(chip(name, words, !walled && !plots && file == *name, None).on_press(move |s: &mut App| { (s.results.view, s.results.listed) = (Some(to.clone()), false); prints::leave(s); sync(s); }));
         }
         if !others.is_empty() {
-            bar = bar.child(chip("plots", "Plots", plots, None).child(text(others.len().to_string()).font(TextStyle::new(12.0, 400.0)).color(INK_4)).on_press(|s: &mut App| { (s.results.view, s.results.listed) = (None, true); prints::leave(s); sync(s); }));
+            bar = bar.child(chip("plots", "Videos", plots, None).child(text(others.len().to_string()).font(TextStyle::new(12.0, 400.0)).color(INK_4)).on_press(|s: &mut App| { (s.results.view, s.results.listed) = (None, true); prints::leave(s); sync(s); }));
         }
         if solid {
             let to = file.clone();
@@ -630,12 +630,12 @@ mod tests {
 
     #[test]
     fn the_whole_product_comes_first_and_plots_are_kept_apart() {
-        let all = run("verified", &["cad.glb", "pcb.glb", "assembly.glb", "plot.html", "view/pcb/layout.svg", "touch_pad.glb", "parts/lid.glb", "verify.py"]);
+        let all = run("verified", &["cad.glb", "pcb.glb", "assembly.glb", "plot.html", "fall.mp4", "view/pcb/layout.svg", "touch_pad.glb", "parts/lid.glb", "verify.py"]);
         let mut r = Results::default();
         assert_eq!(models(&all).iter().map(|m| m.1.clone()).collect::<Vec<_>>(), ["Assembly", "CAD", "PCB", "Touch pad"]);
-        assert_eq!((shown(&r, &all).as_deref(), others(&all).len()), (Some("assembly.glb"), 2));
+        assert_eq!((shown(&r, &all).as_deref(), others(&all).len()), (Some("assembly.glb"), 1));
         r.listed = true;
-        assert_eq!(shown(&r, &all).as_deref(), Some("parts/lid.glb"));
+        assert_eq!(shown(&r, &all).as_deref(), Some("fall.mp4"));
         assert_eq!(shown(&Results::default(), &run("running", &["verify.py"])), None);
     }
 
