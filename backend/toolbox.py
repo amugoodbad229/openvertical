@@ -90,7 +90,8 @@ def _libraries(row):
 
 def _pin(row):
     """What was installed. It changes with the version, OS or GPU-specific libraries, so an updated app fetches the new one."""
-    return json.dumps({"downloads": row.get("downloads", {}).get(SYSTEM), "libraries": _libraries(row) or None} | {key: row.get(key) for key in ("tool", "python", "repo", "commit", "keep", "largest", "files")}, sort_keys=True)
+    own = row.get("downloads", {}).get(SYSTEM)
+    return json.dumps({"downloads": own, "libraries": _libraries(row) or None} | ({"gpu": _picked(own)[0]} if own and "pick" in own else {}) | {key: row.get(key) for key in ("tool", "python", "repo", "commit", "keep", "largest", "files")}, sort_keys=True)
 
 
 def _program(row):
@@ -110,8 +111,8 @@ def _installed(row):
     return same and (_program(row) or (BOX / row["id"] if "repo" in row else BOX)).exists()
 
 
-def _open(url):
-    return urlopen(Request(url, headers={"User-Agent": "desktop-app"}), timeout=60)
+def _open(url, part=None):
+    return urlopen(Request(url, headers={"User-Agent": "desktop-app"} | ({"Range": part} if part else {})), timeout=60)
 
 
 def _count(row, more):
@@ -133,8 +134,82 @@ def _fetch(row, want, packed):
         raise ValueError("The download was not the expected file.")
 
 
+class _Far(io.RawIOBase):
+    """A file on a server, read where it is needed: a few megabytes out of hundreds."""
+
+    def __init__(self, row, url):
+        self.row, self.url, self.at = row, url, 0
+        with _open(url, "bytes=0-0") as answer:  # a server that does not do this has no such line
+            self.size = int(answer.headers["Content-Range"].rsplit("/", 1)[1])
+
+    def readable(self):
+        return True
+
+    seekable = readable
+
+    def tell(self):
+        return self.at
+
+    def seek(self, to, start=0):
+        self.at = to + (0, self.at, self.size)[start]
+        return self.at
+
+    def readinto(self, room):
+        end = min(self.size, self.at + len(room))
+        if end <= self.at:
+            return 0
+        with _open(self.url, f"bytes={self.at}-{end - 1}") as answer:
+            part = answer.read(len(room))
+        room[:len(part)] = part
+        self.at += len(part)
+        _count(self.row, 0)
+        return len(part)
+
+
+def _picked(own):
+    """Which files out of a large package this computer needs: its processor's, and those for the make of its graphics card."""
+    cards = own.get("pick_by_gpu", {})
+    make = _gpu_vendor() if cards else ""
+    make = make if make in cards else ""
+    root = own["root"] + "/" if own.get("root") else ""
+    return make, tuple(root + name for name in [*own["pick"], *cards.get(make, ())])
+
+
+def _pick(row, folder, want, packed):
+    """Only those files. Out of a zip they are read where they lie on the server, and their own checksum was taken when they were tested."""
+    make, names = _picked(want)
+    wanted = lambda name: name.startswith(names) and not re.search("/(tests|__pycache__)/|/$", name)
+    if want["url"].endswith(".tar.gz"):  # shortcut: this can only be read from the start, so Linux downloads all of it and keeps little
+        _fetch(row, want, packed)
+        with tarfile.open(packed) as files:
+            for item in files:
+                _count(row, 0)
+                if wanted(item.name):
+                    files.extract(item, folder, filter="data")
+        return
+    parts = want.get("parts", {}).get(make)
+    if not parts:  # a newer version, of which only the checksum of the whole is known
+        _fetch(row, want, packed)
+    digest = hashlib.sha256()
+    with zipfile.ZipFile(io.BufferedReader(_Far(row, want["url"]), 1 << 20) if parts else packed) as archive:
+        chosen = [i for i in archive.infolist() if wanted(i.filename)]
+        STATE[row["id"]]["total"] += sum(i.compress_size for i in chosen) if parts else 0
+        for item in chosen:
+            path = Path(archive.extract(item, folder))
+            if item.external_attr >> 16 & 0o111:
+                os.chmod(path, 0o755)
+            digest.update(item.filename.encode() + b"\0" + path.read_bytes())
+            _count(row, item.compress_size if parts else 0)
+    if parts and digest.hexdigest() != parts:
+        raise ValueError("The download was not the expected file.")
+
+
 def _unzip(row, folder):
     want, packed = row["downloads"][SYSTEM], folder / ".download"
+    if "pick" in want:
+        _pick(row, folder, want, packed)
+        packed.unlink(missing_ok=True)
+        return
     _fetch(row, want, packed)
     if want.get("binary"):
         target = folder / want["program"]
@@ -146,6 +221,9 @@ def _unzip(row, folder):
         _conda(row, folder, packed, want["conda"])
         for name, to in want.get("links", {}).items():  # conda's OpenFOAM looks for its MPI library in a folder that its package calls something else
             (folder / name).symlink_to(to)
+    elif want["url"].endswith((".tgz", ".tar.gz")):
+        with tarfile.open(packed) as files:
+            files.extractall(folder, filter="data")
     elif "inside" in want:
         _setup(folder, packed, want["inside"], want["keep"])
     else:
@@ -165,12 +243,16 @@ def _unzip(row, folder):
             if os.name != "nt":
                 os.chmod(target, 0o755)
             continue
-        with zipfile.ZipFile(packed) as archive:
-            inner = next(name for name in archive.namelist() if name.startswith("pkg-"))
-            with tarfile.open(fileobj=io.BytesIO(zstd.decompress(archive.read(inner)))) as files:
-                for source, target in extra["take"].items():
-                    (folder / target).parent.mkdir(parents=True, exist_ok=True)
-                    (folder / target).write_bytes(files.extractfile(source).read())
+        inner = packed
+        if zipfile.is_zipfile(packed):  # a conda package
+            with zipfile.ZipFile(packed) as archive:
+                inner = io.BytesIO(zstd.decompress(archive.read(next(name for name in archive.namelist() if name.startswith("pkg-")))))
+        with tarfile.open(**{"name" if inner is packed else "fileobj": inner}) as files:
+            for source, target in extra["take"].items():
+                (folder / target).parent.mkdir(parents=True, exist_ok=True)
+                (folder / target).write_bytes(files.extractfile(source).read())
+                if os.name != "nt" and files.getmember(source).mode & 0o111:
+                    os.chmod(folder / target, 0o755)
     packed.unlink(missing_ok=True)  # _conda has used its own up
 
 
@@ -376,10 +458,15 @@ def _newest(row):
         last, old = release["tag_name"], mine.lstrip("v")
         plain = lambda name, version: re.sub(r"[\W_]", "", name.replace(version, ""))  # SU2-v8.5.0-win64.zip became SU2_v8.6.0_win64.zip
         file = plain(own["url"].rsplit("/", 1)[1], old)
-        found = next((a for a in release["assets"] if plain(a["name"], last.lstrip("v")) == file and str(a.get("digest")).startswith("sha256:")), None)
+        fits = lambda r: next((a for a in r["assets"] if plain(a["name"], r["tag_name"].lstrip("v")) == file and str(a.get("digest")).startswith("sha256:")), None)
+        found = fits(release)
+        if not found and "pick" in own:  # its makers publish something else beside it, and that can be the latest
+            release = next((r for r in _ask(f"https://api.github.com/repos/{home}/releases?per_page=20") if not r["prerelease"] and fits(r)), release)
+            last, found = release["tag_name"], fits(release)
         if not found or _number(last) <= _number(mine):
             return None
-        return {"downloads": {SYSTEM: own | {"url": found["browser_download_url"], "sha256": found["digest"][7:]}}, "name": row["name"].replace(old, last.lstrip("v")), "version": last.lstrip("v")}
+        moved = {key: own[key].replace(old, last.lstrip("v")) for key in ("root", "program") if "pick" in own and key in own}
+        return {"downloads": {SYSTEM: {k: v for k, v in own.items() if k != "parts"} | moved | {"url": found["browser_download_url"], "sha256": found["digest"][7:]}}, "name": row["name"].replace(old, last.lstrip("v")), "version": last.lstrip("v")}
     if "repo" in row and "files" not in row:  # trained models belong to the version they were tested with
         api = f"https://api.github.com/repos/{row['repo']}"
         last = _ask(f"{api}/commits/HEAD")

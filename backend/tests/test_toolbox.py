@@ -72,6 +72,45 @@ class ToolboxTests(unittest.TestCase):
         toolbox.start()
         self.assertEqual(toolbox.rows()[0]["state"], "ready")
 
+    def test_only_the_files_this_computer_needs_leave_the_server(self):
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as z:
+            for name in ("front/a.py", "front/tests/a.py", "cpu/run", "card/run", "other/run"):
+                z.writestr(name, name)
+            z.writestr("huge", os.urandom(3 << 20))
+        whole, asked = packed.getvalue(), []
+
+        def serve(url, part=None):
+            if not part:
+                return Answer(whole)
+            low, high = map(int, part.removeprefix("bytes=").split("-"))
+            answer = Answer(whole[low:high + 1])
+            answer.headers["Content-Range"] = f"bytes {low}-{high}/{len(whole)}"
+            asked.append(high + 1 - low)
+            return answer
+
+        told = lambda *names: hashlib.sha256(b"".join(n.encode() + b"\0" + n.encode() for n in names)).hexdigest()
+        own = {"url": "x.zip", "sha256": hashlib.sha256(whole).hexdigest(), "program": "cpu/run", "pick": ["front/", "cpu/"], "pick_by_gpu": {"nvidia": ["card/"]},
+               "parts": {"nvidia": told("front/a.py", "cpu/run", "card/run"), "": told("front/a.py", "cpu/run")}}
+        row = self.zip | {"downloads": {toolbox.SYSTEM: own}}
+        files = lambda: sorted(p.relative_to(self.box / "thing").as_posix() for p in (self.box / "thing").rglob("*") if p.is_file())
+        with patch.object(toolbox, "_open", serve):
+            for card, there in (("nvidia", ["card/run", "cpu/run", "front/a.py"]), ("intel", ["cpu/run", "front/a.py"])):
+                with patch.object(toolbox, "_gpu_vendor", lambda: card):
+                    toolbox._install(row)
+                    self.assertTrue(files() == there and toolbox._installed(row))
+                    pinned = toolbox._pin(row)
+            with patch.object(toolbox, "_gpu_vendor", lambda: "nvidia"):  # another card needs other files
+                self.assertNotEqual(toolbox._pin(row), pinned)
+                del own["parts"]  # a newer version: the whole is fetched and checked, the same files are kept
+                toolbox._install(row)
+                self.assertEqual(files(), ["card/run", "cpu/run", "front/a.py"])
+                own["parts"] = {"nvidia": told("front/a.py")}
+                with self.assertRaises(ValueError):
+                    toolbox._install(row)
+        self.assertEqual(files(), ["card/run", "cpu/run", "front/a.py"])
+        self.assertLessEqual(max(asked), 3 << 20)
+
     def test_what_a_tool_expects_of_the_system_comes_with_it(self):
         files, package = io.BytesIO(), io.BytesIO()
         with tarfile.open(fileobj=files, mode="w") as t:
@@ -165,6 +204,14 @@ class ToolboxTests(unittest.TestCase):
         with patch.object(toolbox, "_look"), patch.object(toolbox, "_keep"):
             toolbox.start()
         self.assertEqual(toolbox.ROWS[0]["commit"], "3")
+
+    def test_a_newer_version_is_found_beside_other_things_its_makers_publish(self):
+        url = "https://github.com/a/b/releases/download/{0}/b-{0}-x.zip"
+        row = {"id": "s", "name": "B 1-1", "downloads": {toolbox.SYSTEM: {"url": url.format("1-1"), "sha256": "0", "root": "b-1-1-x", "program": "b-1-1-x/run", "pick": ["run"], "parts": {"": "0"}}}}
+        file = lambda tag, name: {"tag_name": tag, "prerelease": False, "assets": [{"name": name, "digest": "sha256:9", "browser_download_url": url.format(tag)}]}
+        api = "https://api.github.com/repos/a/b/releases"
+        self.web = {api + "/latest": json.dumps(file("addon-3", "addon.zip")).encode(), api + "?per_page=20": json.dumps([file("addon-3", "addon.zip"), file("1-2", "b-1-2-x.zip"), file("1-1", "b-1-1-x.zip")]).encode()}
+        self.assertEqual(toolbox._newest(row), {"downloads": {toolbox.SYSTEM: {"url": url.format("1-2"), "sha256": "9", "root": "b-1-2-x", "program": "b-1-2-x/run", "pick": ["run"]}}, "name": "B 1-2", "version": "1-2"})
 
     def test_a_rewritten_history_is_only_news_when_something_in_it_changed(self):
         row = {"id": "s", "repo": "a/b", "commit": "old", "keep": ["World/", "LICENSE"]}

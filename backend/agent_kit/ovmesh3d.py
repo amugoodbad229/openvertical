@@ -32,10 +32,81 @@ def prism_stack(xy, triangles, first, growth, layers):
     return points, wedges
 
 
+def _read_su2(path, scale=1.0):
+    """Fast native SU2 mesh reader supporting Gmsh-exported trailing node indices and mixed 3D blocks."""
+    from pathlib import Path
+
+    tets, hexs, wedges, pyrs = [], [], [], []
+    bounds = {}
+    pts = None
+    with Path(path).open("r", encoding="utf-8", errors="ignore") as f:
+        while True:
+            line = f.readline()
+            if not line:
+                break
+            s = line.strip()
+            if s.startswith("NELEM="):
+                n = int(s.split("=", 1)[1].split()[0])
+                for _ in range(n):
+                    p = f.readline().split()
+                    k = p[0]
+                    if k == "10":
+                        tets.append((int(p[1]), int(p[2]), int(p[3]), int(p[4])))
+                    elif k == "12":
+                        hexs.append(tuple(int(p[j]) for j in range(1, 9)))
+                    elif k == "13":
+                        wedges.append(tuple(int(p[j]) for j in range(1, 7)))
+                    elif k == "14":
+                        pyrs.append(tuple(int(p[j]) for j in range(1, 6)))
+            elif s.startswith("NPOIN="):
+                n = int(s.split("=", 1)[1].split()[0])
+                pts = np.empty((n, 3), dtype=float)
+                for i in range(n):
+                    p = f.readline().split()
+                    pts[i] = (float(p[0]), float(p[1]), float(p[2]))
+            elif s.startswith("MARKER_TAG="):
+                tag = s.split("=", 1)[1].strip()
+                ne = int(f.readline().split("=", 1)[1].split()[0])
+                tris, quads = [], []
+                for _ in range(ne):
+                    p = f.readline().split()
+                    if p[0] == "5":
+                        tris.append((int(p[1]), int(p[2]), int(p[3])))
+                    elif p[0] == "9":
+                        quads.append((int(p[1]), int(p[2]), int(p[3]), int(p[4])))
+                arrs = []
+                if tris:
+                    arrs.append(np.asarray(tris, dtype=np.int32))
+                if quads:
+                    arrs.append(np.asarray(quads, dtype=np.int32))
+                if arrs:
+                    bounds[tag] = arrs
+    if pts is None:
+        raise ValueError(f"No NPOIN section found in SU2 mesh: {path}")
+    blocks = []
+    if tets:
+        blocks.append(("tetra", np.asarray(tets, dtype=np.int32)))
+    if hexs:
+        blocks.append(("hexahedron", np.asarray(hexs, dtype=np.int32)))
+    if wedges:
+        blocks.append(("wedge", np.asarray(wedges, dtype=np.int32)))
+    if pyrs:
+        blocks.append(("pyramid", np.asarray(pyrs, dtype=np.int32)))
+    return pts * scale, blocks, bounds
+
+
 def read(path, scale=1.0, patches=None):
+    if not np.isfinite(scale) or scale <= 0:
+        raise ValueError("Invalid length scale")
+    if str(path).lower().endswith(".su2") and not patches:
+        return _read_su2(path, scale=scale)
     import meshio
 
-    mesh = meshio.read(path)
+    try:
+        mesh = meshio.read(path)
+    except ValueError as error:
+        raise ValueError("Cannot read this mesh. Gmsh 5 writes file version 4.2, which meshio cannot read: set "
+                         "gmsh.option.setNumber('Mesh.MshFileVersion', 4.1) before gmsh.write") from error
     labels = {
         int(tag): name for name, (tag, dim) in mesh.field_data.items() if dim == 2
     }
@@ -55,8 +126,6 @@ def read(path, scale=1.0, patches=None):
                 bounds.setdefault(labels[tag], []).append(b.data[physical[idx] == tag])
         elif b.type not in ("line", "vertex"):
             raise ValueError(f"Unsupported cell type {b.type}")
-    if not np.isfinite(scale) or scale <= 0:
-        raise ValueError("Invalid length scale")
     return np.asarray(mesh.points, float) * scale, blocks, bounds
 
 
@@ -178,6 +247,8 @@ def prepare(points, blocks, bounds, walls, monitor, symmetry=(), far=("far",)):
     w = (j == -2) | (j == -3)
     tri = np.vstack([f[w, :3], f[w & quad][:, [0, 2, 3]]])
     dist = _distance(x, points[tri])
+    if w.any():
+        dist = np.maximum(dist, gap[w].min())  # flat triangles of a curved wall can cut through the thin cells above it
     np.minimum.at(dist, i[w], gap[w])
     if not np.all(dist > 0):
         raise ValueError("Wall distance must be positive")
@@ -248,73 +319,131 @@ def _folded(xyz, ix, normals):
     return np.einsum("ij,ij->i", np.cross(b - a, c - a), normals) <= 0
 
 
-def _adapt_rates(points, ids, ix, normals, direction, tet, original, first, growth, layers):
-    """Reduce expansion only at threatened core tets. Keep every wall node and first step."""
+def _adapt_rates(points, ids, ix, normals, direction, tet, original, first, growth, layers, *, adapt_first=False):
+    """Reduce expansion and, only if adapt_first=True and core tets are thinner than layers*first, scale stack height <= 1."""
     rates = np.full(len(ids), growth, dtype=float)
+    scales = np.ones(len(ids), dtype=float)
     local = np.full(len(points), -1, np.int32)
     local[ids] = np.arange(len(ids))
     # Bound the ratio of adjacent *last* step heights by the requested growth.
     edge_factor = growth ** (1 / max(1, layers - 1))
     pts = points.copy()
-    for _ in range(32):
-        depth = first * np.sum(rates[:, None] ** np.arange(layers), axis=1)
+
+    def _eval_stack(r_vec, s_vec):
+        depth = first * s_vec * np.sum(r_vec[:, None] ** np.arange(layers), axis=1)
         pts[ids] = points[ids] + direction * depth[:, None]
         ratio = _tet_jacobian(pts, tet) / original
-        affected = np.unique(local[tet[ratio <= 0.1]])
+        bad_tet = (~np.isfinite(ratio)) | (ratio <= 0.15)
+        return depth, ratio, bad_tet
+
+    for _ in range(32):
+        _, _, bad_tet = _eval_stack(rates, scales)
+        affected = np.unique(local[tet[bad_tet]])
         affected = affected[affected >= 0]
-        if layers == 1:
-            break
-        if np.all(rates[affected] == 1.0):
-            # Folds can also form between two admissible core interfaces.
-            # Back off the three columns of each threatened prism and redo
-            # the core check after redistributing the growth.
+        if layers == 1 or np.all(rates[affected] == 1.0):
             bad = np.zeros(len(ix), dtype=bool)
             lower = points[ids]
             offset = np.zeros(len(ids))
             for k in range(layers):
-                offset += first * rates ** k
+                offset += first * scales * (rates ** k)
                 upper = points[ids] + direction * offset[:, None]
                 bad |= _folded(upper, ix, normals) | _bad_wedges(lower[ix], upper[ix])
                 lower = upper
-            affected = np.unique(ix[bad])
-            if np.all(rates[affected] == 1.0):
+            affected_prism = np.unique(ix[bad])
+            if layers == 1 or (np.all(rates[affected] == 1.0) and np.all(rates[affected_prism] == 1.0)):
                 break
-        # Back off by a tenth of the requested expansion, never shrink a layer.
+            affected = np.union1d(affected, affected_prism)
         rates[affected] = np.maximum(1.0, rates[affected] - 0.1 * (growth - 1))
         for _ in range(layers):
             limit = rates[ix].min(axis=1) * edge_factor
             if np.all(rates[ix] <= limit[:, None]):
                 break
             np.minimum.at(rates, ix.ravel(), np.repeat(limit, 3))
-    return rates
+
+    if not adapt_first:
+        return rates, scales
+
+    # Optional local stack height scaling <= 1 for extreme sliver tets when adapt_first=True.
+    for _ in range(40):
+        _, _, bad_tet = _eval_stack(rates, scales)
+        affected = np.unique(local[tet[bad_tet]])
+        affected = affected[affected >= 0]
+        bad_prism = np.zeros(len(ix), dtype=bool)
+        lower = points[ids]
+        offset = np.zeros(len(ids))
+        for k in range(layers):
+            offset += first * scales * (rates ** k)
+            upper = points[ids] + direction * offset[:, None]
+            bad_prism |= _folded(upper, ix, normals) | _bad_wedges(lower[ix], upper[ix])
+            lower = upper
+        affected = np.union1d(affected, np.unique(ix[bad_prism]))
+        if not len(affected):
+            break
+        scales[affected] *= 0.65
+        # Smooth neighboring height transitions so prism wedges never fold across steep scale jumps
+        for _ in range(2):
+            s_lim = scales[ix].min(axis=1) * 1.6
+            if np.all(scales[ix] <= s_lim[:, None]):
+                break
+            np.minimum.at(scales, ix.ravel(), np.repeat(s_lim, 3))
+    return rates, scales
 
 
-def _relax_core(pts, tet, original, bounds):
-    """Project threatened signed volumes along their gradients, pinning all boundaries."""
+def _relax_core(pts, tet, original, bounds, slip_planes=None):
+    """Project threatened signed volumes along their gradients, pinning walls/farfield and sliding slip-patch nodes in-plane."""
     fixed = np.zeros(len(pts), dtype=bool)
-    for patch in bounds.values():
+    for name, patch in bounds.items():
+        if slip_planes and name in slip_planes:
+            continue
         for faces in patch:
             fixed[faces] = True
+    # Slip-patch nodes that do not also touch a fixed patch can slide tangentially inside their incident slip planes
+    slip_proj = {}
+    if slip_planes:
+        for name, (unit, verts) in slip_planes.items():
+            for v in verts:
+                if not fixed[v]:
+                    slip_proj.setdefault(int(v), []).append(unit)
+        eye3 = np.eye(3)
+        for v, normals in list(slip_proj.items()):
+            _, sv, vt = np.linalg.svd(np.asarray(normals, dtype=float), full_matrices=False)
+            basis = vt[sv > 1e-6]
+            if len(basis) >= 3:
+                fixed[v] = True
+                del slip_proj[v]
+            else:
+                slip_proj[v] = eye3 - basis.T @ basis
+
     for _ in range(32):
         ratio = _tet_jacobian(pts, tet) / original
-        bad = np.flatnonzero(ratio <= 0.1)
+        bad = np.flatnonzero((~np.isfinite(ratio)) | (ratio <= 0.1))
         if not len(bad):
             break
         cells = tet[bad]
         free = ~fixed[cells]
-        if not free.any(axis=1).all():
+        movable = free.any(axis=1)
+        if not np.any(movable):
             break
+        bad = bad[movable]
+        cells = cells[movable]
+        free = free[movable]
         a, b, c, d = (pts[cells[:, k]] for k in range(4))
         gb = np.cross(c - a, d - a)
         gc = np.cross(d - a, b - a)
         gd = np.cross(b - a, c - a)
         grad = np.stack((-gb - gc - gd, gb, gc, gd), axis=1) / original[bad, None, None]
         grad[~free] = 0
+        if slip_proj:
+            for idx_row, idx_col in np.argwhere(free):
+                v = int(cells[idx_row, idx_col])
+                P = slip_proj.get(v)
+                if P is not None:
+                    grad[idx_row, idx_col] = P @ grad[idx_row, idx_col]
         norm2 = np.einsum("ijk,ijk->i", grad, grad)
-        if not np.all(norm2 > 0):
+        ok = norm2 > 1e-30
+        if not np.any(ok):
             break
-        # Aim above the rejection floor. Average conflicting proposals from
-        # adjacent cells, then recheck *every* core cell on the next pass.
+        bad, cells, free, grad, norm2 = bad[ok], cells[ok], free[ok], grad[ok], norm2[ok]
         moves = grad * ((0.2 - ratio[bad]) / norm2)[:, None, None]
         nodes, inverse, counts = np.unique(cells[free], return_inverse=True, return_counts=True)
         shift = np.zeros((len(nodes), 3))
@@ -340,58 +469,187 @@ def _bad_wedges(lower, upper):
     return ~np.all(np.isfinite(minimum) & (minimum > 0), axis=1)
 
 
-def inflate(points, blocks, bounds, patch, first, growth=1.2, layers=3, *,
-            adapt_layers=False, diagnostics=None):
-    """Insert conformal wedges on one closed triangulated wall of a tetrahedral domain.
+def _orient_wall_against_tets(points, tet, tri):
+    """Orient every boundary triangle so (b-a) x (c-a) points strictly into the owning fluid tetrahedron."""
+    tet = np.asarray(tet, dtype=np.int32)
+    tri = np.asarray(tri, dtype=np.int32)
+    face_defs = ((0, 1, 2, 3), (0, 1, 3, 2), (1, 2, 3, 0), (2, 0, 3, 1))
+    tf = np.vstack([tet[:, f[:3]] for f in face_defs])
+    opp = np.concatenate([tet[:, f[3]] for f in face_defs])
+    tkeys = np.ascontiguousarray(np.sort(tf, axis=1)).view("V12").ravel()
+    order = np.argsort(tkeys)
+    tkeys_sorted = tkeys[order]
+    opp_sorted = opp[order]
 
-    Displace the old wall into the fluid and reuse its triangles as the prism/tet interface.
-    With adapt_layers, reduce growth at threatened vertices and relax affected
-    interior nodes. Keep the first thickness and layer count. Reject unsafe cells.
+    wkeys = np.ascontiguousarray(np.sort(tri, axis=1)).view("V12").ravel()
+    pos = np.searchsorted(tkeys_sorted, wkeys)
+    if np.any(pos >= len(tkeys_sorted)) or np.any(tkeys_sorted[pos] != wkeys):
+        raise ValueError("Wall triangle not found in tetrahedral core")
+    opp_v = opp_sorted[pos]
+    a, b, c = points[tri[:, 0]], points[tri[:, 1]], points[tri[:, 2]]
+    n_raw = np.cross(b - a, c - a)
+    flip = np.einsum("ij,ij->i", n_raw, points[opp_v] - a) < 0
+    out = tri.copy()
+    if np.any(flip):
+        out[flip, 1], out[flip, 2] = tri[flip, 2], tri[flip, 1]
+    return out
+
+
+def _slip_plane_normal(points, arrays):
+    """Area-weighted unit normal of a planar slip/symmetry/outlet patch."""
+    acc = np.zeros(3, dtype=float)
+    verts = []
+    for arr in arrays:
+        arr = np.asarray(arr, dtype=np.int32)
+        verts.append(arr.ravel())
+        a, b, c = points[arr[:, 0]], points[arr[:, 1]], points[arr[:, 2]]
+        n = np.cross(b - a, c - a)
+        # Align all face normals with the first non-zero face so opposing orientations don't cancel
+        nz = np.flatnonzero(np.linalg.norm(n, axis=1) > 0)
+        if len(nz):
+            ref = n[nz[0]]
+            n[np.einsum("ij,j->i", n, ref) < 0] *= -1.0
+            acc += n.sum(axis=0)
+    norm = np.linalg.norm(acc)
+    if norm <= 0:
+        raise ValueError("Degenerate slip patch")
+    unit = acc / norm
+    u = np.unique(np.concatenate(verts))
+    proj = points[u] @ unit
+    span = float(np.max(np.ptp(points[u], axis=0)))
+    if float(np.ptp(proj)) > max(1e-4 * span, 1e-7):
+        raise ValueError("Slip patch is not planar")
+    return unit, u
+
+
+def inflate(points, blocks, bounds, patch, first, growth=1.2, layers=3, *,
+            adapt_layers=False, adapt_first=False, slip_patches=(), diagnostics=None):
+    """Insert conformal wedges on one or more triangulated walls of a tetrahedral domain.
+
+    Supports both closed external solids (`slip_patches=()`) and half-models / installed
+    bodies whose wall patches meet planar symmetry or outlet patches (`slip_patches=("symmetry", "outlet")`).
+    Wall vertices on slip patches extrude strictly inside the incident slip planes and the
+    exposed prism side quads are appended to those slip patches to keep the mesh manifold.
+    When `adapt_layers=True`, local growth rates are reduced down to 1.0 while strictly preserving
+    `first` (raising ValueError if `first` itself collides with the core). Pass `adapt_first=True`
+    to additionally permit smooth local first-height scaling (<= 1) around extreme sliver tetrahedra.
     """
     points = np.asarray(points, dtype=float)
     if not np.isfinite([first, growth]).all() or first <= 0 or growth < 1 or layers < 1:
         raise ValueError("Bad layer settings")
+    single_patch = isinstance(patch, str)
+    wall_patches = [patch] if single_patch else list(patch)
+    if not wall_patches or any(p not in bounds for p in wall_patches):
+        raise ValueError("Unknown wall patch for inflation")
+    slip_patches = list(slip_patches)
+    if any(s not in bounds or s in wall_patches for s in slip_patches):
+        raise ValueError("Invalid slip_patches specification")
     if any(k != "tetra" for k, _ in blocks) or any(
-        v.shape[1] != 3 for v in bounds[patch]
+        v.shape[1] != 3 for p in wall_patches for v in bounds[p]
     ):
-        raise ValueError("Inflation requires tetrahedra and a triangular wall")
+        raise ValueError("Inflation requires tetrahedra and triangular walls")
     tet = np.vstack([v for _, v in blocks])
-    tri = np.vstack(bounds[patch])
-    ids, ix = np.unique(tri.ravel(), return_inverse=True)
-    ix = ix.reshape(-1, 3)
-    import trimesh
+    patch_tris = [np.vstack(bounds[p]).astype(np.int32) for p in wall_patches]
+    patch_counts = [len(t) for t in patch_tris]
+    tri_all = np.vstack(patch_tris)
+    tri_oriented = _orient_wall_against_tets(points, tet, tri_all)
+    ids, ix = np.unique(tri_oriented.ravel(), return_inverse=True)
+    ids = ids.astype(np.int32)
+    ix = ix.reshape(-1, 3).astype(np.int32)
 
-    body = trimesh.Trimesh(points[ids], ix, process=False)
-    if not body.is_watertight:
+    # Identify open boundary half-edges of the unified wall surface
+    e01 = ix[:, [0, 1]]
+    e12 = ix[:, [1, 2]]
+    e20 = ix[:, [2, 0]]
+    half_edges = np.vstack([e01, e12, e20])
+    undir = np.sort(half_edges, axis=1)
+    ekeys = np.ascontiguousarray(undir).view("V8").ravel()
+    u_keys, inv, counts = np.unique(ekeys, return_inverse=True, return_counts=True)
+    if np.any(counts > 2):
+        raise ValueError("Non-manifold wall surface edge")
+    bdy_mask = counts[inv] == 1
+    bdy_edges = half_edges[bdy_mask]
+
+    if not slip_patches and len(bdy_edges):
         raise ValueError("Only closed external solids can be inflated")
-    body.fix_normals(multibody=True)
-    ix = np.asarray(body.faces)
-    normals = body.face_normals
+
+    a, b_pt, c_pt = points[ids[ix[:, 0]]], points[ids[ix[:, 1]]], points[ids[ix[:, 2]]]
+    normals = np.cross(b_pt - a, c_pt - a)
+    n_mag = np.linalg.norm(normals, axis=1, keepdims=True)
+    if np.any(n_mag <= 0):
+        raise ValueError("Degenerate wall triangle")
+    normals = normals / n_mag
+
     # Least squares miter: one unit of normal advance on every incident face.
     H = np.zeros((len(ids), 3, 3))
-    b = np.zeros((len(ids), 3))
+    rhs = np.zeros((len(ids), 3))
     for col in ix.T:
         np.add.at(H, col, normals[:, :, None] * normals[:, None, :])
-        np.add.at(b, col, normals)
-    direction = (np.linalg.pinv(H, rcond=1e-5) @ b[:, :, None])[:, :, 0]
-    if np.min(np.einsum("ijk,ik->ij", direction[ix], normals)) < 0.25:
-        raise ValueError("No valid extrusion direction at wall corner")
+        np.add.at(rhs, col, normals)
+
+    # Project extrusion directions onto incident planar slip patches (e.g. symmetry, outlet)
+    slip_info = {}
+    slip_planes = {}
+    local_id = np.full(len(points), -1, dtype=np.int32)
+    local_id[ids] = np.arange(len(ids), dtype=np.int32)
+    vert_planes = {}
+    for sp in slip_patches:
+        unit, sp_verts = _slip_plane_normal(points, bounds[sp])
+        # Build undirected edge set of slip patch for exact side-quad assignment
+        sp_edges = []
+        for arr in bounds[sp]:
+            arr = np.asarray(arr, dtype=np.int32)
+            m = arr.shape[1]
+            for k in range(m):
+                sp_edges.append(np.sort(arr[:, [k, (k + 1) % m]], axis=1))
+        sp_ekeys = np.unique(np.ascontiguousarray(np.vstack(sp_edges)).view("V8").ravel())
+        slip_info[sp] = (unit, sp_ekeys)
+        slip_planes[sp] = (unit, sp_verts)
+        loc = local_id[sp_verts]
+        for lv in loc[loc >= 0]:
+            vert_planes.setdefault(int(lv), []).append(unit)
+
+    direction = (np.linalg.pinv(H, rcond=1e-5) @ rhs[:, :, None])[:, :, 0]
+    if vert_planes:
+        eye3 = np.eye(3)
+        for lv, planes in vert_planes.items():
+            S = np.asarray(planes, dtype=float)
+            _, sv, vt = np.linalg.svd(S, full_matrices=False)
+            basis = vt[sv > 1e-6]
+            P = eye3 - basis.T @ basis
+            Hp = P @ H[lv] @ P
+            bp = P @ rhs[lv]
+            direction[lv] = np.linalg.pinv(Hp, rcond=1e-5) @ bp
+    min_adv = float(np.min(np.einsum("ijk,ik->ij", direction[ix], normals)))
+    if min_adv < (0.10 if slip_patches else 0.25):
+        raise ValueError(f"No valid extrusion direction at wall corner (min advance {min_adv:g})")
+    # Cap extreme miter ratios at sharp concave fin-body junctions when adapt_layers is enabled
+    if adapt_layers:
+        dnorm = np.linalg.norm(direction, axis=1)
+        too_long = dnorm > 3.0
+        if np.any(too_long):
+            direction[too_long] *= (3.0 / dnorm[too_long])[:, None]
+
     base = points[ids]
     original = _tet_jacobian(points, tet)
     if np.any(original == 0) or not np.isfinite(original).all():
         raise ValueError("Degenerate core tetrahedron")
     rates = np.full(len(ids), growth, dtype=float)
+    scales = np.ones(len(ids), dtype=float)
     if adapt_layers:
-        rates = _adapt_rates(points, ids, ix, normals, direction, tet, original, first, growth, layers)
+        rates, scales = _adapt_rates(
+            points, ids, ix, normals, direction, tet, original, first, growth, layers,
+            adapt_first=adapt_first,
+        )
     depth = np.zeros(len(ids))
     stack = [base]
     for k in range(layers):
-        depth += first * rates ** k
+        depth += first * scales * (rates ** k)
         stack.append(base + direction * depth[:, None])
     pts = points.copy()
     pts[ids] = stack[-1]
     if adapt_layers:
-        _relax_core(pts, tet, original, bounds)
+        _relax_core(pts, tet, original, bounds, slip_planes=slip_planes)
     ratio = _tet_jacobian(pts, tet) / original
     if not np.all(np.isfinite(ratio) & (ratio > 0.1)):
         raise ValueError(
@@ -403,16 +661,55 @@ def inflate(points, blocks, bounds, patch, first, growth=1.2, layers=3, *,
     for lower, upper in itertools.pairwise(stack):
         if np.any(_bad_wedges(lower[ix], upper[ix])):
             raise ValueError("Nonpositive or nonfinite prism Jacobian")
+
     idx = [len(points) + k * len(ids) + ix for k in range(layers)] + [ids[ix]]
-    wedges = np.vstack([np.c_[a, b] for a, b in itertools.pairwise(idx)])
+    wedges = np.vstack([np.c_[a_i, b_i] for a_i, b_i in itertools.pairwise(idx)])
+    new_bounds = {k: list(v) for k, v in bounds.items()}
+    offset = 0
+    for name, count in zip(wall_patches, patch_counts):
+        new_bounds[name] = [idx[0][offset : offset + count]]
+        offset += count
+
+    # Append exposed prism side quads to their matching planar slip patches
+    slip_quads_added = 0
+    if len(bdy_edges):
+        glob_bdy = np.sort(ids[bdy_edges], axis=1)
+        bdy_keys = np.ascontiguousarray(glob_bdy).view("V8").ravel()
+        assigned = np.zeros(len(bdy_edges), dtype=bool)
+        node_layers = [len(points) + k * len(ids) + np.arange(len(ids), dtype=np.int32) for k in range(layers)] + [ids]
+        for sp in slip_patches:
+            _, sp_ekeys = slip_info[sp]
+            pos = np.searchsorted(sp_ekeys, bdy_keys)
+            hit = (pos < len(sp_ekeys)) & (sp_ekeys[np.minimum(pos, len(sp_ekeys) - 1)] == bdy_keys) & (~assigned)
+            if np.any(hit):
+                assigned |= hit
+                e_sub = bdy_edges[hit]
+                u_loc, v_loc = e_sub[:, 0], e_sub[:, 1]
+                quads = np.vstack([
+                    np.column_stack([
+                        node_layers[k][u_loc],
+                        node_layers[k][v_loc],
+                        node_layers[k + 1][v_loc],
+                        node_layers[k + 1][u_loc],
+                    ])
+                    for k in range(layers)
+                ])
+                new_bounds[sp].append(quads)
+                slip_quads_added += len(quads)
+        if not np.all(assigned):
+            raise ValueError(f"{int(np.count_nonzero(~assigned))} wall boundary edges do not match any slip patch")
+
     if diagnostics is not None:
         moved = np.any(points != pts, axis=1)
         moved[ids] = False
         diagnostics.update(
             layers=layers, first=first, requested_growth=growth, adaptive=adapt_layers,
+            wall_patches=wall_patches, slip_patches=slip_patches, slip_quads_added=slip_quads_added,
             moved_interior_nodes=int(moved.sum()),
             max_interior_shift=float(np.linalg.norm(pts[moved] - points[moved], axis=1).max(initial=0)),
             wall_vertices=len(ids), adjusted_vertices=int(np.count_nonzero(rates < growth)),
+            scaled_vertices=int(np.count_nonzero(scales < 1.0)),
+            min_first_scale=float(scales.min()),
             min_growth=float(rates.min()), max_growth=float(rates.max()),
             min_nominal_depth=float(depth.min()), max_nominal_depth=float(depth.max()),
             min_core_volume_ratio=float(ratio.min()),
@@ -420,5 +717,5 @@ def inflate(points, blocks, bounds, patch, first, growth=1.2, layers=3, *,
     return (
         np.vstack([pts, *stack[:-1]]),
         [*blocks, ("wedge", wedges)],
-        {**bounds, patch: [idx[0]]},
+        new_bounds,
     )

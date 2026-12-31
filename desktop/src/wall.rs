@@ -37,13 +37,21 @@ pub struct Fact {
     colors: Vec<String>,
     around: Option<Vec<f32>>,
 }
+#[path="inspect.rs"]
+mod inspect;
+use inspect::{Mode,View,Volume};
+type Cached = (View, f32, f32, f32, f32, Arc<Model>);
 pub struct Field {
+    volume: Option<Volume>,
+    cached: std::sync::Mutex<Option<Cached>>,
     fact: Fact,
     points: Vec<[f32; 3]>,
     normals: Vec<[f32; 3]>,
     order: Vec<u32>,
     values: Vec<Vec<f32>>,
     moves: Vec<Vec<[f32; 3]>>,
+    /// Two corners of everywhere it goes: cloth that falls ends far from where it began.
+    reach: [[f32; 3]; 2],
     shapes: Vec<Shape>,
     /// Pictures the solver has drawn itself, as they are in the file: one for every time, then the last moment from all round.
     film: Vec<std::ops::Range<usize>>,
@@ -61,7 +69,7 @@ struct Shape {
 /// Domain-standard researcher colormaps: ParaView Coolwarm (signed), Inferno (thermal), FEA Rainbow (stress/deflection), CFD Turbo (Mach/velocity/pressure), Viridis (fallback).
 const AMOUNT: [[u8; 3]; 7] = [[0x3b, 0x52, 0x8b], [0x2c, 0x72, 0x8e], [0x21, 0x91, 0x8c], [0x28, 0xae, 0x80], [0x5e, 0xc9, 0x62], [0xad, 0xdc, 0x30], [0xfd, 0xe7, 0x25]];
 const SIGNED: [[u8; 3]; 5] = [[0x21, 0x66, 0xac], [0x67, 0xa9, 0xcf], [0xd8, 0xdc, 0xe2], [0xef, 0x8a, 0x62], [0xb2, 0x18, 0x2b]];
-const THERMAL: [[u8; 3]; 5] = [[0x1b, 0x0c, 0x41], [0x78, 0x1c, 0x6d], [0xcf, 0x44, 0x46], [0xfb, 0x9a, 0x06], [0xfc, 0xff, 0xa4]];
+const THERMAL: [[u8; 3]; 5] = [[0x3d, 0x21, 0x80], [0x82, 0x24, 0x70], [0xd4, 0x49, 0x45], [0xf8, 0x97, 0x12], [0xfa, 0xee, 0x78]];
 const FEA: [[u8; 3]; 5] = [[0x1d, 0x4e, 0xd8], [0x02, 0x84, 0xc7], [0x10, 0xb9, 0x81], [0xea, 0xb3, 0x08], [0xef, 0x44, 0x44]];
 const CFD: [[u8; 3]; 7] = [[0x24, 0x29, 0x82], [0x1e, 0x6b, 0xd6], [0x1c, 0xb8, 0xe0], [0x2d, 0xe0, 0x94], [0xa8, 0xee, 0x3b], [0xf8, 0xa6, 0x23], [0xdc, 0x34, 0x14]];
 
@@ -104,6 +112,23 @@ fn ramp(colors: &[[u8; 3]]) -> Vec<u8> {
 
 const SHADES: usize = 16;
 /// Where in the picture of `ramp` a shade from 0 to 1 is.
+/// Which way a surface faces once it has moved. Points that a sharp edge splits stay apart, as they were.
+fn facing(points: &[[f32; 3]], order: &[u32]) -> Vec<[f32; 3]> {
+    let mut out = vec![[0.0f32; 3]; points.len()];
+    for t in order.chunks_exact(3) {
+        let [a, b, c] = [t[0] as usize, t[1] as usize, t[2] as usize];
+        let u: [f32; 3] = std::array::from_fn(|i| points[b][i] - points[a][i]);
+        let v: [f32; 3] = std::array::from_fn(|i| points[c][i] - points[a][i]);
+        let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        for p in [a, b, c] { for i in 0..3 { out[p][i] += n[i]; } }
+    }
+    for n in &mut out {
+        let long = n.iter().map(|v| v * v).sum::<f32>().sqrt().max(f32::MIN_POSITIVE);
+        *n = n.map(|v| v / long);
+    }
+    out
+}
+
 fn shade(k: f32) -> f32 { (0.5 + k * (SHADES - 1) as f32) / SHADES as f32 }
 /// A share of the light, which is not the same share of the number on the screen.
 fn shaded(v: u8, k: f32) -> u8 { (f32::from(v) * k.powf(1.0 / 2.2)) as u8 }
@@ -160,7 +185,11 @@ impl Field {
         }).collect::<Option<Vec<_>>>()?;
         let film = doc["images"].as_array().into_iter().flatten().map(|i| part(&i["bufferView"])).collect::<Option<Vec<_>>>()?;
         let mut field = Field {
-            shapes, film, bytes: Vec::new(),
+            volume: match doc["asset"]["extras"]["field"].get("volume") {
+                Some(data) => Some(Volume::read(data, &bytes, part)?), None => None,
+            },
+            cached: Default::default(),
+            shapes, film, bytes: Vec::new(), reach: [[0.0; 3]; 2],
             points: spots(&of["POSITION"])?, normals: spots(&of["NORMAL"])?, order: words(&made["indices"])?.into_iter().map(u32::from_le_bytes).collect(),
             values: (0..count).map_while(|i| floats(&of[format!("_FIELD_{i}")])).collect(), moves: (0..count).map_while(|i| spots(&of[format!("_MOVE_{i}")])).collect(), fact,
         };
@@ -169,6 +198,14 @@ impl Field {
             else if field.shapes.is_empty() { field.values.len() } else { field.shapes.len() };
         let fits = n > 0 && count > 0 && field.normals.len() == n && shown == count && field.values.iter().all(|v| v.len() == n) && field.order.iter().all(|i| (*i as usize) < n)
             && (field.moves.is_empty() || field.moves.len() == count && field.moves.iter().all(|m| m.len() == n));
+        if fits {
+            let mut reach = [[f32::MAX; 3], [f32::MIN; 3]];
+            let still = [vec![[0.0; 3]; n]];
+            for (p, m) in field.moves.iter().chain(&still).flat_map(|moves| field.points.iter().zip(moves)) {
+                for i in 0..3 { (reach[0][i], reach[1][i]) = (reach[0][i].min(p[i] + m[i]), reach[1][i].max(p[i] + m[i])); }
+            }
+            field.reach = reach;
+        }
         if !field.shapes.is_empty() || !field.film.is_empty() { field.bytes = bytes; }
         fits.then_some(field)
     }
@@ -191,10 +228,11 @@ impl Field {
         }
         let mix = |a: f32, b: f32| a + (b - a) * k;
         let lit = shade(0.0);
-        let amounts: Vec<[f32; 2]> = self.values[i].iter().zip(&self.values[j]).map(|(a, b)| [((mix(*a, *b) - low) / (high - low)).clamp(0.002, 0.998), lit]).collect();
+        let amounts: Vec<[f32; 2]> = self.values[i].iter().zip(&self.values[j]).map(|(a, b)| [(mix(*a, *b) - low) / (high - low), lit]).collect();
         let moved: Option<Vec<[f32; 3]>> = self.moves.get(i).zip(self.moves.get(j)).map(|(a, b)|
             self.points.iter().zip(a.iter().zip(b)).map(|(p, (a, b))| std::array::from_fn(|n| p[n] + mix(a[n], b[n]) * less)).collect());
-        Model::coloured(&self.points, moved.as_deref().unwrap_or(&self.points), &self.normals, &self.order, &amounts, ramp(colors))
+        let Some(moved) = moved else { return Model::coloured(&self.points, &self.points, &self.normals, &self.order, &amounts, ramp(colors)) };
+        Model::coloured(&self.reach, &moved, &facing(&moved, &self.order), &self.order, &amounts, ramp(colors))
     }
     /// Which picture of a film is seen: the one at `t`, or with a `look` the last moment from the side that is nearest to it.
     fn taken(&self, t: f32, look: Option<Eye>) -> usize {
@@ -260,19 +298,37 @@ struct Tile {
 #[derive(Clone, Copy, PartialEq)]
 enum Picture {
     Film { index: usize, zoom: f32 },
-    Surface { at: f32, size: [usize; 2], look: Eye, low: f32, high: f32, less: f32 },
+    Surface { view:View, at: f32, size: [usize; 2], look: Eye, low: f32, high: f32, less: f32 },
 }
 
 impl Picture {
+    fn scene(self,field:&Field)->Option<(Arc<Model>,Shot<'static>,f32,f32)>{
+        let Self::Surface{view,at,size:[w,h],look,low,high,less}=self else{return None};
+        let scale=scale_for(low,high,&field.fact.name,field.display_unit(view));
+        let mut cache=field.cached.lock().ok()?;
+        let model=if let Some((v,t,a,b,k,m))=&*cache && (*v,*t,*a,*b,*k)==(view,at,low,high,less) {
+            m.clone()
+        } else {
+            let m=Arc::new(if view.mode==Mode::Smooth {field.at(at,scale,less*view.deform)?}else{field.volume.as_ref()?.model(view,scale)?});
+            *cache=Some((view,at,low,high,less,m.clone()));
+            m
+        };
+        let home=match view.mode {
+            Mode::Slice(0)=>Eye{turn:std::f32::consts::FRAC_PI_2,tilt:0.,zoom:1.},
+            Mode::Slice(1)=>Eye{turn:0.,tilt:std::f32::consts::FRAC_PI_2 - 1e-4,zoom:1.},
+            Mode::Slice(_)=>Eye{turn:0.,tilt:0.,zoom:1.},
+            _=>field.home(),
+        };
+        let eye=Eye{turn:home.turn+look.turn,tilt:(home.tilt+look.tilt).clamp(-1.57,1.57),zoom:look.zoom*1.12};
+        let shot=Shot{eye,look:model.look(Way::Together,&[],eye,[w as f32,h as f32]),stands:&[],width:w,height:h,wire:false,at:0.,follow:false,lit:&[],xray:false,dense:1.};
+        Some((model,shot,scale.0,scale.1))
+    }
     fn draw(self, field: &Field) -> Option<(u32, u32, Vec<u8>)> {
         match self {
             Self::Film { index, zoom } => field.still(index, zoom),
-            Self::Surface { at, size: [w, h], look, low, high, less } => {
-                let model = field.at(at, scale_for(low, high, &field.fact.name, &field.fact.unit), less)?;
-                let home = field.home();
-                let eye = Eye { turn: home.turn + look.turn, tilt: (home.tilt + look.tilt).clamp(-1.55, 1.55), zoom: look.zoom * 1.12 };
-                let rgba = model.draw(&|_| false, Shot { eye, look: model.look(Way::Together, &[], eye, [w as f32, h as f32]), stands: &[], width: w, height: h, wire: false, at: 0.0, follow: false });
-                Some((w as u32, h as u32, rgba))
+            Self::Surface { .. } => {
+                let (model,shot,_,_)=self.scene(field)?;
+                Some((shot.width as u32,shot.height as u32,model.draw(&|_|false,shot)))
             }
         }
     }
@@ -280,6 +336,10 @@ impl Picture {
 
 #[derive(Default)]
 pub struct Wall {
+    views:HashMap<String,View>,
+    messages:HashMap<String,String>,
+    anchors:HashMap<String,[f32;3]>,
+    exporting:bool,
     /// Which simulation is compared in every run; `None` shows all of this run.
     across: Option<String>,
     /// Then in every size that was tried in this run, instead of in every run.
@@ -320,7 +380,7 @@ fn simulations(run: &Run) -> Vec<Work> {
     let parts = run.attempts.iter().rev().find(|a| a.stage == Some(Stage::Simulate) && !a.parts.is_empty()).map(|a| &a.parts);
     let mut found: Vec<Work> = match parts {
         Some(parts) => parts.iter().map(|p| Work { step: p.step.clone(), title: p.title.clone(), status: p.status.clone(), at: p.at.clone(), ended: p.ended.clone() }).collect(),
-        None => run.steps.iter().filter(|s| s.kind == "simulate").map(|s| Work { step: show(&s.id), title: show(&s.title), status: s.status.as_str().unwrap_or("waiting").into(), at: String::new(), ended: None }).collect(),
+        None => run.steps.iter().filter(|s| s.kind == "simulate").map(|s| Work { step: show(&s.id), title: show(&s.title), status: match s.status.as_str().unwrap_or("pending") { "done" => "passed", "pending" => "waiting", other => other }.into(), at: String::new(), ended: None }).collect(),
     };
     for step in run.fields.keys() {
         // A single simulation writes simulation.glb, whatever its step is called.
@@ -393,8 +453,71 @@ fn alike(w: &Wall, all: &[Tile], fact: &Fact) -> (f32, f32, f32) {
     out
 }
 
+impl Field {
+    fn display_unit(&self,v:View)->&str {self.volume.as_ref().map_or(&self.fact.unit,|data|data.unit(v.mode,&self.fact.unit))}
+    fn range(&self,w:&Wall,all:&[Tile],v:View)->(f32,f32,f32){
+        if v.mode==Mode::Smooth {return alike(w,all,&self.fact)}
+        let (a,b)=self.volume.as_ref().unwrap().range(v.mode);
+        (a,b,1.)
+    }
+}
+fn inspect_key(s:&mut App,key:&str,command:&str)->bool{
+    let w=&mut s.results.wall;
+    let Some(Ok(f))=w.fields.get(key) else{return false};
+    if matches!(command,"s"|"m"){
+        if w.exporting{return true}
+        let Some(&(picture,_))=w.pixels.get(key) else{return false};
+        let video=command=="m";
+        let f=f.clone();
+        w.exporting=true;
+        w.messages.insert(key.into(),"Exporting…".into());
+        let name=key.to_owned();
+        load(s,move || {
+            let path=crate::capture::output(video)?;
+            let count=if video{150}else{1};
+            crate::capture::write(&path,count,|j|{
+                let mut frame=picture;
+                let t=j as f32/149.;
+                if video {match &mut frame{
+                    Picture::Film{index,..}=>*index=f.taken(t,None),
+                    Picture::Surface{at,look,..}=>if f.fact.times.len()>1{*at=t}else{look.turn+=std::f32::consts::TAU*t},
+                }}
+                frame.draw(&f)
+            })?;
+            Ok::<_,String>(format!("Saved {}",path.display()))
+        },move|s,r|{let w=&mut s.results.wall;w.exporting=false;w.messages.insert(name,r.unwrap_or_else(|e|e));});
+        return true
+    }
+    let v=w.views.entry(key.into()).or_default();
+    if !v.change(command,f){return false}
+    w.anchors.remove(key);
+    w.messages.remove(key);
+    if *v!=View::default() {
+        let label=if v.mode==Mode::Smooth {format!("Surface · deformation ×{}",v.deform*f.fact.magnify.unwrap_or(1.))}else{f.volume.as_ref().map_or_else(String::new,|vol|vol.label(*v,&f.fact.unit))};
+        w.messages.insert(key.into(),label);
+    }
+    paint(s);
+    true
+}
+fn probe(w:&mut Wall,key:&str,d:&Drag){
+    let Some(Ok(f))=w.fields.get(key) else{return};
+    let Some(&(picture,_))=w.pixels.get(key) else{return};
+    let Some((model,shot,lo,hi))=picture.scene(f) else{return};
+    let (a,b)=(shot.width as f32,shot.height as f32);
+    let k=(d.w/a).min(d.h/b);
+    let xy=[(d.x-d.w/2.)/k+a/2.,(d.y-d.h/2.)/k+b/2.];
+    let Some((p,part,u))=model.pick(shot,xy,&|i|model.is_clear(i),[0.;4]) else{w.messages.remove(key);w.anchors.remove(key);return};
+    let view=w.views.get(key).copied().unwrap_or_default();
+    let mut msg=if part==0{format!("{:.6} {}",lo+(hi-lo)*u,f.display_unit(view))}else{"Body".into()};
+    if let Some(prev)=w.anchors.remove(key){
+        let distance=(0..3).map(|j|(prev[j]-p[j]).powi(2)).sum::<f32>().sqrt()*1000.;
+        msg.push_str(&format!(" · display distance {distance:.4} mm"));
+    }else{w.anchors.insert(key.into(),p);}
+    w.messages.insert(key.into(),msg);
+    w.playing=false;
+}
 fn here(s: &App) -> Option<&Run> {
-    s.run.as_ref().filter(|r| !s.motion.here && s.tab.views() && crate::viewer::walled(&s.results, r))
+    s.run.as_ref().filter(|r| !s.aside() && s.tab.views() && crate::viewer::walled(&s.results, r))
 }
 
 /// Reads the pictures that are new, however many come at once.
@@ -409,6 +532,9 @@ pub fn sync(s: &mut App) {
             // A half-solved one that cannot be read is not worth losing the last good one for.
             if found.is_ok() || !w.fields.contains_key(&t.key) {
                 w.pixels.remove(&t.key);
+                w.views.remove(&t.key);
+                w.messages.remove(&t.key);
+                w.anchors.remove(&t.key);
                 w.fields.insert(t.key, found);
             }
             if !w.started && w.fields.values().flatten().any(|f| f.fact.times.len() > 1) {
@@ -447,11 +573,12 @@ fn paint(s: &mut App) {
         let field = field(w, t)?.clone();
         let look = w.looks.get(if w.alone { t.key.as_str() } else { "" }).copied().unwrap_or(STILLNESS);
         let picture = if field.film.is_empty() {
-            let (low, high, most) = alike(w, &all, &field.fact);
+            let view = w.views.get(&t.key).copied().unwrap_or_default();
+            let (low,high,most)=field.range(w,&all,view);
             let less = most / field.fact.magnify.unwrap_or(1.0);
-            let size = pane.map(|v| (v * if w.playing { 1.0 } else { 2.0 }).min(4096.0) as usize);
+            let size = pane.map(|v| (v * if w.playing && w.large.is_none() { 1.0 } else { 2.0 }).min(4096.0) as usize);
             let at = if field.fact.times.len() == 1 { 0.0 } else { w.at };
-            Picture::Surface { at, size, look, low, high, less }
+            Picture::Surface { view, at, size, look, low, high, less }
         } else {
             Picture::Film { index: field.taken(w.at, w.turned.then_some(look)), zoom: look.zoom.max(1.0) }
         };
@@ -542,7 +669,31 @@ fn window(s: &App, all: &[Tile], t: &Tile, several: bool, corner: bool) -> El {
                     .on_press(move |s: &mut App| { let w = &mut s.results.wall; w.large = if w.large.is_some() { None } else { Some(key.clone()) }; paint(s); })))))
         .children((!test_title.is_empty()).then(|| text(test_title).font(TextStyle::new(if large { 12.0 } else { 11.0 }, 400.0)).color(INK_3).truncate().min_w(0.0)));
     let (own, one, two) = (t.key.clone(), t.key.clone(), t.key.clone());
-    let mut pane = el().key("pane").w_full().grow(1.0).min_h(0.0).clip_soft(0.0).label(format!("{}. Drag to turn it, scroll to zoom.", t.title))
+    let keys=t.key.clone();
+    let mut pane = el().focusable(true).on_key(move|s:&mut App,e,_|match &e.key{
+        rune::Key::Text(c) if c == " " => {
+            let w = &mut s.results.wall;
+            if w.fields.get(&keys).and_then(|r| r.as_ref().ok()).is_some_and(|f| f.fact.times.len() > 1) {
+                (w.playing, w.last, w.turned) = (!w.playing, None, false);
+                paint(s);
+                true
+            } else { false }
+        }
+        rune::Key::Left | rune::Key::Right => {
+            let forward = matches!(e.key, rune::Key::Right);
+            let next = s.results.wall.fields.get(&keys).and_then(|r| r.as_ref().ok())
+                .filter(|f| f.fact.times.len() > 1)
+                .map(|f| sample_step(&f.fact.times, s.results.wall.at, forward));
+            if let Some(at) = next {
+                let w = &mut s.results.wall;
+                (w.at, w.playing, w.turned) = (at, false, false);
+                paint(s);
+                true
+            } else { false }
+        }
+        rune::Key::Text(c)=>inspect_key(s,&keys,&c.to_ascii_lowercase()),
+        rune::Key::Escape=>inspect_key(s,&keys,"0"),_=>false
+    }).key("pane").w_full().grow(1.0).min_h(0.0).clip_soft(0.0).label(format!("{}. Drag to turn it, scroll to zoom.", t.title))
         .on_layout(move |s: &mut App, [_, _, wide, high]| if s.results.wall.panes.insert(own.clone(), [wide, high]) != Some([wide, high]) { paint(s); });
     match found {
         Some(Ok(_)) => {
@@ -554,7 +705,7 @@ fn window(s: &App, all: &[Tile], t: &Tile, several: bool, corner: bool) -> El {
                 match d.phase {
                     Phase::Down => d.data_xy = [eye.turn, eye.tilt],
                     Phase::Move => { if films { let w = &mut s.results.wall; (w.turned, w.playing, w.at) = (true, false, 1.0); } put(s, &one, Eye { turn: d.data_xy[0] - d.dx * 0.009, tilt: (d.data_xy[1] + d.dy * 0.009).clamp(-3.0, 3.0), ..eye }) }
-                    Phase::Up => {}
+                    Phase::Up => if !d.cancelled && d.dx.hypot(d.dy)<3. {probe(&mut s.results.wall,&one,d)},
                 }
             }).on_wheel(move |s: &mut App, e, _| { let eye = look(&s.results.wall, &two); put(s, &two, Eye { zoom: (eye.zoom * (e.dy * 0.002).exp()).clamp(0.3, 20.0), ..eye }); true })
                 .children(w.pixels.get(&t.key).map(|(_, p)| {
@@ -568,8 +719,10 @@ fn window(s: &App, all: &[Tile], t: &Tile, several: bool, corner: bool) -> El {
     }
     let foot = found.and_then(|f| f.as_ref().ok()).map(|f| {
         let fact = &f.fact;
-        let (low, high, most) = alike(w, all, fact);
-        let (low, high, colors) = if fact.colors.is_empty() { scale_for(low, high, &fact.name, &fact.unit) } else { (low, high, &AMOUNT[..]) };
+        let view=w.views.get(&t.key).copied().unwrap_or_default();
+        let unit=f.display_unit(view);
+        let (low,high,most)=f.range(w,all,view);
+        let (low, high, colors) = if fact.colors.is_empty() { scale_for(low, high, &fact.name, unit) } else { (low, high, &AMOUNT[..]) };
         let colors = f.colors(colors);
         let number = |v: f32| mono(if v.abs() < 1e-6 * (high - low).abs().max(1.0) { "0".into() } else { api::number(f64::from(v)) }, 10.0, INK_3);
         let line = (0..48).map(|i| {
@@ -595,22 +748,26 @@ fn window(s: &App, all: &[Tile], t: &Tile, several: bool, corner: bool) -> El {
             if i > 0 { tick_row = tick_row.child(el().grow(1.0)); }
             tick_row = tick_row.child(number(*v));
         }
-        let unit_lbl = if fact.unit.is_empty() { String::new() } else { format!("({})", fact.unit) };
+        let unit_lbl = if unit.is_empty() { String::new() } else { format!("({unit})") };
+        let name=match view.mode {Mode::Principal=>"Max principal stress",Mode::Vectors=>"Vector magnitude",_=>&fact.name};
         let short_cond = (!fact.note.is_empty() && fact.note.len() <= 28 && !fact.note.contains("step ") && !fact.note.contains("points")).then(|| fact.note.clone());
         let more: Vec<String> = [stamp.clone(), short_cond, Some(most).filter(|m| fact.magnify.is_some() && *m != 1.0).map(|m| format!("×{}", api::number(f64::from(m))))].into_iter().flatten().collect();
         let small = s.results.beside && all.len() > 1;
         let detail = large.then(|| {
             let tool = if fact.tool.is_empty() { "OpenVertical Solver" } else { &fact.tool };
             let method = if fact.method.is_empty() { &fact.note } else { &fact.method };
+            let extrema = f.volume.as_ref().map(|vol| vol.summary(&fact.unit));
             col().w_full().mt(4.0).px(10.0).py(7.0).gap(3.0).radius(8.0).fill(SURFACE_2).border(1.0, LINE)
                 .child(row().w_full().gap(8.0).child(say("Solver:", 10.0, INK_4)).child(say(tool, 11.0, INK)))
+                .children(extrema.map(|ex| row().w_full().gap(8.0).child(say("Extrema:", 10.0, INK_4)).child(mono(ex, 10.0, INK).min_w(0.0).grow(1.0))))
                 .children((!method.is_empty()).then(|| row().w_full().gap(8.0).child(say("Method:", 10.0, INK_4)).child(say(method, 11.0, INK_2).min_w(0.0).grow(1.0))))
         });
         col().w_full().pl(12.0).pr(if corner { 72.0 } else { 12.0 }).pt(5.0).pb(9.0).gap(4.0)
             .child(row().w_full().h(7.0).radius(3.5).clip_rounded(3.5).children(line))
             .child(tick_row)
-            .child(row().w_full().gap(5.0).center_y().child(say(fact.name.clone(), 11.0, INK_2)).children((!unit_lbl.is_empty()).then(|| mono(unit_lbl, 10.0, INK_4)))
+            .child(row().w_full().gap(5.0).center_y().child(say(name.to_owned(), 11.0, INK_2)).children((!unit_lbl.is_empty()).then(|| mono(unit_lbl, 10.0, INK_4)))
                 .child(el().grow(1.0)).children((!small && !large).then(|| say(more.join(" · "), 10.0, INK_4))))
+            .children(w.messages.get(&t.key).map(|m|say(m.clone(),11.0,INK_2)))
             .children(detail)
     });
     col().key(t.key.clone()).grow(1.0).flex_basis(0.0).min_w(0.0).h_full().radius(12.0).clip_rounded(12.0).fill(SURFACE_1).border(1.0, LINE).child(head).child(pane).children(foot)
@@ -656,6 +813,176 @@ pub fn picked(w: &mut Wall, how: Option<&str>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "Provide OV_VIEW_FIXTURE from scripts/fem_view.py"]
+    fn sleeve_inspection_and_capture(){
+        let dir=std::path::PathBuf::from(std::env::var_os("OV_VIEW_FIXTURE").unwrap());
+        for (name,keys) in [("stress","0ecpxyzid"),("temperature","0ecvxyzi")]{
+            let field=Field::read(std::fs::read(dir.join(format!("simulation_{name}.glb"))).unwrap()).unwrap();
+            let vol=field.volume.as_ref().unwrap();
+            let report:Value=serde_json::from_slice(&std::fs::read(dir.join("report.json")).unwrap()).unwrap();
+            let raw=if name=="stress"{report["peak_vm_Pa"].as_f64().unwrap()/1e6}else{report["peak_C"].as_f64().unwrap()};
+            eprintln!("{} surface {} raw {}",name,field.fact.high,raw);
+            assert!(vol.label(View{mode:Mode::Critical,..View::default()},&field.fact.unit).contains(&format!("{raw:.6}")));
+            for command in keys.chars(){
+                let mut view=View::default();
+                assert!(view.change(&command.to_string(),&field));
+                let (low,high)=if view.mode==Mode::Smooth{(field.fact.low,field.fact.high)}else{vol.range(view.mode)};
+                let pic=Picture::Surface{at:0.,view,size:[801,512],look:STILLNESS,low,high,less:1.};
+                let (m,shot,_,_)=pic.scene(&field).unwrap();
+                let (_,_,rgba)=pic.draw(&field).unwrap();
+                let hits=rgba.chunks_exact(4).filter(|px|px[3]>0).count();
+                assert!(hits>0,"{name} {command}");
+                eprintln!("{name} {command} · {} triangles · {hits} pixels",m.triangles());
+                let path=dir.join(format!("{name}_{command}.png"));
+                let _=std::fs::remove_file(&path);
+                crate::capture::write(&path,1,|_|pic.draw(&field)).unwrap();
+                if command=='0'{
+                    let (i,_)=rgba.chunks_exact(4).enumerate().find(|(_,p)|p[3]==255).unwrap();
+                    let point=[(i%801) as f32+0.5,(i/801) as f32+0.5];
+                    let (_,_,v)=m.pick(shot,point,&|_|false,[0.;4]).unwrap();
+                    assert!((0.0..=1.0).contains(&v));
+                    let mut times=Vec::new();
+                    for i in 0..31{
+                        let mut shot=shot;
+                        shot.eye.turn+=i as f32*0.04;
+                        let start=Instant::now();
+                        std::hint::black_box(m.draw(&|_|false,shot));
+                        times.push(start.elapsed().as_secs_f64()*1000.);
+                    }
+                    times.sort_by(f64::total_cmp);
+                    eprintln!("{name} cached draw + readback median {:.2} ms, p95 {:.2} ms (31)",times[15],times[29]);
+                    let path=dir.join(format!("{name}.mp4"));
+                    let _=std::fs::remove_file(&path);
+                    crate::capture::write(&path,30,|i|{
+                        let mut shot=shot;
+                        shot.eye.turn+=i as f32*0.08;
+                        Some((801,512,m.draw(&|_|false,shot)))
+                    }).unwrap();
+                }
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "Provide OV_DEMO_DIR from scripts/viewer_demo.py"]
+    fn render_viewer_demo() {
+        let dir = std::path::PathBuf::from(std::env::var_os("OV_DEMO_DIR").unwrap());
+        let out = dir.join("renders");
+        std::fs::create_dir_all(&out).unwrap();
+        // 2x2 box-filter downsample from 2x supersampled 4x MSAA GPU output -> 16x effective AA.
+        let downsample2x = |w2: u32, h2: u32, src: &[u8]| -> (u32, u32, Vec<u8>) {
+            let (w, h) = (w2 / 2, h2 / 2);
+            let mut dst = vec![0u8; (w * h * 4) as usize];
+            for y in 0..h {
+                for x in 0..w {
+                    let mut acc = [0.0f32; 4];
+                    for dy in 0..2 {
+                        for dx in 0..2 {
+                            let idx = (((y * 2 + dy) * w2 + (x * 2 + dx)) * 4) as usize;
+                            let a = src[idx + 3] as f32 / 255.0;
+                            for c in 0..3 {
+                                let s = src[idx + c] as f32 / 255.0;
+                                acc[c] += (if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }) * a;
+                            }
+                            acc[3] += a;
+                        }
+                    }
+                    let o = ((y * w + x) * 4) as usize;
+                    let a = (acc[3] * 0.25).clamp(0.0, 1.0);
+                    if a > 1e-6 {
+                        for c in 0..3 {
+                            let lin = (acc[c] / acc[3]).clamp(0.0, 1.0);
+                            let srgb = if lin <= 0.0031308 { 12.92 * lin } else { 1.055 * lin.powf(1.0 / 2.4) - 0.055 };
+                            dst[o + c] = (srgb * 255.0).round().clamp(0.0, 255.0) as u8;
+                        }
+                        dst[o + 3] = (a * 255.0).round().clamp(0.0, 255.0) as u8;
+                    }
+                }
+            }
+            (w, h, dst)
+        };
+        let save_png = |name: &str, w: u32, h: u32, rgba: Vec<u8>| {
+            let p = out.join(name);
+            let _ = std::fs::remove_file(&p);
+            crate::capture::write(&p, 1, |_| Some((w, h, rgba.clone()))).unwrap();
+        };
+        let save_ssaa = |name: &str, w2: u32, h2: u32, rgba2: Vec<u8>| {
+            let (w, h, rgba) = downsample2x(w2, h2, &rgba2);
+            save_png(name, w, h, rgba);
+        };
+
+        // 1. CAD and CAM progressive build steps (6 steps each + 2.05x zoomed close-up + front section)
+        for kind in ["cad", "cam"] {
+            let hist = dir.join("history").join(kind);
+            for step in 1..=6 {
+                let bytes = std::fs::read(hist.join(format!("{step:04}.glb"))).unwrap();
+                let model = crate::model::read(&bytes).unwrap();
+                let eye = Eye { turn: 0.72, tilt: 0.48, zoom: 1.08 };
+                let shot = Shot { eye, look: model.look(Way::Together, &[], eye, [1600., 1040.]), stands: &[], width: 1600, height: 1040, wire: false, at: 0., follow: false, lit: &[], xray: false, dense: 1. };
+                save_ssaa(&format!("{kind}_{step}.png"), 1600, 1040, model.draw(&|_| false, shot));
+                if step == 6 {
+                    let small_shot = Shot { eye, look: model.look(Way::Together, &[], eye, [640., 416.]), stands: &[], width: 640, height: 416, wire: false, at: 0., follow: false, lit: &[], xray: false, dense: 1. };
+                    save_ssaa(&format!("{kind}_small.png"), 640, 416, model.draw(&|_| false, small_shot));
+                    let zoom_eye = Eye { turn: 0.65, tilt: 0.36, zoom: 2.05 };
+                    let zoom_shot = Shot { eye: zoom_eye, look: model.look(Way::Together, &[], zoom_eye, [1920., 1248.]), stands: &[], width: 1920, height: 1248, wire: false, at: 0., follow: false, lit: &[], xray: false, dense: 1. };
+                    save_ssaa(&format!("{kind}_zoom.png"), 1920, 1248, model.draw(&|_| false, zoom_shot));
+                    // Half-section cut through CAD/CAM (clip front half z > 0 so cut faces face the camera)
+                    let cut_eye = Eye { turn: 0.42, tilt: 0.42, zoom: 1.25 };
+                    let cut_shot = Shot { eye: cut_eye, look: model.look(Way::Together, &[], cut_eye, [1600., 1040.]), stands: &[], width: 1600, height: 1040, wire: false, at: 0., follow: false, lit: &[], xray: false, dense: 1. };
+                    let plane = [0., 0., 1., 0.];
+                    save_ssaa(&format!("{kind}_section.png"), 1600, 1040, model.section(&|_| false, cut_shot, plane));
+                }
+            }
+        }
+
+        // 2. Parallel Stress & Temperature streams (6 replay frames + steady-state full-spectrum 2.25x & 4x smooth zooms)
+        for (name, short, modes) in [
+            ("stress", "stress", "0ecpxzi"),
+            ("temperature", "temp", "0ecvxi"),
+        ] {
+            let field = Field::read(std::fs::read(dir.join(format!("simulation_{name}.glb"))).unwrap()).unwrap();
+            let vol = field.volume.as_ref().unwrap();
+            let n = field.fact.times.len();
+            let (low0, high0) = (field.fact.low, field.fact.high);
+            // Steady-state full nodal range for vivid, high-contrast zoomed smooth close-ups.
+            let (steady_lo, steady_hi) = vol.range(Mode::Iso);
+            for k in 0..n {
+                let t = if n > 1 { k as f32 / (n - 1) as f32 } else { 0. };
+                let pic = Picture::Surface { view: View::default(), at: t, size: [1600, 1040], look: STILLNESS, low: low0, high: high0, less: 1. };
+                let (w, h, rgba) = pic.draw(&field).unwrap();
+                save_ssaa(&format!("{short}_f{}.png", k + 1), w, h, rgba);
+            }
+            let small_pic = Picture::Surface { view: View::default(), at: 1., size: [640, 416], look: STILLNESS, low: low0, high: high0, less: 1. };
+            let (sw, sh, srgba) = small_pic.draw(&field).unwrap();
+            save_ssaa(&format!("{short}_small.png"), sw, sh, srgba);
+
+            for cmd in modes.chars() {
+                let mut view = View::default();
+                assert!(view.change(&cmd.to_string(), &field));
+                let (lo, hi) = if view.mode == Mode::Smooth { (steady_lo, steady_hi) } else { vol.range(view.mode) };
+                let pic = Picture::Surface { view, at: 1., size: [1920, 1248], look: STILLNESS, low: lo, high: hi, less: 1. };
+                let (w, h, rgba) = pic.draw(&field).unwrap();
+                save_ssaa(&format!("{short}_mode_{cmd}.png"), w, h, rgba);
+                if cmd == '0' {
+                    for (tag, z) in [("zoom_smooth", 2.25f32), ("zoom_4x", 4.0f32)] {
+                        let close = Eye { turn: 0.0, tilt: 0.0, zoom: z };
+                        let zpic = Picture::Surface { view, at: 1., size: [1920, 1248], look: close, low: steady_lo, high: steady_hi, less: 1. };
+                        let (zw, zh, zrgba) = zpic.draw(&field).unwrap();
+                        save_ssaa(&format!("{short}_{tag}.png"), zw, zh, zrgba);
+                    }
+                }
+                if cmd == 'e' {
+                    let close = Eye { turn: 0.0, tilt: 0.0, zoom: 2.25 };
+                    let zpic = Picture::Surface { view, at: 1., size: [1920, 1248], look: close, low: lo, high: hi, less: 1. };
+                    let (zw, zh, zrgba) = zpic.draw(&field).unwrap();
+                    save_ssaa(&format!("{short}_zoom_closeup.png"), zw, zh, zrgba);
+                }
+            }
+        }
+        eprintln!("render_viewer_demo: rendered all 2x SSAA + 4x MSAA CAD, CAM, replay, and zoomed PNGs to {}", out.display());
+    }
 
     #[test]
     fn scales_start_where_they_mean_something() {
@@ -711,6 +1038,13 @@ mod tests {
         assert_eq!(field.at(0.9, scale(0.0, 4.0), 1.0).unwrap().parts.len(), 2);
         file.truncate(file.len() - 4);
         assert!(Field::read(file).is_none());
+    }
+
+    #[test]
+    fn a_surface_that_turns_over_faces_the_other_way() {
+        let flat = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]];
+        assert_eq!(facing(&flat, &[0, 1, 2]), vec![[0.0, 0.0, 1.0]; 3]);
+        assert_eq!(facing(&flat.map(|p| [-p[0], p[1], p[2]]), &[0, 1, 2]), vec![[0.0, 0.0, -1.0]; 3]);
     }
 
     /// A quarter of a second after the first moment, at 2 m/s, everything is half a metre further.
@@ -769,6 +1103,12 @@ mod tests {
             assert_eq!((width, height), (1280, 720));
             assert!(pixels.chunks_exact(4).any(|p| p[2] > 128), "empty frame {i}");
         }
+    }
+
+    #[test]
+    fn a_planned_step_that_is_done_has_passed() {
+        let run: Run = serde_json::from_str(r#"{"id":"a","steps":[{"id":"a","kind":"simulate","status":"done"},{"id":"b","kind":"simulate","status":"pending"},{"id":"c","kind":"simulate","status":"failed"}]}"#).unwrap();
+        assert_eq!(simulations(&run).iter().map(|w| w.status.as_str()).collect::<Vec<_>>(), ["passed", "waiting", "failed"]);
     }
 
     #[test]

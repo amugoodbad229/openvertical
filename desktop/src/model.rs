@@ -1,7 +1,6 @@
 //! Reads a GLB and draws it to pixels.
 //!
-//! shortcut: drawn on the processor, which keeps up with CAD parts of a few hundred thousand triangles. Move the
-//! drawing to a GPU pass if models beyond about a million triangles become common.
+//! Hardware rasterization for opaque geometry. The software path retains layered transparency.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -36,6 +35,9 @@ fn unit_of(a: V3) -> V3 {
 pub struct Part {
     pub name: String,
     pub color: V3,
+    // glTF factors and baked ambient occlusion at each textured corner.
+    finish:[f32;2],
+    occlusion:Vec<f32>,
     clear: bool,
     /// What it moves with, in a file with a motion. Its points are then measured from there.
     node: Option<usize>,
@@ -47,8 +49,14 @@ pub struct Part {
     uvs: Vec<[f32; 2]>,
     /// Which of the model's units it belongs to.
     unit: usize,
+    /// Still being made while the motion runs: from each moment on, how many of its corners are there.
+    grows: Option<(Vec<f32>, Vec<u32>)>,
 }
 impl Part {
+    /// How many corners there are at a moment.
+    fn made(&self, at: f32) -> usize {
+        self.grows.as_ref().map_or(self.points.len(), |(times, counts)| times.partition_point(|t| *t <= at + 1e-6).checked_sub(1).map_or(0, |i| (counts[i] as usize).min(self.points.len()) / 3 * 3))
+    }
     /// Where the motion was meant to be, beside where it went.
     pub fn reference(&self) -> bool {
         self.node.is_some() && self.name.starts_with("Reference ")
@@ -59,7 +67,52 @@ impl Part {
 pub struct Signal {
     pub name: String,
     pub limit: String,
+    pub unit: String,
+    /// The stream it is one value of.
+    pub of: String,
+    pub times: Vec<f32>,
     pub values: Vec<Option<f32>>,
+}
+/// The pictures of one camera, by their moments.
+pub struct Shots {
+    pub name: String,
+    pub times: Vec<f32>,
+    pub files: Vec<String>,
+}
+/// Lines of text, each with its moment and how serious it is.
+pub struct Log {
+    pub name: String,
+    pub times: Vec<f32>,
+    pub levels: Vec<String>,
+    pub texts: Vec<String>,
+}
+/// What a recording tells besides its shapes and values.
+#[derive(Default)]
+pub struct Film {
+    pub images: Vec<Shots>,
+    pub logs: Vec<Log>,
+    pub facts: Vec<(String, Value)>,
+    pub hidden: Vec<String>,
+    pub missing: Vec<String>,
+    /// Counted in steps instead of seconds: how many to a second, and the first.
+    pub steps: Option<(f32, f32)>,
+}
+impl Film {
+    fn of(told: &Value) -> Film {
+        let list = |v: &Value| -> Vec<Value> { v.as_array().cloned().unwrap_or_default() };
+        let words = |v: &Value| -> Vec<String> { list(v).iter().map(|v| v.as_str().unwrap_or_default().to_owned()).collect() };
+        let name = |v: &Value| v["name"].as_str().unwrap_or("Stream").to_owned();
+        Film {
+            images: list(&told["images"]).iter().map(|v| Shots { name: name(v), times: numbers(&v["times"]), files: words(&v["files"]) }).filter(|s| s.times.len() == s.files.len()).collect(),
+            logs: list(&told["logs"]).iter().map(|v| Log { name: name(v), times: numbers(&v["times"]), levels: words(&v["levels"]), texts: words(&v["texts"]) }).filter(|l| l.times.len() == l.texts.len() && l.times.len() == l.levels.len()).collect(),
+            facts: told["facts"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.clone())).collect(),
+            hidden: words(&told["hidden"]), missing: words(&told["missing"]),
+            steps: told["steps"]["rate"].as_f64().map(|rate| (rate as f32, told["steps"]["first"].as_f64().unwrap_or(0.0) as f32)),
+        }
+    }
+}
+fn numbers(value: &Value) -> Vec<f32> {
+    value.as_array().into_iter().flatten().filter_map(|v| v.as_f64().map(|v| v as f32)).collect()
 }
 struct Track {
     node: usize,
@@ -79,8 +132,8 @@ struct Rest {
 }
 pub struct Motion {
     pub length: f32,
-    pub times: Vec<f32>,
     pub signals: Vec<Signal>,
+    pub film: Film,
     tracks: Vec<Track>,
     rest: Vec<Rest>,
     /// Every node after the one it hangs on.
@@ -190,28 +243,37 @@ impl Stand {
 pub struct Look {
     pub center: V3,
     pub reach: f32,
+    /// How much of the width something else covers at the right.
+    pub aside: [f32; 2],
 }
 impl Look {
     pub fn towards(self, to: Look, k: f32) -> Look {
-        Look { center: add(mul(self.center, 1.0 - k), mul(to.center, k)), reach: self.reach + (to.reach - self.reach) * k }
+        Look { center: add(mul(self.center, 1.0 - k), mul(to.center, k)), reach: self.reach + (to.reach - self.reach) * k, aside: to.aside }
     }
     fn scale(self, zoom: f32, [w, h]: [f32; 2]) -> f32 {
-        w.min(h) * 0.46 * zoom / self.reach
+        (w * (1.0 - self.aside[0] - self.aside[1])).min(h) * 0.46 * zoom / self.reach
     }
     /// Where a point of the model is on a picture of this size.
     pub fn spot(self, eye: Eye, size: [f32; 2], p: V3) -> [f32; 2] {
         let ([x, y], k) = (eye.flat(sub(p, self.center)), self.scale(eye.zoom, size));
-        [size[0] / 2.0 + x * k, size[1] / 2.0 - y * k]
+        [size[0] * (1.0 + self.aside[0] - self.aside[1]) / 2.0 + x * k, size[1] / 2.0 - y * k]
     }
 }
 
+#[path="render.rs"]
+mod render;
 pub struct Model {
+    id: u64,
     pub parts: Vec<Part>,
     pub motion: Option<Motion>,
     /// What comes apart. A model that moves stays in one piece.
     pub units: Vec<Unit>,
     center: V3,
+    /// From the middle to a corner of the box around it.
+    half: V3,
     radius: f32,
+    /// Its first node turns it from the axes that it was recorded in.
+    upright: bool,
 }
 
 /// Column-major 4x4, as glTF stores it.
@@ -286,6 +348,13 @@ fn index(value: &Value) -> Option<usize> {
     value.as_u64().map(|v| v as usize)
 }
 
+/// The table of a part that is made along the way.
+fn growing(told: &Value) -> Option<(Vec<f32>, Vec<u32>)> {
+    let at: Vec<f32> = told["at"].as_array()?.iter().map(|v| v.as_f64().map(|v| v as f32)).collect::<Option<_>>()?;
+    let count: Vec<u32> = told["count"].as_array()?.iter().map(|v| v.as_u64().and_then(|v| v.try_into().ok())).collect::<Option<_>>()?;
+    (at.len() == count.len() && at.is_sorted()).then_some((at, count))
+}
+
 impl Reader<'_> {
     /// Calls `each` with the bytes of every element. Out-of-range data ends the read instead of panicking.
     fn elements(&self, accessor: usize, size: usize, mut each: impl FnMut(&[u8])) -> Option<()> {
@@ -302,7 +371,10 @@ impl Reader<'_> {
 
     /// The picture on a material, read once however many parts wear it.
     fn skin(&self, material: &Value) -> Option<Arc<Skin>> {
-        let texture = index(&material["pbrMetallicRoughness"]["baseColorTexture"]["index"])?;
+        self.texture(&material["pbrMetallicRoughness"]["baseColorTexture"])
+    }
+    fn texture(&self, slot:&Value)->Option<Arc<Skin>>{
+        let texture=index(&slot["index"])?;
         let source = index(&self.doc["textures"][texture]["source"])?;
         self.skins.borrow_mut().entry(source).or_insert_with(|| {
             let view = &self.doc["bufferViews"][index(&self.doc["images"][source]["bufferView"])?];
@@ -368,13 +440,17 @@ impl Reader<'_> {
             return None;
         }
         let number = |v: &Value| v.as_f64().map(|v| v as f32);
-        let times: Vec<f32> = film["extras"]["times"].as_array().into_iter().flatten().filter_map(number).collect();
+        let shared = numbers(&film["extras"]["times"]);
         let signals = film["extras"]["signals"].as_array().into_iter().flatten().filter_map(|signal| {
             let values: Vec<Option<f32>> = signal["values"].as_array()?.iter().map(number).collect();
-            let told = values.len() == times.len() && times.len() > 1 && values.iter().any(Option::is_some);
-            told.then(|| Signal { name: signal["name"].as_str().unwrap_or("Signal").to_owned(), limit: signal["limit"].as_str().unwrap_or_default().to_owned(), values })
+            let words = |key: &str| signal[key].as_str().unwrap_or_default().to_owned();
+            let times = if signal["times"].is_array() { numbers(&signal["times"]) } else { shared.clone() };
+            let name = signal["name"].as_str().unwrap_or("Signal").to_owned();
+            let unit = signal["unit"].as_str().or_else(|| name.strip_suffix(')')?.rsplit_once('(').map(|(_, unit)| unit)).unwrap_or_default().to_owned();
+            let told = values.len() == times.len() && !times.is_empty() && values.iter().any(Option::is_some);
+            told.then(|| Signal { name, limit: words("limit"), unit, of: words("of"), times, values })
         }).collect();
-        Some(Motion { length, times, signals, tracks, rest, order: Vec::new() })
+        Some(Motion { length, signals, film: Film::of(&film["extras"]), tracks, rest, order: Vec::new() })
     }
 
     /// Whether it carries electronic parts.
@@ -412,18 +488,27 @@ impl Reader<'_> {
                     found.units.push(Unit { key: key.to_owned(), label: told("value").unwrap_or(key).to_owned(), same, min: [f32::MAX; 3], max: [f32::MIN; 3] });
                     found.units.len() - 1
                 });
-                let mut part = Part { name: own.to_owned(), color, clear: material["alphaMode"] == "BLEND", node: moving.then_some(at), points: Vec::new(), normals: Vec::new(), skin, uvs: Vec::new(), unit };
+                let pbr=&material["pbrMetallicRoughness"];
+                let finish=[pbr["metallicFactor"].as_f64().unwrap_or(0.) as f32,pbr["roughnessFactor"].as_f64().unwrap_or(0.55) as f32].map(|x|x.clamp(0.,1.));
+                let ao=&material["occlusionTexture"];
+                let ao_tex=uvs.as_ref().filter(|_|ao["texCoord"].as_u64().unwrap_or(0)==0).and_then(|_|self.texture(ao));
+                let strength=ao["strength"].as_f64().unwrap_or(1.).clamp(0.,1.) as f32;
+                let mut part = Part { name: own.to_owned(), color, finish, occlusion:Vec::new(), clear: material["alphaMode"] == "BLEND", node: moving.then_some(at), points: Vec::new(), normals: Vec::new(), skin, uvs: Vec::new(), unit, grows: moving.then(|| growing(&node["extras"]["grows"])).flatten() };
                 for t in order.chunks_exact(3) {
                     let Some(corners) = t.iter().map(|i| points.get(*i as usize).map(|p| point(&m, *p))).collect::<Option<Vec<_>>>() else { continue };
                     let face = unit_of(cross(sub(corners[1], corners[0]), sub(corners[2], corners[0])));
                     for (i, corner) in t.iter().zip(corners) {
                         part.points.push(corner);
                         part.normals.push(normals.as_ref().map_or(face, |n| unit_of(direction(&m, n[*i as usize]))));
+                        if let (Some(s),Some(uv))=(&ao_tex,&uvs){
+                            let red=encode(s.at(0,uv[*i as usize])[0]) as f32/255.;
+                            part.occlusion.push(1.+strength*(red-1.));
+                        }
                         if part.skin.is_some() { part.uvs.extend(uvs.as_ref().map(|n| n[*i as usize])); }
                     }
                 }
                 // A solid exported face by face is still one part to the reader.
-                match found.parts.last_mut().filter(|p| p.name == part.name && p.color == part.color && p.node == part.node && p.unit == part.unit && p.skin.is_none() && part.skin.is_none()) {
+                match found.parts.last_mut().filter(|p| p.name == part.name && p.color == part.color && p.finish==part.finish && p.clear==part.clear && p.occlusion.is_empty() && part.occlusion.is_empty() && p.node == part.node && p.unit == part.unit && p.skin.is_none() && part.skin.is_none()) {
                     Some(last) => {
                         last.points.append(&mut part.points);
                         last.normals.append(&mut part.normals);
@@ -439,6 +524,15 @@ impl Reader<'_> {
             }
         }
     }
+}
+
+/// What the view has to hold. Where something moves, a floor or a table under it does not count for how near the view is.
+fn framed(boxes: &[(V3, V3)], moves: bool) -> (V3, V3) {
+    let sum = |some: &mut dyn Iterator<Item = &(V3, V3)>| some.copied().reduce(|(a, b), (c, d)| (std::array::from_fn(|i| a[i].min(c[i])), std::array::from_fn(|i| b[i].max(d[i]))));
+    let Some(all) = sum(&mut boxes.iter()) else { return ([-1.0; 3], [1.0; 3]) };
+    let whole = sub(all.1, all.0);
+    let floor = |(low, high): &(V3, V3)| { let a = sub(*high, *low); a[1] < 0.04 * a[0].max(a[2]) && a[0] * a[2] > 0.5 * whole[0] * whole[2] };
+    sum(&mut boxes.iter().filter(|b| !moves || !floor(b))).unwrap_or(all)
 }
 
 pub fn read(bytes: &[u8]) -> Result<Model, String> {
@@ -463,12 +557,15 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
     for root in reader.doc["scenes"][scene]["nodes"].as_array().into_iter().flatten().filter_map(index) {
         reader.walk(root, Above { place: &ONE, name: "Part", board: None, facts: &Value::Null, node: None }, 0, &mut found);
     }
+    let upright = found.motion.as_ref().and_then(|m| m.order.first()).is_some_and(|(top, _)| reader.doc["nodes"][*top]["name"] == "Scene");
     let Found { mut parts, motion, mut units } = found;
     parts.retain(|p| !p.points.is_empty());
-    if parts.is_empty() {
+    // A recording can be all values, pictures and words.
+    let told = motion.as_ref().is_some_and(|m| !m.signals.is_empty() || !m.film.images.is_empty() || !m.film.logs.is_empty());
+    if parts.is_empty() && !told {
         return Err("This model has no surfaces to show.".into());
     }
-    let (mut low, mut high) = ([f32::MAX; 3], [f32::MIN; 3]);
+    let mut boxes: Vec<(V3, V3)> = Vec::new();
     // The whole way of a moving part has to fit in the view: the corners of its box, at moments along the motion.
     let moments: Vec<Vec<M4>> = motion.as_ref().map_or(vec![Vec::new()], |m| (0..=24).map(|i| m.places(m.length * i as f32 / 24.0)).collect());
     for part in &parts {
@@ -478,6 +575,7 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
         }
         let own = &mut units[part.unit];
         for i in 0..3 { (own.min[i], own.max[i]) = (own.min[i].min(a[i]), own.max[i].max(b[i])); }
+        let (mut low, mut high) = ([f32::MAX; 3], [f32::MIN; 3]);
         for places in &moments {
             for corner in 0..8 {
                 let p = [0, 1, 2].map(|i| if corner >> i & 1 == 0 { a[i] } else { b[i] });
@@ -485,7 +583,9 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
                 for i in 0..3 { (low[i], high[i]) = (low[i].min(p[i]), high[i].max(p[i])); }
             }
         }
+        boxes.push((low, high));
     }
+    let (low, high) = framed(&boxes, motion.is_some());
     let size = sub(high, low);
     for u in units.iter_mut().filter(|u| u.same.is_empty()) {
         let mut size: Vec<String> = (0..3).map(|i| format!("{:.1e}", u.max[i] - u.min[i])).collect();
@@ -493,7 +593,7 @@ pub fn read(bytes: &[u8]) -> Result<Model, String> {
         u.same = format!("{} {}", unnumbered(&u.key), size.join(" "));
     }
     if motion.is_some() { units.clear(); }
-    Ok(Model { units, center: mul(add(low, high), 0.5), radius: (dot(size, size).sqrt() / 2.0).max(f32::MIN_POSITIVE), parts, motion })
+    Ok(Model { id: render::id(), units, center: mul(add(low, high), 0.5), half: mul(size, 0.5), radius: (dot(size, size).sqrt() / 2.0).max(f32::MIN_POSITIVE), parts, motion, upright })
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -543,9 +643,21 @@ pub struct Shot<'a> {
     pub at: f32,
     /// Keep the motion centered.
     pub follow: bool,
+    /// Names of the parts with a contour.
+    pub lit: &'a [String],
+    /// Everything around them is glass.
+    pub xray: bool,
+    /// How many pixels of the picture make one of the screen.
+    pub dense: f32,
 }
+impl Shot<'_> {
+    fn shines(&self, name: &str) -> bool { self.lit.iter().any(|n| n == name) }
+    fn glazes(&self, part: &Part) -> bool { self.xray && !self.lit.is_empty() && !part.reference() && !self.shines(&part.name) }
+}
+const CONTOUR: V3 = [1.0, 0.14413, 0.66539];
 
 struct Corner {
+    section:f32,
     x: f32,
     y: f32,
     z: f32,
@@ -557,21 +669,23 @@ struct Corner {
 impl Model {
     /// All of it, seen by `eye` on a picture of this size. In one piece it can be turned without leaving the picture.
     pub fn look(&self, way: Way, poses: &[Pose], eye: Eye, [w, h]: [f32; 2]) -> Look {
-        if way == Way::Together || self.units.is_empty() {
-            return Look { center: self.center, reach: self.radius };
+        let whole = way == Way::Together || self.units.is_empty();
+        if whole && self.motion.is_none() {
+            return Look { center: self.center, reach: self.radius, aside: [0.0; 2] };
         }
-        let (mut low, mut high) = ([f32::MAX; 3], [f32::MIN; 3]);
+        // What moves is looked at from where it starts, so it may fill the picture.
+        let (mut low, mut high) = if whole { (sub(self.center, self.half), add(self.center, self.half)) } else { ([f32::MAX; 3], [f32::MIN; 3]) };
         for (a, b) in self.units.iter().zip(poses).map(|(u, p)| u.placed(p)) {
             for i in 0..3 { (low[i], high[i]) = (low[i].min(a[i]), high[i].max(b[i])); }
         }
-        if way == Way::Flat { // room for the names and the switch
+        if way == Way::Flat && !whole { // room for the names and the switch
             let deep = high[2] - low[2];
             (low[2], high[2]) = (low[2] - deep * 0.08, high[2] + deep * 0.14);
         }
         let (center, half) = (mul(add(low, high), 0.5), mul(sub(high, low), 0.5));
         let [right, up, _] = eye.axes();
         let far = |axis: V3| (0..3).map(|i| (axis[i] * half[i]).abs()).sum::<f32>();
-        Look { center, reach: (w.min(h) * 0.46 * (far(right) / (w * 0.44)).max(far(up) / (h * 0.44))).max(f32::MIN_POSITIVE) }
+        Look { center, reach: (w.min(h) * 0.46 * (far(right) / (w * 0.44)).max(far(up) / (h * 0.44))).max(f32::MIN_POSITIVE), aside: [0.0; 2] }
     }
 
     pub fn triangles(&self) -> usize {
@@ -584,19 +698,32 @@ impl Model {
         for p in rest { for i in 0..3 { (low[i], high[i]) = (low[i].min(p[i]), high[i].max(p[i])); } }
         let size = sub(high, low);
         let part = Part {
-            name: String::new(), color: [1.0; 3], clear: false, node: None, unit: 0, skin: Some(Arc::new(Skin::new(256, ramp.len() / 1024, ramp))),
+            name: String::new(), grows: None, finish:[0.,0.55], occlusion:Vec::new(), color: [1.0; 3], clear: false, node: None, unit: 0, skin: Some(Arc::new(Skin::new(256, ramp.len() / 1024, ramp))),
             points: order.iter().map(|i| points[*i as usize]).collect(), normals: order.iter().map(|i| normals[*i as usize]).collect(), uvs: order.iter().map(|i| uvs[*i as usize]).collect(),
         };
-        (!part.points.is_empty()).then(|| Model { parts: vec![part], motion: None, units: Vec::new(), center: mul(add(low, high), 0.5), radius: (dot(size, size).sqrt() / 2.0).max(f32::MIN_POSITIVE) })
+        (!part.points.is_empty()).then(|| Model { id: render::id(), parts: vec![part], motion: None, units: Vec::new(), center: mul(add(low, high), 0.5), half: mul(size, 0.5), radius: (dot(size, size).sqrt() / 2.0).max(f32::MIN_POSITIVE), upright: false })
     }
 
     #[cfg(test)]
     pub fn first_corner(&self) -> (V3, [f32; 2]) { (self.parts[0].points[0], self.parts[0].uvs[0]) }
 
+    pub fn is_clear(&self, part: usize) -> bool {
+        self.parts.get(part).is_some_and(|p| p.clear)
+    }
+
     /// The same with a plain grey body in it.
     pub fn around(mut self, points: &[V3], normals: &[V3], order: &[u32]) -> Model {
         self.parts.push(Part {
-            name: String::new(), color: [0.27, 0.3, 0.34], clear: false, node: None, unit: 0, skin: None, uvs: Vec::new(),
+            name: String::new(), grows: None, finish:[0.,0.55], occlusion:Vec::new(), color: [0.27, 0.3, 0.34], clear: false, node: None, unit: 0, skin: None, uvs: Vec::new(),
+            points: order.iter().map(|i| points[*i as usize]).collect(), normals: order.iter().map(|i| normals[*i as usize]).collect(),
+        });
+        self
+    }
+
+    /// Translucent reference shell around an interior view (critical cells, isosurface, vectors).
+    pub fn ghost(mut self, points: &[V3], normals: &[V3], order: &[u32]) -> Model {
+        self.parts.push(Part {
+            name: String::new(), grows: None, finish:[0.,0.7], occlusion:Vec::new(), color: [0.38, 0.42, 0.48], clear: true, node: None, unit: 0, skin: None, uvs: Vec::new(),
             points: order.iter().map(|i| points[*i as usize]).collect(), normals: order.iter().map(|i| normals[*i as usize]).collect(),
         });
         self
@@ -609,38 +736,102 @@ impl Model {
         (!spots.is_empty()).then(|| mul(spots.iter().fold([0.0; 3], |a, b| add(a, *b)), 1.0 / spots.len() as f32))
     }
 
+    /// Frontmost displayed hit with barycentrically interpolated field coordinate.
+    pub fn pick(&self, shot:Shot,xy:[f32;2],hidden:&dyn Fn(usize)->bool,plane:[f32;4])->Option<(V3,usize,f32)> {
+        let places=self.motion.as_ref().map(|m|m.places(shot.at)).unwrap_or_default();
+        let mut look=shot.look;
+        if shot.follow {look.center=self.heart(&places).unwrap_or(look.center)}
+        let stood:Vec<M4>=self.units.iter().zip(shot.stands).map(|(u,s)|s.place(u.middle())).collect();
+        let back=shot.eye.axes()[2];
+        let mut best=None;
+        let mut depth=f32::MIN;
+        for (i,part) in self.parts.iter().enumerate().filter(|(i,_)|!hidden(*i)){
+            let place=part.node.map(|n|&places[n]).or_else(||stood.get(part.unit)).unwrap_or(&ONE);
+            for (j,t) in part.points[..part.made(shot.at)].chunks_exact(3).enumerate(){
+                let p=[0,1,2].map(|n|point(place,t[n]));
+                let [a,b,c]=p.map(|v|look.spot(shot.eye,[shot.width as f32,shot.height as f32],v));
+                let det=|a:[f32;2],b:[f32;2],c:[f32;2]|(a[0]-c[0])*(b[1]-c[1])-(a[1]-c[1])*(b[0]-c[0]);
+                let area=det(a,b,c);
+                if area.abs()<1e-10 {continue}
+                let weights=[det(b,c,xy)/area,det(c,a,xy)/area,det(a,b,xy)/area];
+                if weights.iter().any(|&x|x<0.){continue}
+                let hit=std::array::from_fn(|k|(0..3).map(|n|p[n][k]*weights[n]).sum());
+                let d=dot(hit,back);
+                if d>depth && dot(hit,[plane[0],plane[1],plane[2]])+plane[3]<=0.{
+                    let value=(0..3).map(|n|part.uvs.get(j*3+n).map_or(0.,|uv|uv[0])*weights[n]).sum();
+                    depth=d;best=Some((hit,i,value));
+                }
+            }
+        }
+        best
+    }
+    /// The middle and the size of a part that stands still, in metres with z up.
+    pub fn built(&self, name: &str) -> Option<[V3; 2]> {
+        if self.motion.is_some() { return None; }
+        let (low, high) = self.parts.iter().filter(|p| p.name == name).flat_map(|p| &p.points).fold(([f32::MAX; 3], [f32::MIN; 3]), |(a, b), p| (std::array::from_fn(|i| a[i].min(p[i])), std::array::from_fn(|i| b[i].max(p[i]))));
+        let [x, y, z] = std::array::from_fn(|i| (low[i] + high[i]) / 2.0);
+        (low[0] <= high[0]).then(|| [[x, -z, y], [high[0] - low[0], high[2] - low[2], high[1] - low[1]]])
+    }
+    /// Where a part is at a moment, how it is turned and how large it is, in the axes that its file was written in: metres and degrees.
+    pub fn stands(&self, name: &str, at: f32) -> Option<[V3; 3]> {
+        let motion = self.motion.as_ref()?;
+        let own: Vec<&Part> = self.parts.iter().filter(|p| p.name == name).collect();
+        let places = motion.places(at);
+        let (first, top) = (places[own.first()?.node?], motion.order.first()?.0);
+        // A recording stands on a node that turns it upright; any other file is Y-up, which CAD calls Z.
+        let back = if self.upright { let m = places[top]; [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]].map(unit_of) } else { [[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]] };
+        let told = |v: V3| back.map(|axis| dot(axis, v));
+        let across = [0, 4, 8].map(|i| [first[i], first[i + 1], first[i + 2]]);
+        let [x, y, z] = across.map(|v| told(unit_of(v)));
+        let turn = if x[2].abs() < 0.999_999 { [y[2].atan2(z[2]), (-x[2]).clamp(-1.0, 1.0).asin(), x[1].atan2(x[0])] } else { [0.0, (-x[2]).clamp(-1.0, 1.0).asin(), (-y[0]).atan2(y[1])] };
+        let (low, high) = own.iter().flat_map(|p| &p.points).fold(([f32::MAX; 3], [f32::MIN; 3]), |(a, b), p| (std::array::from_fn(|i| a[i].min(p[i])), std::array::from_fn(|i| b[i].max(p[i]))));
+        Some([told([first[12], first[13], first[14]]), turn.map(f32::to_degrees), std::array::from_fn(|i| (high[i] - low[i]) * dot(across[i], across[i]).sqrt())])
+    }
     /// Straight-alpha RGBA, `width` by `height`.
     pub fn draw(&self, hidden: &dyn Fn(usize) -> bool, shot: Shot) -> Vec<u8> {
-        let Shot { eye, look, stands, width, height, wire, at, follow } = shot;
+        self.section(hidden,shot,[0.;4])
+    }
+    pub fn section(&self, hidden: &dyn Fn(usize) -> bool, shot: Shot, plane:[f32;4]) -> Vec<u8> {
+        let Shot { eye, look, stands, width, height, wire, at, follow, .. } = shot;
         let places = self.motion.as_ref().map(|m| m.places(at)).unwrap_or_default();
         let center = if follow { self.heart(&places).unwrap_or(look.center) } else { look.center };
+        // What is left of the width has its middle further left.
+        let center = add(center, mul(eye.axes()[0], (look.aside[1] - look.aside[0]) * width as f32 / 2.0 / look.scale(eye.zoom, [width as f32, height as f32])));
         let stood: Vec<M4> = self.units.iter().zip(stands).map(|(u, s)| s.place(u.middle())).collect();
+        if let Some(pixels) = render::draw(self, shot, &places, &stood, center, plane, hidden) {
+            return pixels;
+        }
         let [right, up, back] = eye.axes();
         let scale = look.scale(eye.zoom, [width as f32, height as f32]);
         let (mx, my) = (width as f32 / 2.0, height as f32 / 2.0);
         let key = unit_of(add(add(mul(right, -0.45), mul(up, 0.75)), mul(back, 0.8)));
         let fill = unit_of(add(add(mul(right, 0.9), mul(up, -0.1)), mul(back, 0.45)));
         let half = unit_of(add(key, back));
-        let mut shown: Vec<(&Part, bool, Vec<Corner>)> = self.parts.iter().enumerate().filter(|(i, _)| !hidden(*i)).map(|(_, part)| {
+        let mut shown: Vec<(&Part, V3, Vec<Corner>)> = self.parts.iter().enumerate().filter(|(i, _)| !hidden(*i)).map(|(_, part)| {
             let place = part.node.map(|n| &places[n]).or_else(|| stood.get(part.unit));
-            let corners = part.points.iter().zip(&part.normals).enumerate().map(|(i, (p, n))| {
+            // shortcut: without a graphics card a picked part is tinted, with no line around it and no glass; draw both here once somebody works that way.
+            let tint = if shot.shines(&part.name) { add(mul(part.color, 0.4), mul(CONTOUR, 0.6)) } else { part.color };
+            let corners = part.points[..part.made(at)].iter().zip(&part.normals).enumerate().map(|(i, (p, n))| {
                 let d = sub(place.map_or(*p, |m| point(m, *p)), center);
                 let n = &place.map_or(*n, |m| direction(m, *n));
-                // Both sides are lit: exported faces are not always wound the same way.
-                let n = if dot(*n, back) < 0.0 { mul(*n, -1.0) } else { *n };
+                // Both sides are lit; opaque interior faces step down slightly for depth separation.
+                let front = dot(*n, back) >= 0.0;
+                let n = if front { *n } else { mul(*n, -1.0) };
+                let side = if front || part.clear { 1.0 } else { 0.58 };
                 Corner {
+                    section: dot([plane[0],plane[1],plane[2]],add(d,center))+plane[3],
                     x: mx + dot(d, right) * scale,
                     y: my - dot(d, up) * scale,
-                    // A ghost in the same place as the real part stays behind it instead of flickering through.
-                    z: dot(d, back) - if part.clear { self.radius * 0.004 } else { 0.0 },
-                    light: 0.16 + 0.78 * dot(n, key).max(0.0) + 0.22 * dot(n, fill).max(0.0),
-                    shine: 0.22 * dot(n, half).max(0.0).powi(36),
+                    // A reference ghost in the same place as the real part stays behind it instead of flickering through.
+                    z: dot(d, back) - if part.clear && part.reference() { self.radius * 0.004 } else { 0.0 },
+                    light: (0.28 + 0.62 * dot(n, key).max(0.0) + 0.24 * dot(n, fill).max(0.0)) * side,
+                    shine: 0.22 * dot(n, half).max(0.0).powi(36) * side,
                     uv: part.uvs.get(i).copied().unwrap_or_default(),
                 }
             }).collect();
-            (part, part.clear, corners)
+            (part, tint, corners)
         }).collect();
-        shown.sort_by_key(|(_, clear, _)| *clear);
+        shown.sort_by_key(|(part, ..)| part.clear);
 
         let mut out = vec![0u8; width * height * 4];
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).min(8);
@@ -651,14 +842,14 @@ impl Model {
                 scope.spawn(move || {
                     let (top, count) = (band * rows, pixels.len() / width / 4);
                     let mut depth = vec![f32::MIN; width * count];
-                    let paint = |clear: bool, pixels: &mut [u8], depth: &mut [f32]| for (part, _, corners) in shown.iter().filter(|(_, c, _)| *c == clear) {
+                    let paint = |clear: bool, pixels: &mut [u8], depth: &mut [f32]| for (part, tint, corners) in shown.iter().filter(|(p, ..)| p.clear == clear) {
                         for t in corners.chunks_exact(3) {
-                            triangle(t, part, wire, top, count, width, pixels, depth);
+                            triangle(t, part, *tint, wire, top, count, width, pixels, depth);
                         }
                     };
                     paint(false, pixels, &mut depth);
                     // What you can see through is one layer over the rest, however many surfaces it has.
-                    if shown.last().is_some_and(|(_, clear, _)| *clear) {
+                    if shown.last().is_some_and(|(p, ..)| p.clear) {
                         let mut over = vec![0u8; pixels.len()];
                         paint(true, &mut over, &mut depth);
                         for (under, over) in pixels.chunks_exact_mut(4).zip(over.chunks_exact(4)).filter(|(_, o)| o[3] > 0) {
@@ -678,7 +869,7 @@ impl Model {
 const CLEAR: u32 = 90;
 
 #[allow(clippy::too_many_arguments)]
-fn triangle(t: &[Corner], part: &Part, wire: bool, top: usize, count: usize, width: usize, pixels: &mut [u8], depth: &mut [f32]) {
+fn triangle(t: &[Corner], part: &Part, tint: V3, wire: bool, top: usize, count: usize, width: usize, pixels: &mut [u8], depth: &mut [f32]) {
     let [a, b, c] = [&t[0], &t[1], &t[2]];
     let area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
     if area == 0.0 || !area.is_finite() {
@@ -696,7 +887,7 @@ fn triangle(t: &[Corner], part: &Part, wire: bool, top: usize, count: usize, wid
             let u = ((b.x - px) * (c.y - py) - (c.x - px) * (b.y - py)) / area;
             let v = ((c.x - px) * (a.y - py) - (a.x - px) * (c.y - py)) / area;
             let w = 1.0 - u - v;
-            if u < 0.0 || v < 0.0 || w < 0.0 {
+            if u < 0.0 || v < 0.0 || w < 0.0 || a.section*u+b.section*v+c.section*w>0. {
                 continue;
             }
             // Distance to the nearest edge in pixels: a barycentric weight times its height.
@@ -714,7 +905,7 @@ fn triangle(t: &[Corner], part: &Part, wire: bool, top: usize, count: usize, wid
             let pixel = &mut pixels[at * 4..at * 4 + 4];
             let under = skin.map_or([1.0; 3], |(s, level)| s.at(level, [0, 1].map(|i| u * a.uv[i] + v * b.uv[i] + w * c.uv[i])));
             for i in 0..3 {
-                pixel[i] = encode(part.color[i] * under[i] * light + shine);
+                pixel[i] = encode(tint[i] * under[i] * light + shine);
             }
             pixel[3] = 255;
         }
@@ -725,7 +916,7 @@ fn triangle(t: &[Corner], part: &Part, wire: bool, top: usize, count: usize, wid
 mod tests {
     use super::*;
 
-    const FRONT: Shot = Shot { eye: Eye { turn: 0.0, tilt: 0.0, zoom: 1.0 }, look: Look { center: [0.0; 3], reach: 1.0 }, stands: &[], width: 64, height: 64, wire: false, at: 0.0, follow: false };
+    const FRONT: Shot = Shot { eye: Eye { turn: 0.0, tilt: 0.0, zoom: 1.0 }, look: Look { center: [0.0; 3], reach: 1.0, aside: [0.0; 2] }, stands: &[], width: 64, height: 64, wire: false, at: 0.0, follow: false, lit: &[], xray: false, dense: 1.0 };
 
     /// One triangle facing +Z under a node that moves and doubles it.
     fn glb(extra: &str) -> Vec<u8> {
@@ -768,6 +959,64 @@ mod tests {
     }
 
     #[test]
+    fn a_part_is_there_once_it_is_made_and_the_chosen_one_stands_out() {
+        let way = r#","animations":[{"channels":[{"sampler":0,"target":{"node":0,"path":"translation"}}],"samplers":[{"input":2,"output":3}]}]"#;
+        let m = read(&film(r#","extras":{"grows":{"at":[1.0],"count":[3]}}"#, way)).unwrap();
+        let picked = ["plate".to_owned()];
+        let shot = Shot { look: m.look(Way::Together, &[], FRONT.eye, [64.0; 2]), follow: true, ..FRONT };
+        let seen = |shot: Shot| m.draw(&|_| false, shot).chunks_exact(4).filter(|p| p[3] > 0).count();
+        assert_eq!((m.parts[0].made(0.5), m.parts[0].made(1.0)), (0, 3));
+        assert!(seen(shot) == 0 && seen(Shot { at: 1.5, ..shot }) > 0);
+        let color = |lit| m.draw(&|_| false, Shot { at: 1.5, lit, ..shot }).chunks_exact(4).find(|p| p[3] == 255).map(|p| [p[0], p[1]]).unwrap();
+        let ([red, _], [r, g]) = (color(&[]), color(&picked));
+        assert!(r > g && r > red, "{red} {r} {g}");
+    }
+
+    /// Pictures of a film: OV_FILM=print.glb OV_TIMES=0,5.5,12 [OV_LIT="Outer wall"] [OV_EYE=turn,tilt,zoom] [OV_HIDE=a,b], next to the file.
+    #[test]
+    #[ignore = "Provide OV_FILM"]
+    fn film_frames() {
+        let told = |name: &str| std::env::var(name).unwrap_or_default();
+        let list = |name: &str| told(name).split(',').filter(|v| !v.is_empty()).map(str::to_owned).collect::<Vec<_>>();
+        let (file, lit, hide) = (std::path::PathBuf::from(told("OV_FILM")), list("OV_LIT"), list("OV_HIDE"));
+        let begun = std::time::Instant::now();
+        let m = read(&std::fs::read(&file).unwrap()).unwrap();
+        println!("read in {:.2?}, {} triangles in {} parts", begun.elapsed(), m.triangles(), m.parts.len());
+        let mut eye = Eye::default();
+        if let [turn, tilt, zoom] = list("OV_EYE").iter().map(|v| v.parse().unwrap()).collect::<Vec<f32>>()[..] { eye = Eye { turn, tilt, zoom }; }
+        for at in list("OV_TIMES") {
+            let shot = Shot { eye, look: m.look(Way::Together, &[], eye, [1600.0, 1000.0]), width: 1600, height: 1000, at: at.parse().unwrap(), lit: &lit, ..FRONT };
+            let hidden = |i: usize| hide.contains(&m.parts[i].name);
+            m.draw(&hidden, shot);
+            let begun = std::time::Instant::now();
+            let mut rgba = m.draw(&hidden, shot);
+            println!("{at} s drawn in {:.2?}", begun.elapsed());
+            for p in rgba.chunks_exact_mut(4) { let k = u32::from(p[3]); for (c, ground) in p.iter_mut().zip([23u32, 24, 27]) { *c = ((u32::from(*c) * k + ground * (255 - k)) / 255) as u8; } p[3] = 255; }
+            let out = file.with_extension(format!("{at}.png"));
+            let _ = std::fs::remove_file(&out);
+            crate::capture::write(&out, 1, |_| Some((1600, 1000, rgba.clone()))).unwrap();
+        }
+    }
+
+    #[test]
+    fn picking_and_sections_share_the_camera(){
+        let m=read(&glb("")).unwrap();
+        let shot=Shot{look:m.look(Way::Together,&[],FRONT.eye,[64.;2]),..FRONT};
+        let hit=[10.7,0.3,0.];
+        let xy=shot.look.spot(shot.eye,[64.;2],hit);
+        let (p,i,_)=m.pick(shot,xy,&|_|false,[0.;4]).unwrap();
+        assert_eq!(i,0);
+        assert!(dot(sub(p,hit),sub(p,hit))<1e-9);
+        assert!(m.pick(shot,xy,&|_|true,[0.;4]).is_none());
+        let plane=[1.,0.,0.,-10.5];
+        assert!(m.pick(shot,xy,&|_|false,plane).is_none());
+        let pixels=m.section(&|_|false,shot,plane);
+        let n=pixels.chunks_exact(4).filter(|p|p[3]>0).count();
+        assert!((350..450).contains(&n),"section covers {n} pixels");
+        assert_eq!(pixels,m.section(&|_|false,shot,plane));
+    }
+
+    #[test]
     fn it_draws_what_faces_the_viewer_and_hides_on_request() {
         let model = read(&glb("")).unwrap();
         let look = model.look(Way::Together, &[], FRONT.eye, [64.0; 2]);
@@ -793,6 +1042,21 @@ mod tests {
         let front = Shot { look: model.look(Way::Together, &[], FRONT.eye, [64.0; 2]), ..FRONT };
         assert_ne!(model.draw(&|_| false, front), model.draw(&|_| false, Shot { at: 2.0, ..front }));
         assert_eq!(model.draw(&|_| false, Shot { follow: true, ..front }), model.draw(&|_| false, Shot { follow: true, at: 2.0, ..front }));
+    }
+
+    #[test]
+    fn a_recording_tells_each_stream_at_its_own_moments() {
+        let more = MOVES.replace(r#""extras":{"#, r#""extras":{"images":[{"name":"camera","times":[0,1],"files":["a.jpg","b.jpg"]},{"name":"cut","times":[0],"files":[]}],
+            "logs":[{"name":"events","times":[1],"levels":["WARN"],"texts":["Slip"]}],"facts":{"mass_g":48},"steps":{"name":"step","rate":10,"first":5},"#)
+            .replace(r#"{"name":"Cut short""#, r#"{"name":"torque/1","of":"torque","unit":"Nm","times":[0,1,2],"values":[1,2,3]},{"name":"Cut short""#);
+        let model = read(&film("", &more)).unwrap();
+        let motion = model.motion.as_ref().unwrap();
+        assert_eq!(motion.signals.iter().map(|s| (s.unit.as_str(), s.times.len())).collect::<Vec<_>>(), [("mm", 2), ("Nm", 3)]);
+        assert_eq!((motion.film.images.len(), motion.film.logs[0].texts[0].as_str(), motion.film.steps, motion.film.facts.len()), (1, "Slip", Some((10.0, 5.0)), 1));
+        // Y-up in the file, Z-up as told: the leg along Y is the height.
+        let [spot, turn, size] = model.stands("plate", 1.0).unwrap();
+        assert_eq!((spot, size), ([12.0, 0.0, 0.0], [2.0, 2.0, 0.0]));
+        assert!((turn[0].abs() - 90.0).abs() < 1e-3 && turn[1].abs() < 1e-3 && turn[2].abs() < 1e-3, "{turn:?}");
     }
 
     #[test]
@@ -837,5 +1101,22 @@ mod tests {
         }
         assert!(read(b"not a model").is_err());
         assert!(read(&glb(r#","children":[0]"#)).is_ok());
+    }
+
+    #[test]
+    fn translucent_ghost_renders_with_opaque_inside() {
+        let model = read(&glb("")).unwrap();
+        let pts = model.parts[0].points.clone();
+        let norms = model.parts[0].normals.clone();
+        // Put a larger translucent ghost behind/around the opaque triangle.
+        let ghost_pts: Vec<V3> = pts.iter().map(|p| [p[0] + 0.5, p[1], p[2] + 0.1]).collect();
+        let model = model.ghost(&ghost_pts, &norms, &[0, 1, 2]);
+        assert!(model.is_clear(1));
+        let look = model.look(Way::Together, &[], FRONT.eye, [64.0; 2]);
+        let px = model.draw(&|_| false, Shot { look, ..FRONT });
+        let translucent = px.chunks_exact(4).filter(|p| p[3] > 20 && p[3] < 200).count();
+        let opaque = px.chunks_exact(4).filter(|p| p[3] == 255).count();
+        assert!(translucent > 50, "expected translucent ghost pixels, got {translucent}");
+        assert!(opaque > 50, "expected opaque interior pixels, got {opaque}");
     }
 }

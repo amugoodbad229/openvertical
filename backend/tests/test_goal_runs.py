@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ write = lambda name, text: pathlib.Path(name).write_text(text)
 fixing = "came back to the" in prompt
 SCRIPT = """import json
 w = float(open('part.txt').read())
-json.dump([{'name': 'width', 'measured': w, 'limit': '<= 20', 'pass': w <= 20, 'fix': 'design'},
+json.dump([{'requirement': 'R1', 'name': 'width', 'measured': w, 'limit': '<= 20', 'pass': w <= 20, 'fix': 'design'},
            {'name': 'own quality', 'measured': 1, 'limit': '%s', 'pass': %s, 'fix': '%s'}], open('%s', 'w'))
 """
 if "can you" in prompt.split("</goal>")[0].splitlines()[-1]:
@@ -31,7 +32,7 @@ elif "Plan this goal." in prompt:
     questions = [{"text": "Which bolt?", "options": ["M5", "M6"]}, {"text": "How hot?"}] if "--unsure" in flags and "Answers to your" not in prompt else []
     old = json.loads(pathlib.Path("plan.json").read_text() if pathlib.Path("plan.json").exists() else "{}")
     assert not old.get("questions")
-    pathlib.Path("plan.json").write_text(json.dumps({**old, "title": "Spacer", "steps": [{"id": "s1"}], "concepts": concepts, "questions": questions}), encoding="utf-8-sig")
+    pathlib.Path("plan.json").write_text(json.dumps({**old, "title": "Spacer", **({"quick": True, "minutes": 60, "requirements": [{"id": "R1", "source": "assumed" if "--own-limit" in flags else "stated"}]} if "--quick" in flags else {}), "steps": [{"id": "s1"}], "concepts": concepts, "questions": questions}), encoding="utf-8-sig")
 elif "You are Learn" in prompt:
     write("beam.png", "x")
     write("lesson.md", "Stress is load over area. ![beam](beam.png) ![web](https://a.b/c.png)" + " again" * ("--resume" in flags))
@@ -53,6 +54,10 @@ elif "DESIGN turn" in prompt:
         write("design.py", "import json\\nopen('part.txt', 'w').write(str(json.load(open('params.json'))['width_mm']))\\n")
         write("params.json", json.dumps({"width_mm": 40, "colour": "red"})); write("part.txt", "40")
         write("search.json", json.dumps({"vary": {"width_mm": [30 if "--no-size-fits" in flags and not fixing else 5, 60]}, "aim": {"name": "Width", "want": "most"}}))
+elif "SIMULATION turn" in prompt and "--dawdles" in flags:
+    import time
+    write("simulate.py", SCRIPT % ("<= 2", True, "simulate", "simulation.json"))
+    time.sleep(60)
 elif "SIMULATION turn" in prompt and "--several" in flags:
     # heat and flow each wait until the other has started, so this passes only when they run at the same time
     meet = """import json, pathlib, sys, time
@@ -110,6 +115,15 @@ class GoalRunTests(unittest.TestCase):
             response = TestClient(app).post("/api/goal-runs", json={"goal": "A 10 mm spacer, width under 20 mm"})
         self.assertEqual(response.status_code, 202)
         return goal_runs.detail(response.json()["id"])
+
+    def test_run_computed_outside_the_service(self):
+        folder = goal_runs.OUTPUT / ("a" * 32)
+        folder.mkdir(parents=True)
+        state = folder / "state.json"
+        state.write_text(json.dumps({"id": folder.name, "goal": "g", "created_at": "2026", "status": "running", "outside": True}), encoding="utf-8")
+        self.assertEqual(goal_runs._all()[0]["status"], "running")
+        os.utime(state, (time.time() - 1000,) * 2)  # its script went silent
+        self.assertEqual((goal_runs._all()[0]["status"], goal_runs._all()[0]["error"]), ("error", "The calculation stopped."))
 
     def test_any_goal_runs_and_is_verified_by_rerunning_the_test(self):
         run = self.run_goal()
@@ -234,6 +248,31 @@ class GoalRunTests(unittest.TestCase):
                 goal_runs.resume(run["id"])
         self.assertEqual(goal_runs.detail(run["id"])["status"], "verified")
 
+    def test_a_quick_study_has_few_fixes_and_short_turns(self):
+        run = self.run_goal("--quick", "--never-fits")
+        self.assertEqual((run["status"], run["exhausted"], run["minutes"]), ("failed", True, goal_runs.MINUTES))
+        self.assertEqual(route(run), "design* simulate*! design* simulate! design* simulate!")
+        for flags, told, not_told in ((("--quick",), goal_runs.QUICK, goal_runs.PROPORTION), ((), goal_runs.PROPORTION, goal_runs.QUICK)):
+            run = self.run_goal("--infeasible", *flags)  # stops after the design turn, whose prompt opens with the rules
+            prompt = (goal_runs.OUTPUT / run["id"] / agents.PROMPT_FILE).read_text(encoding="utf-8")
+            self.assertEqual((told in prompt, not_told in prompt), (True, False))
+        with patch.object(goal_runs, "QUICK_MINUTES", 0.05):  # 3 s
+            begun = time.time()
+            run = self.run_goal("--quick", "--dawdles")
+        self.assertLess(time.time() - begun, 45)
+        self.assertEqual((run["status"], route(run)), ("verified", "design* simulate* verify* audit"))
+
+    def test_a_quick_study_reports_a_miss_of_its_own_limit_and_never_hides_it(self):
+        run = self.run_goal("--quick", "--own-limit", "--never-fits")
+        self.assertEqual((run["status"], route(run)), ("partial", "design* simulate* verify* audit"))
+        self.assertFalse(run["checks"][0]["pass"])
+        prompt = (goal_runs.OUTPUT / run["id"] / agents.PROMPT_FILE).read_text(encoding="utf-8")
+        self.assertIn('"measured": 99', prompt)  # the auditor sees it
+        self.assertEqual(self.run_goal("--quick", "--never-fits")["status"], "failed")  # a limit of the goal still counts
+        ok, own = {"requirements": [{"status": "verified"}]}, {"requirement": "R1, R2", "pass": False, "fix": "design"}
+        self.assertEqual([goal_runs.verdict([own], ok, a) for a in ({"R1", "R2"}, {"R1"}, set())], ["partial", "failed", "failed"])
+        self.assertTrue(goal_runs.send_back("verify", [own | {"fix": "simulate"}], assumed={"R1", "R2"}))  # a wrong simulation is always sent back
+
     def test_an_impossible_goal_stops_with_the_reason(self):
         run = self.run_goal("--infeasible")
         self.assertEqual((run["status"], run["infeasible"]), ("failed", "No spacer can be both."))
@@ -257,6 +296,27 @@ class GoalRunTests(unittest.TestCase):
         with patch.object(goal_runs, "agent_command", lambda agent, session=None, model=None, effort=None, modes=(): used.append(agent) or [sys.executable, str(self.fake)]):
             TestClient(app).post(f"/api/goal-runs/{run_id}/resume", json={"agent": "codex"})
         self.assertEqual((goal_runs.detail(run_id)["status"], set(used)), ("verified", {"codex"}))
+
+    def test_a_used_up_subscription_pauses_the_run_and_it_goes_on_by_itself(self):
+        events = [{"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": time.time() + 7200}},
+                  {"type": "result", "is_error": True, "api_error_status": 429, "result": "You've hit your 5-hour limit · resets 4am"}]
+        used_up = [sys.executable, "-c", "\n".join(f"print({json.dumps(e)!r})" for e in events)]
+        with patch.object(goal_runs, "agent_command", lambda *a, **k: used_up):
+            run_id, other = (goal_runs.start("spacer")["id"] for _ in range(2))
+        run = goal_runs.detail(run_id)
+        self.assertEqual(run["status"], "error")
+        self.assertAlmostEqual(run["resumes_at"], time.time() + 7260, delta=30)
+        self.assertRegex(run["error"], r"goes on by itself at (\d\d \w+, )?\d\d:\d\d")
+        goal_runs.stop(other)
+        with patch.object(goal_runs, "agent_command", lambda *a, **k: [sys.executable, str(self.fake)]):
+            goal_runs.wake()
+            self.assertEqual(goal_runs.detail(run_id)["status"], "error")  # too early
+            goal_runs.RUNS.clear()  # the service was restarted meanwhile
+            with patch.object(goal_runs.time, "time", lambda now=time.time(): now + 7300):
+                goal_runs.wake()
+        run = goal_runs.detail(run_id)
+        self.assertEqual((run["status"], run["error"], run["resumes_at"]), ("verified", None, None))
+        self.assertEqual(goal_runs.detail(other)["status"], "stopped")  # stopped by the engineer, so it stays so
 
     def test_every_agents_stream_is_understood(self):
         """One short turn from each: a command, an answer, and how it ends. Shapes copied from real output."""
@@ -306,6 +366,13 @@ class GoalRunTests(unittest.TestCase):
         limit = agents.Stream("agy")
         limit.read({"event": "result", "result": {"status": "ERROR", "error": "Quota reached. Resets in 87h."}})
         self.assertEqual((limit.result["error"], limit.result["signed_out"]), ("Quota reached. Resets in 87h.", False))
+        for command in ("uv run a.py", '"C:\\Apps\\pwsh.exe" -NoProfile -Command \'uv run a.py\'', '"C:\\Apps\\pwsh.exe" -Command "uv run a.py"', "/bin/bash -lc 'uv run a.py'", "bash -c 'uv run a.py'"):
+            told = list(agents.Stream("codex").read({"type": "item.completed", "item": {"type": "command_execution", "command": command}}))
+            self.assertEqual(told[0]["text"], "uv run a.py", command)
+        self.assertAlmostEqual(limit.result["resets"], time.time() + 87 * 3600, delta=30)
+        for text, hours in (("You've hit your usage limit. Try again in 2 days 3 hours 30 minutes.", 51.5), ("Quota reached. Resets in 1h30m.", 1.5)):
+            self.assertAlmostEqual(agents._limit(text, None)["resets"], time.time() + hours * 3600, delta=30)
+        self.assertEqual(agents._limit("429: too many requests, slow down", None), {"limit": False, "resets": None})
 
     def test_attached_files_reach_the_agent_and_stay_with_the_thread(self):
         client = TestClient(app)
@@ -510,6 +577,25 @@ class GoalRunTests(unittest.TestCase):
         self.assertIn("stage simulate: Stress.", now)
         self.assertIn("ended: verified", goal_runs._doing({"status": "verified"}))
 
+    def test_learn_answers_and_a_goal_starts_where_no_goal_is_open(self):
+        client, home, asked, turn = TestClient(app), goal_runs.HOME, [], goal_runs._turn
+        fake = lambda agent, session=None, model=None, effort=None, modes=(): [sys.executable, str(self.fake), *(["--resume"] if session else [])]
+        self.assertEqual(client.get(f"/api/goal-runs/{home}").json()["lessons"], [])
+        with patch.object(goal_runs, "agent_command", fake), patch.object(goal_runs.LEARN, "submit", lambda fn, *args: fn(*args)), \
+                patch.object(goal_runs, "_turn", lambda key, folder, worker, prompt, *rest: asked.append(prompt) or turn(key, folder, worker, prompt, *rest)):
+            self.assertEqual(client.post(f"/api/goal-runs/{home}/teach", json={"ask": "Where do they go?", "page": "cameras"}).status_code, 202)
+            run = client.post("/api/goal-runs", json={"goal": "Learn from these", "page": "cameras"}).json()["id"]
+            odd = client.post("/api/goal-runs", json={"goal": "spacer", "page": ["x"]}).json()["id"]
+        talk = client.get(f"/api/goal-runs/{home}").json()["lessons"]
+        self.assertEqual([(t["ask"], t["status"]) for t in talk], [("Where do they go?", "done")])
+        self.assertEqual(client.get(f"/api/goal-runs/{home}/files/lessons/beam.png").text, "x")
+        self.assertIn("They are on the Cameras page", asked[0])
+        self.assertNotIn(home, [r["id"] for r in client.get("/api/goal-runs").json()["runs"]])  # it is no goal
+        for path, body in ((f"{home}/stop", {}), (f"{home}/resume", {}), ("", {"goal": "wider", "parent": home})):
+            self.assertEqual(client.post(f"/api/goal-runs/{path}".rstrip("/"), json=body).status_code, 404, path)
+        self.assertIn("written on the Cameras page", goal_runs._full_goal(goal_runs._row(run)))
+        self.assertEqual(goal_runs._full_goal(goal_runs._row(odd)), "spacer")
+
     def test_a_skill_that_was_opened_is_on_record(self):
         path = "C:\\Users\\x\\.openvertical\\toolbox\\mechanics\\skills\\quick-fea\\SKILL.md"
         self.assertEqual(agents._tool_text({"description": "Look it up", "command": f"cat '{path}'"}), "Skill: quick-fea")
@@ -602,6 +688,22 @@ class GoalRunTests(unittest.TestCase):
         self.assertEqual(client.get(base + "part.txt").text, "10")
         self.assertEqual(client.get(base + "..%2F..%2Ffake.py").status_code, 404)
         self.assertEqual(client.get("/api/goal-runs/nope").status_code, 404)
+
+    def test_build_history_records_keyframes_without_colliding_with_prompt_history(self):
+        run = self.run_goal()
+        folder = goal_runs.folder_of(run["id"])
+        cad_hist = folder / "history" / "cad"
+        cad_hist.mkdir(parents=True)
+        (cad_hist / "0001.glb").write_bytes(b"glb1")
+        (cad_hist / "0002.glb").write_bytes(b"glb2")
+        (cad_hist / "index.json").write_text(json.dumps([
+            {"file": "history/cad/0001.glb", "label": "Stock billet", "at": 100},
+            {"file": "history/cad/0002.glb", "label": "Bore cut", "at": 200},
+        ]), encoding="utf-8")
+        info = goal_runs.detail(run["id"])
+        self.assertEqual(info["history"], [])
+        self.assertNotIn("history/cad/0001.glb", info["files"])
+        self.assertEqual([f["label"] for f in info["build_history"]["cad.glb"]], ["Stock billet", "Bore cut"])
 
 
 if __name__ == "__main__":

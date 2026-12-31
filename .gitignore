@@ -122,6 +122,10 @@ runs/panda_study/torque_trace.npz
 n8n/
 werk/
 
+# A repository of its own: https://github.com/amugoodbad229/sprue
+ovmake/
+sprue/
+
 # Rust build artifacts for native solvers and desktop app
 solvers/*/target/
 desktop/target/

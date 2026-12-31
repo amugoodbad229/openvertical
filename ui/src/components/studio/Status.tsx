@@ -22,6 +22,7 @@ const LOOKS: Record<string, Look> = {
   failed: { color: "var(--color-fail)", icon: X },
   error: { color: "var(--color-fail)", icon: CircleAlert },
   signed_out: { color: "var(--color-warn)", icon: KeyRound },
+  paused: { color: "var(--color-warn)", icon: Pause },
   answered: { color: "var(--color-copper)", icon: MessageCheck },
   stopped: { color: quiet, icon: Pause },
   queued: { color: quiet, icon: Clock },
@@ -36,7 +37,7 @@ export function Pill({ look: { color, icon: Mark }, children, time, title, compa
 /** Where a run stands, and since when it works on that. */
 export function RunStatus({ run }: { run: Run }) {
   const live = run.status === "running", now = useNow(live);
-  const look = (busy(run.status) && WORKING[run.stage as StageName]) || LOOKS[run.signed_out ? "signed_out" : run.status === "waiting" && run.asks ? "asks" : run.status] || LOOKS.queued;
+  const look = (busy(run.status) && WORKING[run.stage as StageName]) || LOOKS[run.signed_out ? "signed_out" : run.resumes_at ? "paused" : run.status === "waiting" && run.asks ? "asks" : run.status] || LOOKS.queued;
   return <Pill look={look} time={live ? lasted(run.stage_at, now) : ""}>{statusLabel(run)}</Pill>;
 }
 

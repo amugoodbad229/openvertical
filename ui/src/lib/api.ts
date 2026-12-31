@@ -69,6 +69,8 @@ export interface Run {
   by: By;
   fixes: number;
   signed_out?: boolean;
+  /** The subscription is used up: the run goes on by itself then (seconds since 1970). */
+  resumes_at?: number | null;
   exhausted?: boolean;
   infeasible?: string | null;
   answer?: string | null;
@@ -103,6 +105,7 @@ export interface Entry {
   by?: By;
 }
 export interface Evolved { name: string; what: string; source: string; target: string; error: string; control: string; passed: boolean; best: number | null; rounds: { n: number; why: string; error: string; control: string; passed: boolean; better: boolean; note: string }[] }
+export interface BuildFrame { file: string; label: string; at: number }
 export interface Detail extends Run {
   estimate: string;
   concepts: Concept[];
@@ -117,6 +120,8 @@ export interface Detail extends Run {
   files: string[];
   /** When each 3D file and board drawing was last written. */
   versions: Record<string, number>;
+  /** Recorded CAD/CAM/assembly build keyframes for real-time build replay. */
+  build_history?: Record<string, BuildFrame[]>;
   changed: string[];
   sweep: Record<string, unknown>[];
   /** What each script computes with, and which numbers of the design it reads. */
@@ -127,10 +132,11 @@ export interface Detail extends Run {
 }
 
 export const RUNS_URL = API_BASE + "/api/goal-runs";
+export const PRINTERS_URL = API_BASE + "/api/printers";
 export const fileUrl = (run: string, name: string) => `${RUNS_URL}/${run}/files/${name.split("/").map(encodeURIComponent).join("/")}`;
 
 /** "<= 1.5" -> [1.5]; "between 2 and 4" -> [2, 4]. Words such as "physical test" give no line. */
-export const limits = (text: string) => (/^\s*(<=|>=|<|>|≤|≥|between)/i.test(text) ? (text.match(/-?\d+(\.\d+)?(e-?\d+)?/gi) ?? []).map(Number) : []);
+export { limits } from "@/lib/recording";
 export const busy = (status: Status) => status === "queued" || status === "running";
 
 const TONE: Record<string, string> = {
@@ -141,7 +147,7 @@ const TONE: Record<string, string> = {
 export const tone = (status: string) => TONE[status] ?? "text-ink-3";
 const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export const DOING: Record<string, string> = { design: "Designing", simulate: "Simulating", verify: "Verifying", audit: "Auditing" };
-export const statusLabel = (run: Run) => (run.status === "waiting" ? (run.asks ? "Question" : "Approve") : run.status === "partial" ? "Partly verified" : run.signed_out ? "Signed out" : DOING[run.stage ?? ""] ?? upper(run.stage ?? run.status));
+export const statusLabel = (run: Run) => (run.status === "waiting" ? (run.asks ? "Question" : "Approve") : run.status === "partial" ? "Partly verified" : run.signed_out ? "Signed out" : run.resumes_at ? "Paused" : DOING[run.stage ?? ""] ?? upper(run.stage ?? run.status));
 
 export const checkState = (check: Check) => (check.pass === true ? "passed" : check.pass === null ? "needs_physical_test" : "failed");
 export function checkSummary({ checks, status }: Run): { text: string; status: string } {
@@ -192,29 +198,58 @@ export function useNow(on: boolean) {
   return now;
 }
 
-/** Poll a JSON endpoint; null until the first answer. */
-export function usePoll<T>(url: string | null, ms: number) {
+/** Poll a JSON endpoint; null until the first answer. When `watchRun` is set, WebSocket updates trigger an immediate refresh. */
+export function usePoll<T>(url: string | null, ms: number, watchRun?: string | null) {
   const [state, setState] = useState<{ url: string; data: T } | null>(null);
   const [offline, setOffline] = useState(false);
   useEffect(() => {
     if (!url) return;
-    let timer: number;
+    let timer: number | undefined;
+    let inflight = false;
+    let pending = false;
     const controller = new AbortController();
     const tick = async () => {
+      if (inflight) { pending = true; return; }
+      inflight = true;
+      if (timer !== undefined) { window.clearTimeout(timer); timer = undefined; }
       try {
         const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) throw new Error();
         setState({ url, data: (await response.json()) as T });
         setOffline(false);
       } catch {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) { inflight = false; return; }
         setOffline(true);
       }
-      timer = window.setTimeout(tick, ms);
+      inflight = false;
+      if (pending) {
+        pending = false;
+        void tick();
+      } else {
+        timer = window.setTimeout(() => void tick(), ms);
+      }
     };
     void tick();
-    return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [url, ms]);
+    let ws: WebSocket | null = null;
+    if (watchRun !== undefined && typeof WebSocket !== "undefined") {
+      try {
+        const base = API_BASE ? new URL(API_BASE) : new URL(window.location.href);
+        base.protocol = base.protocol === "https:" ? "wss:" : "ws:";
+        base.pathname = "/ws/stream";
+        base.search = "";
+        ws = new WebSocket(base.toString());
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(String(ev.data)) as { type?: string; run_id?: string };
+            if (msg.type === "goal_run_update" && (!watchRun || msg.run_id === watchRun)) {
+              void tick();
+            }
+          } catch { /* ignore non-JSON frames */ }
+        };
+      } catch { /* fallback to polling */ }
+    }
+    return () => { controller.abort(); if (timer !== undefined) window.clearTimeout(timer); ws?.close(); };
+  }, [url, ms, watchRun]);
   return [state && state.url === url ? state.data : null, offline] as const;
 }
 

@@ -86,7 +86,7 @@ export function Models({ worker }: { worker: Worker }) {
     <span ref={root} className="min-w-0" onKeyDown={(e) => { if (e.key === "Escape" && open) { e.preventDefault(); close(); } }}>
       <button type="button" aria-haspopup="dialog" aria-expanded={!!open} aria-label={`Model: ${by.label}${efforts.length ? `, reasoning ${name}` : ""}${on.includes("fast") ? ", fast" : ""}`} onClick={(e) => (open ? close() : setOpen(Math.max(e.currentTarget.getBoundingClientRect().top - 64, 240)))}
         className={"flex h-8 max-w-[min(18rem,100%)] items-center gap-1.5 rounded-full px-2.5 text-xs text-ink-2 hover:bg-surface-3 hover:text-ink " + (open ? "bg-surface-3" : "")}>
-        <Maker by={by} agent={agent} className="size-4" /><span className="truncate">{by.label}</span>
+        <Maker by={by} agent={agent} className="size-4" /><span className="truncate">{by.label.replace(/^Claude /, "")}</span>
         {!!efforts.length && <span className="shrink-0 text-ink-3">{name}</span>}
         {on.includes("fast") && <Bolt size={13} className="shrink-0 fill-current text-warn" />}</button>
       {!!open && <div role="dialog" aria-label="Model and reasoning" style={{ maxHeight: open }} className="ov-pop absolute flex flex-col bottom-12 -left-px z-20 w-[min(400px,80vw)] overflow-hidden rounded-2xl border border-line-strong bg-surface-1 shadow-[0_16px_40px_-12px_#000]">

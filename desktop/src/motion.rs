@@ -15,7 +15,7 @@ use crate::bots::{Acts, Mood, bot};
 use crate::chat::drop_here;
 use crate::look::*;
 use crate::ui::*;
-use crate::{App, dialogs, results, usage, viewer};
+use crate::{App, cameras, dialogs, results, usage, viewer};
 
 #[derive(Clone, Default, Deserialize)]
 #[serde(default)]
@@ -110,9 +110,11 @@ impl Room {
 
 pub fn enter(s: &mut App) {
     if s.usage.here { usage::leave(s); }
+    if s.cameras.here { cameras::leave(s); }
     s.motion.here = true;
     pick(s, String::new());
     ask(s);
+    s.look();
 }
 pub fn leave(s: &mut App) {
     s.motion = Room { beat: s.motion.beat + 1, ..Room::default() };
@@ -122,7 +124,7 @@ fn pick(s: &mut App, id: String) {
     (s.motion.chosen, s.motion.sure) = (id, false);
     s.motion.error.clear();
     s.results.leave();
-    sync(s);
+    results::sync(s); // and what Learn shows
 }
 fn ask(s: &mut App) {
     s.motion.beat += 1;
@@ -332,7 +334,7 @@ const RULES: [(&str, &str); 4] = [("Whole body in view", "Head to feet, with roo
     ("One take", "5 to 30 seconds. Start and end standing still."), ("Clear to see", "Even light, flat floor, fitted clothes, 30 fps or more.")];
 
 /// The drawings are shared with the browser version.
-fn sketch(s: &App, svg: &'static [u8], w: f32, h: f32) -> El {
+pub fn sketch(s: &App, svg: &'static [u8], w: f32, h: f32) -> El {
     let spot = el().size(w, h);
     match &s.results.cache { Some(cache) => spot.pixels_fit(cache.svg(svg, w, 2.0).pixels(), SurfaceFit::Fit), None => spot }
 }

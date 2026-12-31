@@ -4,6 +4,7 @@
 
 mod api;
 mod bots;
+mod cameras;
 mod canvas;
 mod chat;
 mod clikit;
@@ -12,8 +13,11 @@ mod flow;
 mod here;
 mod learn;
 mod look;
+mod capture;
 mod model;
 mod motion;
+mod prints;
+mod recording;
 mod picker;
 mod player;
 mod results;
@@ -33,7 +37,7 @@ use api::{By, Model, Run, Saved, Service, Stage};
 use here::{Agent, State};
 use look::*;
 use rune::{AppHandle, AppSpec, ClipboardContent, Cx, El, Image, ScrollSpec, TextEdit, TextStyle, col, el, icon, row, text, text_input};
-use rune_kit::ZoomPan;
+use rune_kit::{Placement, Popover, ZoomPan};
 use serde_json::{Value, json};
 use ui::*;
 
@@ -92,6 +96,8 @@ pub struct App {
     /// The open run. Empty: writing a new goal.
     selected: String,
     pub run: Option<Run>,
+    /// Learn's own talk, while no goal is on screen.
+    pub home: Run,
     pub agents: Vec<Agent>,
     /// What every agent offers, in the order it is listed: the short list first, then what a search also finds.
     pub models: Vec<Model>,
@@ -152,27 +158,33 @@ pub struct App {
     pub page: web::Page,
     pub motion: motion::Room,
     pub usage: usage::Room,
+    pub cameras: cameras::Room,
 }
 
 impl Default for App {
     fn default() -> Self {
         App {
-            handle: None, watch: Arc::default(), service: Arc::default(), trouble: None, runs: None, selected: String::new(), run: None, agents: here::agents(), models: Vec::new(), tools: api::Tool::all(), tool_pick: None, tool_slot: 0, tools_expanded: false, asked: HashSet::new(), update: None, updating: false, machine: here::machine_fast(), gpu_checked: false,
+            handle: None, watch: Arc::default(), service: Arc::default(), trouble: None, runs: None, selected: String::new(), run: None, home: Run { id: api::HOME.into(), status: "answered".into(), ..Run::default() }, agents: here::agents(), models: Vec::new(), tools: api::Tool::all(), tool_pick: None, tool_slot: 0, tools_expanded: false, asked: HashSet::new(), update: None, updating: false, machine: here::machine_fast(), gpu_checked: false,
             saved: Saved::load(), tab: Tab::default(), crew: None, sidebar: true, run_list: false, setup: false, entered: false, seen: false,
             search: TextEdit::default(), goal: TextEdit::default(), files: Vec::new(), next_file: 0, dropping: false, sending: false,
             notes: HashMap::new(), unfolded: HashSet::new(), picker: picker::Picker::default(), pending_link: None, dropped: HashSet::new(), picks: HashMap::new(), own: HashMap::new(), asked_at: 0, learning: false, told: None, question: TextEdit::default(), zoom: canvas::from_the_top(),
-            pane: [680.0, 520.0], stage: None, open: None, over: String::new(), results: results::Results::default(), page: web::Page::default(), motion: motion::Room::default(), usage: usage::Room::default(),
+            pane: [680.0, 520.0], stage: None, open: None, over: String::new(), results: results::Results::default(), page: web::Page::default(), motion: motion::Room::default(), usage: usage::Room::default(), cameras: cameras::Room::default(),
         }
     }
 }
 
 impl App {
+    /// What is written now starts a new goal.
     pub fn composing(&self) -> bool {
-        self.selected.is_empty()
+        self.selected.is_empty() || self.aside()
+    }
+    /// The page that is not about a goal, as the service calls it.
+    pub fn place(&self) -> &'static str {
+        if self.motion.here { "motion" } else if self.usage.here { "usage" } else if self.cameras.here { "cameras" } else { "" }
     }
     /// A page that is not about a goal is on screen.
     pub fn aside(&self) -> bool {
-        self.motion.here || self.usage.here
+        !self.place().is_empty()
     }
     pub fn usable(&self) -> Vec<&Agent> {
         self.agents.iter().filter(|a| a.ready()).collect()
@@ -299,6 +311,8 @@ impl App {
     pub fn show(&mut self, id: &str, tab: Option<Tab>) {
         if self.motion.here { motion::leave(self); }
         if self.usage.here { usage::leave(self); }
+        if self.cameras.here { cameras::leave(self); }
+        cameras::glance(self);
         if self.selected != id {
             self.stage = None;
             self.open = None;
@@ -322,8 +336,8 @@ impl App {
     }
 
     /// Tells the reader what is on screen now, and wakes it if that changed.
-    fn look(&self) {
-        let wanted = Wanted { run: self.selected.clone(), agents: self.asking() || self.run.as_ref().is_some_and(Run::signed_out) };
+    pub fn look(&self) {
+        let wanted = Wanted { run: if self.composing() { api::HOME.into() } else { self.selected.clone() }, agents: self.asking() || self.run.as_ref().is_some_and(Run::signed_out) };
         let mut held = self.watch.wanted.lock().unwrap();
         if *held != wanted {
             *held = wanted;
@@ -442,7 +456,7 @@ impl App {
         }
         let Some(files) = self.files.iter().map(|f| f.id.clone().ok().flatten()).collect::<Option<Vec<String>>>() else { return };
         let (agent, model) = self.worker();
-        let body = json!({ "goal": goal, "parent": latest.map(|r| r.id.clone()), "agent": agent, "model": model, "effort": self.effort(), "modes": self.modes(), "attachments": files });
+        let body = json!({ "goal": goal, "parent": latest.map(|r| r.id.clone()), "agent": agent, "model": model, "effort": self.effort(), "modes": self.modes(), "attachments": files, "page": self.place() });
         self.sending = true;
         self.notes.remove("goal");
         let service = self.service.clone();
@@ -462,32 +476,40 @@ impl App {
         });
     }
 
-    /// Asks about the open run. The model picked in the chat answers.
+    /// What Learn talks about: the open run, or anything while there is none.
+    pub fn pupil(&self) -> &Run {
+        self.run.as_ref().filter(|_| !self.composing()).unwrap_or(&self.home)
+    }
+    /// Asks Learn. The model picked in the chat answers.
     pub fn learn(&mut self, words: &str) {
-        let Some(run) = self.run.as_ref().filter(|r| !r.teaching() && !words.trim().is_empty()) else { return };
+        let run = self.pupil();
+        if run.teaching() || words.trim().is_empty() { return; }
         let (id, (agent, model)) = (run.id.clone(), self.worker());
-        self.tell(&id, "teach", json!({ "ask": words.trim(), "agent": agent, "model": model, "effort": self.effort(), "modes": self.modes() }));
+        self.tell(&id, "teach", json!({ "ask": words.trim(), "page": self.place(), "agent": agent, "model": model, "effort": self.effort(), "modes": self.modes() }));
         self.question = TextEdit::default();
     }
 
     fn arrived(&mut self, run: Run, tx: &mut rune::Tx) {
         // The reader may have been asked for another run while this answer was on its way.
-        if run.id != self.selected {
+        let home = run.id == api::HOME;
+        if !home && run.id != self.selected {
             return;
         }
         // The newest attempt is the one to see.
-        if self.run.as_ref().is_none_or(|old| old.id != run.id || old.attempts.len() != run.attempts.len()) {
+        if !home && self.run.as_ref().is_none_or(|old| old.id != run.id || old.attempts.len() != run.attempts.len()) {
             tx.scroll_to_x("history", f32::MAX);
         }
         // A new question goes to the top, and its answer grows below it.
-        if self.run.as_ref().is_some_and(|old| old.id == run.id && old.lessons.len() < run.lessons.len()) {
+        // What was said before the app started is not news: until then there is no thread.
+        let old = if home { Some(&self.home) } else { self.run.as_ref() }.filter(|old| old.id == run.id && old.thread == run.thread);
+        if old.is_some_and(|old| old.lessons.len() < run.lessons.len()) {
             tx.scroll_to_y("lessons", f32::MAX);
         }
         let answers = |r: &Run| r.lessons.iter().filter(|l| l.answer.is_some()).count();
-        if self.run.as_ref().is_some_and(|old| old.id == run.id && answers(old) < answers(&run)) {
+        if old.is_some_and(|old| answers(old) < answers(&run)) {
             self.told = Some(std::time::Instant::now());
         }
-        self.run = Some(run);
+        if home { self.home = run } else { self.run = Some(run) }
         self.look();
         results::sync(self);
     }
@@ -498,6 +520,7 @@ fn reader(handle: AppHandle<App>, watch: Arc<Watch>, service: Arc<Service>) {
     let tell = |trouble: Option<String>| handle.update_if(move |s, _| { let new = s.trouble != trouble; s.trouble = trouble; new });
     let (mut list, mut detail) = (Vec::new(), (String::new(), Vec::new()));
     let mut checked = false;
+    let mut active_busy = false;
     loop {
         let wanted = watch.wanted.lock().unwrap().clone();
         match api::get_bytes(&format!("{}/api/goal-runs", api::base())) {
@@ -516,7 +539,7 @@ fn reader(handle: AppHandle<App>, watch: Arc<Watch>, service: Arc<Service>) {
                 match service.ensure() {
                     Ok(()) => tell(None),
                     // The reason stays on screen. What was in the way may go away by itself, so this keeps trying.
-                    Err(e) => { tell(Some(e)); wait(&watch, &wanted, 5); }
+                    Err(e) => { tell(Some(e)); wait(&watch, &wanted, Duration::from_secs(5)); }
                 }
                 continue;
             }
@@ -531,12 +554,17 @@ fn reader(handle: AppHandle<App>, watch: Arc<Watch>, service: Arc<Service>) {
             && (detail.0 != wanted.run || detail.1 != body)
         {
             match api::parse::<Run>(&body) {
-                Ok(run) => handle.update(move |s, tx| s.arrived(run, tx)),
+                Ok(run) => {
+                    active_busy = run.busy();
+                    handle.update(move |s, tx| s.arrived(run, tx));
+                }
                 Err(e) => tell(Some(e)),
             }
             detail = (wanted.run.clone(), body);
+        } else if wanted.run.is_empty() {
+            active_busy = false;
         }
-        wait(&watch, &wanted, 2);
+        wait(&watch, &wanted, if active_busy { Duration::from_millis(250) } else { Duration::from_secs(2) });
     }
 }
 
@@ -594,10 +622,10 @@ fn fitter(handle: AppHandle<App>) {
 }
 
 /// Waits, but not when the window wants something else by now.
-fn wait(watch: &Watch, seen: &Wanted, seconds: u64) {
+fn wait(watch: &Watch, seen: &Wanted, span: Duration) {
     let held = watch.wanted.lock().unwrap();
     if *held == *seen {
-        drop(watch.changed.wait_timeout(held, Duration::from_secs(seconds)).unwrap());
+        drop(watch.changed.wait_timeout(held, span).unwrap());
     }
 }
 
@@ -615,6 +643,8 @@ fn sidebar(s: &App) -> El {
         .on_press(|s: &mut App, tx: &mut rune::Tx| { s.show("", None); s.run = None; tx.focus_when_shown("goal", false); });
     let moves = row().key("motion").w_full().h(34.0).px(10.0).gap(9.0).center_y().radius(8.0).label("Motion").fill(if s.motion.here { SURFACE_2 } else { SURFACE_0 }).hover_fill(SURFACE_2)
         .child(icon(&WALK, 15.0).color(INK)).child(text("Motion").font(TextStyle::new(13.0, 500.0)).color(INK)).on_press(motion::enter);
+    let eyes = row().key("cameras").w_full().h(34.0).px(10.0).gap(9.0).center_y().radius(8.0).label("Cameras").fill(if s.cameras.here { SURFACE_2 } else { SURFACE_0 }).hover_fill(SURFACE_2)
+        .child(icon(&CAMERA, 15.0).color(INK)).child(text("Cameras").font(TextStyle::new(13.0, 500.0)).color(INK)).on_press(cameras::enter);
     let find = row().w_full().h(32.0).px(10.0).gap(9.0).center_y().radius(8.0).child(icon(&SEARCH, 15.0).color(INK_3))
         .child(text_input(&s.search, TextStyle::new(13.0, 400.0)).key("search").label("Search goals").placeholder("Search", INK_3).color(INK).grow(1.0).min_w(0.0)
             .on_edit(|s: &mut App| &mut s.search));
@@ -662,7 +692,7 @@ fn sidebar(s: &App) -> El {
         row()
     };
     col().w(240.0).h_full().fill(SURFACE_0).border_sides([0.0, 1.0, 0.0, 0.0], LINE)
-        .child(col().w_full().px(8.0).py(8.0).gap(3.0).child(nav).child(moves).child(find))
+        .child(col().w_full().px(8.0).py(8.0).gap(3.0).child(nav).child(moves).child(eyes).child(find))
         .child(list)
         .child(row().w_full().h(52.0).pl(14.0).pr(8.0).center_y().border_sides([1.0, 0.0, 0.0, 0.0], LINE).child(bench.grow(1.0).min_w(0.0))
             .children(updates(s)).child(icon_button(&CHART, "Usage").fill(if s.usage.here { SURFACE_2 } else { SURFACE_0 }).on_press(usage::enter))
@@ -690,7 +720,7 @@ fn updates(s: &App) -> Option<El> {
     }
 }
 
-fn header(s: &App) -> El {
+fn header(s: &App, layer: &mut Vec<El>) -> El {
     let run = if s.composing() || s.aside() { None } else { s.run.as_ref() };
     let mut bar = row().w_full().h(48.0).px(12.0).gap(8.0).center_y().border_sides([0.0, 0.0, 1.0, 0.0], LINE)
         .child(icon_button(&PANEL, "Goal list").on_press(|s: &mut App| s.sidebar = !s.sidebar))
@@ -700,10 +730,12 @@ fn header(s: &App) -> El {
             bar = bar.child(mono(format!("${cost:.2}"), 12.0, INK_3).help("Estimated cost at API prices"));
         }
     }
-    let toggle = |which, words: &'static str, on: bool| row().key(words).h(28.0).px(8.0).gap(6.0).center_y().radius(8.0).label(words).hover_fill(SURFACE_2)
-        .child(icon(which, 14.0).color(if on { INK } else { INK_3 })).child(say(words, 12.0, if on { INK } else { INK_3 }));
-    if run.is_some() {
-        bar = bar.child(toggle(&HISTORY, "Runs", s.run_list && !s.learning).on_press(|s: &mut App| (s.run_list, s.learning) = (!s.run_list || s.learning, false)));
+    if let Some(run) = run {
+        let which = run.runs.iter().find(|r| r.id == run.id).map_or(1, |r| r.number);
+        let runs = row().h(28.0).px(8.0).gap(6.0).center_y().radius(8.0).label("Runs").fill(if s.run_list { SURFACE_2 } else { GROUND }).hover_fill(SURFACE_2).child(say(format!("Run {which} of {}", run.runs.len()), 12.0, INK_2)).child(icon(&CHEVRON, 13.0).color(INK_3)).on_press(|s: &mut App| s.run_list = !s.run_list);
+        let mut pop = Popover::new("runs").trigger(runs).open(s.run_list).label("Runs").placement(Placement::BottomEnd).padding(8.0).width(256.0).surface_fill(SURFACE_0).on_close(|s: &mut App| s.run_list = false);
+        if s.run_list { pop = pop.child(run_cards(s, run)); }
+        bar = bar.child(pop.build(kit(), layer));
     }
     bar
 }
@@ -727,8 +759,9 @@ fn new_goal(s: &App, layer: &mut Vec<El>) -> El {
             .child(row().w_full().pt(24.0).gap(8.0).center().child(mark).child(say(words, 12.0, INK_3).wrap())))
 }
 
-fn run_rail(s: &App, run: &Run) -> El {
-    let mut list = col().key("runs").w_full().grow(1.0).min_h(0.0).padding(8.0).gap(6.0).scroll(ScrollSpec { stick_bottom: false });
+/// Every run of the goal, the newest first.
+fn run_cards(s: &App, run: &Run) -> El {
+    let mut list = col().key("run-cards").w_full().max_h(460.0).gap(6.0).scroll(ScrollSpec { stick_bottom: false });
     for item in run.runs.iter().rev() {
         let on = item.id == run.id;
         let id = item.id.clone();
@@ -741,12 +774,9 @@ fn run_rail(s: &App, run: &Run) -> El {
             .border(1.0, if on { LINE_STRONG } else { LINE }).fill(if on { SURFACE_2 } else { GROUND }).hover_fill(SURFACE_2)
             .child(row().w_full().h(24.0).pr(4.0).justify_between().center_y().child(strong(item.called(), 12.0).truncate().shrink().min_w(0.0)).child(bots::bot(&format!("rail-{}", item.id), stage, mood, 24.0)))
             .child(bar).child(row().w_full().justify_between().center_y().child(run_status(item)).child(maker(s, &item.by, &item.agent, 14.0).help(item.by.label.clone())))
-            .on_press(move |s: &mut App| s.show(&id, None)));
+            .on_press(move |s: &mut App| { s.run_list = false; s.show(&id, None) }));
     }
-    col().w(224.0).h_full().border_sides([0.0, 0.0, 0.0, 1.0], LINE)
-        .child(row().w_full().h(40.0).px(12.0).center_y().justify_between().border_sides([0.0, 0.0, 1.0, 0.0], LINE)
-            .child(strong("Runs", 12.0)).child(say(run.runs.len().to_string(), 12.0, INK_4)))
-        .child(list)
+    list
 }
 
 fn view(s: &App, cx: &mut Cx<App>) -> El {
@@ -758,27 +788,27 @@ fn view(s: &App, cx: &mut Cx<App>) -> El {
     if let Some(wait) = starts.filter_map(|at| Some(flow::changes(now - seconds(&at)?))).min() { cx.wake_at_unix((now + wait) * 1000); }
     let mut layer = Vec::new();
     let mut main = row().key("main").w_full().grow(1.0).min_h(0.0);
+    let talk = (cx.window_width() * 0.17).clamp(248.0, 272.0);
+    let side = talk + if s.sidebar { 240.0 } else { 0.0 };
+    if s.aside() {
+        main = main.child(col().key("beside").w(talk).h_full().px(12.0).pb(12.0).justify_end().border_sides([0.0, 1.0, 0.0, 0.0], LINE).child(chat::composer(s, None, &mut layer)));
+    }
     if s.motion.here {
-        main = main.child(motion::page(s, cx, if s.sidebar { 240.0 } else { 0.0 }, &mut layer));
+        main = main.child(motion::page(s, cx, side, &mut layer).grow(1.0).min_w(0.0));
     } else if s.usage.here {
-        main = main.child(usage::page(s, cx, if s.sidebar { 240.0 } else { 0.0 }));
+        main = main.child(usage::page(s, cx, side).grow(1.0).min_w(0.0));
+    } else if s.cameras.here {
+        main = main.child(cameras::page(s, &mut layer).grow(1.0).min_w(0.0));
     } else if s.composing() {
         main = main.child(new_goal(s, &mut layer));
     } else if let Some(run) = &s.run {
-        let width = cx.window_width() - if s.sidebar { 240.0 } else { 0.0 };
-        let talk = (width * 0.3).clamp(340.0, 416.0);
-        // Learn floats as a chathead popover over the bottom-right corner, so the chat pane always stays visible.
-        main = main.child(chat::chat(s, run, &mut layer).w(talk));
-        main = main.child(results::stage(s, run, &mut layer).grow(1.0).min_w(0.0).h_full());
-        let rail = s.run_list && !s.learning;
-        if rail {
-            main = main.child(run_rail(s, run));
-        }
-        main = main.children(learn::panel(s, run, cx, if rail { 224.0 } else { 0.0 }));
+        main = main.child(chat::chat(s, run, &mut layer).w(talk)).child(results::stage(s, run, &mut layer).grow(1.0).min_w(0.0).h_full());
     } else {
         main = main.child(empty("Loading"));
     }
-    let mut page = col().grow(1.0).min_w(0.0).h_full().child(header(s));
+    // Learn floats over the bottom-right corner of every page.
+    main = main.children(learn::panel(s, s.pupil(), cx));
+    let mut page = col().grow(1.0).min_w(0.0).h_full().child(header(s, &mut layer));
     if let Some(trouble) = &s.trouble {
         page = page.child(row().key("trouble").w_full().px(16.0).py(8.0).fill(SURFACE_1).border_sides([0.0, 0.0, 1.0, 0.0], LINE).role("alert").child(say(trouble.clone(), 12.0, WARN).wrap()));
     }
@@ -791,8 +821,8 @@ fn view(s: &App, cx: &mut Cx<App>) -> El {
         layer.push(dialogs::bench(s));
     }
     // Files can be dropped anywhere while there is a message to add them to.
-    body = body.on_drop_files(|s: &mut App, paths, _| if s.motion.here { motion::add(s, paths) } else if !s.usage.here { s.attach_files(paths) }).on_drop_hover(|s: &mut App, over, _| s.dropping = over)
-        .accepts_drag(|s: &App, _| !s.asking() && if s.motion.here { s.motion.takes_films() } else { !s.usage.here && (s.composing() || s.run.is_some()) });
+    body = body.on_drop_files(|s: &mut App, paths, _| if s.motion.here { motion::add(s, paths) } else { s.attach_files(paths) }).on_drop_hover(|s: &mut App, over, _| s.dropping = over)
+        .accepts_drag(|s: &App, _| !s.asking() && if s.motion.here { s.motion.takes_films() } else { s.composing() || s.run.is_some() });
     rune_kit::root(body, layer)
 }
 
@@ -803,6 +833,7 @@ fn poll(s: &mut App, _: f64, tx: &mut rune::Tx) -> bool {
         tx.wake_after(Duration::from_millis(50));
     }
     let landed = s.results.landed();
+    for (list, row) in s.results.record.scroll.drain(..) { tx.scroll_into_view_in(list, row); }
     let Some(link) = s.pending_link.take() else { return landed };
     if let Err(e) = tx.open_url(&link) {
         s.trouble = Some(format!("The link could not be opened: {e}"));
@@ -834,6 +865,8 @@ fn scene(s: &mut App, tab: Tab) {
     viewer::picked(&mut s.results);
     s.results.cache.get_or_insert_with(|| rune::ImageCache::new(Arc::new(|| {}))); // pictures skip the setup
     results::sync(s);
+    prints::stand(s);
+    recording::stand(s);
     while s.results.pending() { std::thread::sleep(Duration::from_millis(5)); }
 }
 
@@ -901,6 +934,9 @@ fn main() {
             ("report", |s| scene(s, Tab::Report)),
             ("motions", |s| { scene(s, Tab::Workflow); motion::stand(s, false); }),
             ("motion", |s| { scene(s, Tab::Workflow); motion::stand(s, true); }),
+            ("cameras", |s| { scene(s, Tab::Workflow); s.cameras.here = true; cameras::stand(s); }),
+            ("learn-cameras", |s| { scene(s, Tab::Workflow); s.cameras.here = true; cameras::stand(s); s.home = api::get(&format!("/api/goal-runs/{}", api::HOME)).unwrap_or_default(); s.learning = true; results::sync(s); }),
+            ("live", |s| { cameras::stand(s); scene(s, Tab::Viewer); s.results.record.live = true; }),
             ("limits", |s| { scene(s, Tab::Workflow); usage::stand(s, usage::Tab::Limits); }),
             ("cost", |s| { scene(s, Tab::Workflow); usage::stand(s, usage::Tab::Cost); }),
             ("tokens", |s| { scene(s, Tab::Workflow); usage::stand(s, usage::Tab::Tokens); }),

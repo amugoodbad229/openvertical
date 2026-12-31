@@ -558,7 +558,7 @@ export function playBot(canvas: HTMLCanvasElement, size: number, ask: () => [Sta
 
 export const WINDOW = 368, HEAD = 46, AIR = 32; // floating Learn popover width, smaller smooth bot, and room around it
 /** The one you learn with. Asleep in the corner; asked, it hops up onto the floating hover chathead badge and puts its glasses on. */
-export function playLearn(canvas: HTMLCanvasElement, ask: () => { open: boolean; mood: Mood; low: number; right: number; popH?: number }) {
+export function playLearn(canvas: HTMLCanvasElement, ask: () => { open: boolean; mood: Mood; low: number; popH?: number }) {
   const start = performance.now() / 1000, FULL = 0.5, EDGE = 16;
   let { mood: now, low } = ask(), since = start - LONG, old = now, before = start - LONG, q = ask().open ? FULL : 0, over = q / FULL, last = start;
   return play(canvas, HEAD + 2 * AIR, HEAD + 2 * AIR, (c, t, still) => {
@@ -572,7 +572,7 @@ export function playLearn(canvas: HTMLCanvasElement, ask: () => { open: boolean;
     // On the way it leans and hops gracefully onto the floating chathead badge.
     const go = ease(over), high = canvas.parentElement?.clientHeight ?? 680, popH = min(want.popH ?? 460, max(240, high - 32)), spot = (corner: number, head: number) => corner * (1 - go) + head * go;
     p.lean += (want.open ? -8 : 8) * bump(over); p.tall += 0.14 * bump(over) - 0.12 * bump((over - 0.8) / 0.2);
-    canvas.style.transform = `translate(${-spot(want.right + EDGE, want.right + EDGE + WINDOW - 12 - HEAD)}px, ${-spot(low, EDGE + popH - 10 - HEAD) - 10 * bump(over)}px)`;
+    canvas.style.transform = `translate(${-spot(EDGE, EDGE + WINDOW - 12 - HEAD)}px, ${-spot(low, EDGE + popH - 10 - HEAD) - 10 * bump(over)}px)`;
     b.from = [AIR, AIR];
     body(b, CHALK, p, t); face(b, p, t); glasses(b, p, t, q / FULL); extras(b, LEARN, now, p, t, gone);
   });

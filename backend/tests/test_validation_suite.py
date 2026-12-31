@@ -93,6 +93,9 @@ class NumericalTests(unittest.TestCase):
         mesh = np.zeros((2, 3, 2))
         state = np.array([[1., .3, 0., .045, 0.], [1., 0., 0., .5, 0.]])
         diagnostics = review_airfoil_state(state, mesh, .3)
+        self.assertEqual(diagnostics, review_airfoil_state(state.reshape(1, 2, 5), mesh, .3))
+        with self.assertRaisesRegex(ValueError, "state does not match"):
+            review_airfoil_state(state.reshape(2, 1, 5), mesh, .3)
         self.assertAlmostEqual(diagnostics["min_temperature_relative"], 1.)
         self.assertEqual(diagnostics["peak_cell_ij"], [0, 1])
         self.assertEqual(diagnostics["cells_above_inlet_total"], 1)

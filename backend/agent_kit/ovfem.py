@@ -5,9 +5,9 @@
     hertz, shapes = ovfem.modes(K, M, 6, fixed=dofs)                        lowest natural frequencies, SI units
     factors, shapes = ovfem.buckling(K, K_G, 4, fixed=dofs)                 Euler / plate linear buckling load multipliers
     ovfem.von_mises(basis, u, young, poisson)                               element von Mises stress
-    T = ovfem.thermal(mesh, k=205.0, q=..., fixed=..., robin=...)           3D FEM heat conduction + convection
+    T, basis = ovfem.thermal(mesh, k=205.0, q=..., fixed_dofs=..., robin=...)
     T_hist = ovfem.thermal_transient(mesh, k, rho_cp, dt, steps, ...)       3D transient heat transfer (Backward Euler)
-    u, vm = ovfem.thermo_elastic(mesh, T, T_ref, E, nu, alpha, fixed=...)   coupled 3D thermal stress & expansion
+    u, vm, stress, basis = ovfem.thermo_elastic(mesh, T, T_ref, E, nu, alpha, fixed_dofs=...)
     T3d = ovfem.heat3d_gpu(k, rho_cp, q, kind, bc_val, t0, dx, dt, steps)   GPU 3D voxel thermal solver (millions of cells)
     ccx = ovfem.calculix(inp_text)                                          CalculiX 2.24 nonlinear plasticity, contact, NLGEOM
 
@@ -187,15 +187,21 @@ def solve(matrix, load, fixed=(), values=None, basis=None, gpu=True, tol=1e-9, r
     # Unknowns that come as whole points, three each, are solved point by point.
     whole = near is not None and basis.elem.dim == 3 and n % 3 == 0 and bool((free[1::3] == free[::3] + 1).all() and (free[2::3] == free[::3] + 2).all())
     want_gpu = (gpu == "force") or (bool(gpu) and n >= 8000 and not whole and _gpu_program() is not None)
+    if n == 0:
+        return (x, {"backend": "prescribed", "residual": 0.0}) if return_stats else x
+    if gpu == "force" and not _gpu_program():
+        raise RuntimeError("Native ovfem is unavailable. CPU fallback disabled.")
     solved = False
     if want_gpu and _gpu_program() is not None:
         try:
-            sol_g, gstats = solve_gpu_csr(a, b, tol=tol, max_iter=max(4000, n // 2))
+            sol_g, gstats = solve_gpu_csr(a, b, tol=tol, max_iter=max(12000, n // 2), max_outer=10)
             left_g = np.linalg.norm(b - a @ sol_g) / (np.linalg.norm(b) or 1.0)
-            if left_g < 1e-7:
+            if left_g <= tol and gstats.get("ok", False):
                 x[free] = sol_g
-                stats = gstats | {"backend": "gpu"}
+                stats = gstats | {"api": gstats.get("backend"), "backend": "gpu"}
                 solved = True
+            elif gpu == "force":
+                raise RuntimeError(f"GPU residual {left_g:.3g} failed tolerance {tol:.3g}. CPU fallback disabled.")
         except Exception:
             if gpu == "force":
                 raise
@@ -216,6 +222,7 @@ def solve(matrix, load, fixed=(), values=None, basis=None, gpu=True, tol=1e-9, r
     left = np.linalg.norm(b - a @ x[free]) / (np.linalg.norm(b) or 1)
     if not left < 1e-7:
         raise RuntimeError(f"The solver did not converge (residual {left:.1e}). Is the part held against every motion?")
+    stats["residual"] = float(left)
     return (x, stats) if return_stats else x
 
 
@@ -270,13 +277,16 @@ def von_mises(basis, u, young, poisson):
     return np.sqrt(1.5 * (apart**2).sum((0, 1)))
 
 
-def thermal(msh, k, q=0.0, fixed_dofs=(), fixed_values=None, robin=(), flux=(), gpu=True):
+def thermal(msh, k, q=0.0, fixed_dofs=(), fixed_values=None, robin=(), flux=(), gpu=True, *, audit=False, order=None):
     """3D/2D steady FEM heat conduction: -div(k grad T) = q with Dirichlet, Robin convection (facets, h, T_inf), and Neumann flux (facets, q_n)."""
-    from skfem import Basis, BilinearForm, FacetBasis, LinearForm, ElementTetP1, ElementTriP1, ElementHex1
+    from skfem import Basis, BilinearForm, FacetBasis, LinearForm, ElementTetP1, ElementTetP2, ElementTriP1, ElementHex1
     from skfem.helpers import dot, grad
 
-    elem_map = {"MeshTet1": ElementTetP1(), "MeshTri1": ElementTriP1(), "MeshHex1": ElementHex1()}
-    elem = elem_map.get(type(msh).__name__, ElementTetP1())
+    name = type(msh).__name__
+    if order == 2 or name == "MeshTet2":
+        elem = ElementTetP2()
+    else:
+        elem = {"MeshTet1": ElementTetP1(), "MeshTri1": ElementTriP1(), "MeshHex1": ElementHex1()}.get(name, ElementTetP1())
     basis = Basis(msh, elem)
 
     @BilinearForm
@@ -292,6 +302,8 @@ def thermal(msh, k, q=0.0, fixed_dofs=(), fixed_values=None, robin=(), flux=(), 
     K = a_cond.assemble(basis)
     f = l_src.assemble(basis)
 
+    supplied = float(f.sum())
+    convection = []
     for facets, h_conv, t_inf in robin:
         fb = FacetBasis(msh, elem, facets=facets)
         @BilinearForm
@@ -300,27 +312,43 @@ def thermal(msh, k, q=0.0, fixed_dofs=(), fixed_values=None, robin=(), flux=(), 
         @LinearForm
         def l_rob(v, w):
             return h_conv * t_inf * v
-        K = K + a_rob.assemble(fb)
+        film = a_rob.assemble(fb)
+        K = K + film
         f = f + l_rob.assemble(fb)
+        if audit:
+            convection.append((np.asarray(film.sum(axis=0)).ravel(), t_inf))
 
     for facets, q_n in flux:
         fb = FacetBasis(msh, elem, facets=facets)
         @LinearForm
         def l_flx(v, w):
             return q_n * v
-        f = f + l_flx.assemble(fb)
+        inflow = l_flx.assemble(fb)
+        supplied += float(inflow.sum())
+        f = f + inflow
 
-    T = solve(K, f, fixed=fixed_dofs, values=fixed_values, gpu=gpu)
+    T, stats = solve(K, f, fixed=fixed_dofs, values=fixed_values, gpu=gpu, return_stats=True)
+    if audit:
+        free, _ = _split(K, fixed_dofs)
+        residual = K @ T - f
+        residual[free] = 0.
+        removed = float(sum(weights @ (T - ambient) for weights, ambient in convection))
+        boundary = float(residual.sum())
+        return T, basis, dict(solver=stats, supplied_W=supplied, convection_W=removed,
+                              prescribed_in_W=boundary, imbalance_W=supplied + boundary - removed)
     return T, basis
 
 
-def thermal_transient(msh, k, rho_cp, dt, steps, t0, fixed_dofs=(), fixed_values=None, q=0.0, robin=()):
-    """Unconditionally stable Backward-Euler 3D/2D FEM transient heat conduction. Returns (times, T_history)."""
-    from skfem import Basis, BilinearForm, FacetBasis, LinearForm, ElementTetP1, ElementTriP1, ElementHex1
+def thermal_transient(msh, k, rho_cp, dt, steps, t0, fixed_dofs=(), fixed_values=None, q=0.0, robin=(), *, gpu=False, order=None):
+    """Backward Euler. Returns times, nodal temperatures and basis. gpu="force" requires native PCG at each step."""
+    from skfem import Basis, BilinearForm, FacetBasis, LinearForm, ElementTetP1, ElementTetP2, ElementTriP1, ElementHex1
     from skfem.helpers import dot, grad
 
-    elem_map = {"MeshTet1": ElementTetP1(), "MeshTri1": ElementTriP1(), "MeshHex1": ElementHex1()}
-    elem = elem_map.get(type(msh).__name__, ElementTetP1())
+    name = type(msh).__name__
+    if order == 2 or name == "MeshTet2":
+        elem = ElementTetP2()
+    else:
+        elem = {"MeshTet1": ElementTetP1(), "MeshTri1": ElementTriP1(), "MeshHex1": ElementHex1()}.get(name, ElementTetP1())
     basis = Basis(msh, elem)
 
     @BilinearForm
@@ -351,7 +379,9 @@ def thermal_transient(msh, k, rho_cp, dt, steps, t0, fixed_dofs=(), fixed_values
 
     A = M + dt * K
     free, a_free = _split(A, fixed_dofs)
-    fac = _factor(a_free)
+    if not np.isfinite(dt) or dt <= 0 or not isinstance(steps, (int, np.integer)) or steps < 1:
+        raise ValueError("Use a positive time increment and step count")
+    fac = _factor(a_free) if not gpu and len(free) else None
     T = np.full(basis.N, float(t0)) if np.isscalar(t0) else np.array(t0, float)
     val_vec = np.zeros(basis.N) if fixed_values is None else np.array(fixed_values, float)
     val_vec[free] = 0.0
@@ -362,26 +392,29 @@ def thermal_transient(msh, k, rho_cp, dt, steps, t0, fixed_dofs=(), fixed_values
         rhs = M @ T + dt * f_base
         b = (rhs - A @ val_vec)[free]
         T_next = val_vec.copy()
-        T_next[free] = fac.solve(b)
+        if len(free):
+            T_next[free] = solve(a_free, b, gpu=gpu) if gpu else fac.solve(b)
         T = T_next
         hist.append(T.copy())
         times.append(s * dt)
     return np.array(times), np.array(hist), basis
 
 
-def thermo_elastic(msh, T, T_ref, young, poisson, alpha, fixed_dofs=(), body_force=None, gpu=True):
+def thermo_elastic(msh, T, T_ref, young, poisson, alpha, fixed_dofs=(), body_force=None, gpu=True,
+                   *, tractions=(), audit=False, order=None):
     """Coupled 3D linear thermo-elasticity: solves elasticity with thermal strain eps_th = alpha * (T - T_ref) * I.
     Returns displacement u, element von Mises stress (Pa), and Cauchy stress tensor at quadrature points.
     """
-    from skfem import Basis, BilinearForm, ElementTetP1, ElementVector, LinearForm
+    from skfem import Basis, BilinearForm, ElementTetP1, ElementTetP2, ElementVector, LinearForm
     from skfem.helpers import ddot, eye, sym_grad, trace
 
     lam = young * poisson / ((1.0 + poisson) * (1.0 - 2.0 * poisson))
     mu = young / (2.0 * (1.0 + poisson))
     bulk3 = 3.0 * lam + 2.0 * mu  # E / (1 - 2*nu)
 
-    s_basis = Basis(msh, ElementTetP1())
-    v_basis = Basis(msh, ElementVector(ElementTetP1()))
+    s_elem = ElementTetP2() if (order == 2 or type(msh).__name__ == "MeshTet2") else ElementTetP1()
+    s_basis = Basis(msh, s_elem)
+    v_basis = Basis(msh, ElementVector(s_elem))
     dT = np.full(s_basis.N, float(T - T_ref)) if np.isscalar(T) else np.asarray(T, float) - float(T_ref)
     dT_field = s_basis.interpolate(dT)
 
@@ -401,16 +434,37 @@ def thermo_elastic(msh, T, T_ref, young, poisson, alpha, fixed_dofs=(), body_for
 
     K = a_elast.assemble(v_basis)
     f = l_th.assemble(v_basis, dT=dT_field)
-    u = solve(K, f, fixed=fixed_dofs, basis=v_basis, gpu=gpu)
+    from skfem import FacetBasis
+    for facets, traction in tractions:
+        load = np.asarray(traction, float)
+        if load.shape != (3,) or not np.isfinite(load).all():
+            raise ValueError("Traction must contain three finite components in Pa")
+        @LinearForm
+        def surface(v, w):
+            return sum(load[j] * v[j] for j in range(3))
+        f += surface.assemble(FacetBasis(msh, v_basis.elem, facets=facets))
+    u, stats = solve(K, f, fixed=fixed_dofs, basis=v_basis, gpu=gpu, return_stats=True)
 
     # True mechanical stress: sigma = C:(eps - eps_th)
     grad_u = v_basis.interpolate(u).grad
     strain = 0.5 * (grad_u + grad_u.transpose(1, 0, 2, 3))
-    dT_q = dT_field.value  # shape (n_el, n_qp)
+    dT_q = np.asarray(dT_field)
     I3 = np.eye(3)[:, :, None, None]
     stress = 2.0 * mu * strain + (lam * np.trace(strain) - bulk3 * alpha * dT_q)[None, None, :, :] * I3
     dev = stress - (np.trace(stress) / 3.0)[None, None, :, :] * I3
     vm = np.sqrt(1.5 * (dev**2).sum((0, 1)))
+    if audit:
+        dofs = (np.hstack([v_basis.nodal_dofs, v_basis.edge_dofs])
+                if v_basis.edge_dofs.size else v_basis.nodal_dofs)
+        free, _ = _split(K, fixed_dofs)
+        reactions = K @ u - f
+        reactions[free] = 0.
+        resultant = f[dofs].sum(axis=1)
+        support = reactions[dofs].sum(axis=1)
+        net_moment = np.cross(v_basis.doflocs[:, dofs[0]].T, (f + reactions)[dofs].T).sum(axis=0)
+        return u, vm, stress, v_basis, dict(
+            solver=stats, applied_N=resultant.tolist(), reaction_N=support.tolist(),
+            imbalance_N=(resultant + support).tolist(), imbalance_Nm=net_moment.tolist())
     return u, vm, stress, v_basis
 
 

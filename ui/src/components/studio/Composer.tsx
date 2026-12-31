@@ -54,14 +54,21 @@ function useAnswers(run: Detail | undefined, worker: Worker, fail: (why: string)
   };
 }
 
+/** What was written and not sent yet, by goal. */
+const DRAFTS = new Map<string, string>();
+
+/** What to write beside a page that is not about a goal. It starts a new one. */
+const BESIDE: Record<string, string> = { cameras: "What should it learn?", motion: "What should it do?", usage: "What are we building?" };
+
 /** Where a goal, or a change to one, is written. While an agent waits for the person, it asks here too: the question on top, the
  *  answer where every message is written. */
-export function Composer({ latest, waiting, worker, onStarted }: { latest?: Run; waiting?: Detail; worker: Worker; onStarted: (run: Run) => void }) {
-  const [text, setText] = useState("");
+export function Composer({ latest, waiting, page, worker, onStarted }: { latest?: Run; waiting?: Detail; page?: string; worker: Worker; onStarted: (run: Run) => void }) {
+  const goal = latest?.thread ?? "", [text, write] = useState(DRAFTS.get(goal) ?? "");
+  const setText = (words: string) => { DRAFTS.set(goal, words); write(words); };
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const { files, add, remove, clear } = useAttachments();
-  const over = useFileDrop(add);
+  const over = useFileDrop(add, page !== "motion"), small = !!latest || !!page; // a film dropped there is for that page
   const picker = useRef<HTMLInputElement>(null);
   const asks = useAnswers(waiting, worker, setError);
   const working = !!latest && busy(latest.status), locked = latest?.status === "waiting";
@@ -73,7 +80,7 @@ export function Composer({ latest, waiting, worker, onStarted }: { latest?: Run;
     setSending(true);
     setError("");
     try {
-      const started = await post<Run>("", { goal: text, parent: latest?.id, agent: worker.agent, model: worker.model, effort: worker.effort, modes: worker.on, attachments: files.map((f) => f.id) });
+      const started = await post<Run>("", { goal: text, page, parent: latest?.id, agent: worker.agent, model: worker.model, effort: worker.effort, modes: worker.on, attachments: files.map((f) => f.id) });
       setText("");
       clear();
       onStarted(started);
@@ -88,13 +95,13 @@ export function Composer({ latest, waiting, worker, onStarted }: { latest?: Run;
     <form onSubmit={(e) => { e.preventDefault(); void send(); }}>
       <div className={"relative rounded-[20px] border bg-surface-1 shadow-[0_16px_40px_-20px_#000] transition-[border-color,transform] duration-200 " + (over ? "scale-[1.012] border-transparent" : "border-line-strong focus-within:border-ink-3")}>
         {asks.panel || <Tray files={files} onRemove={remove} />}
-        <textarea aria-label={waiting ? "Your answer" : latest ? "Message the agent" : "Your goal"} rows={waiting ? 1 : latest ? 2 : 4} maxLength={8000} value={waiting ? asks.text : text} autoFocus={!latest}
+        <textarea aria-label={waiting ? "Your answer" : latest ? "Message the agent" : "Your goal"} rows={small ? 1 : 4} maxLength={8000} value={waiting ? asks.text : text} autoFocus={!small}
           onChange={(e) => (waiting ? asks.write : setText)(e.target.value)}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); add([...e.clipboardData.files]); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }}
-          placeholder={waiting ? (waiting.questions.length ? "Or type your own answer" : "Changes (optional)") : locked ? "The newest run waits for your answer" : working ? "Change something while it works" : latest ? `Ask for a change${latest.concept ? ` to ${latest.concept.name}` : ""}` : "Function, loads, dimensions, limits, materials"}
-          className={"field-sizing-content block max-h-48 w-full resize-none bg-transparent px-4 pt-3.5 placeholder:text-ink-4 focus:outline-none " + (latest ? "text-[13px]" : "text-[15px] leading-relaxed")} />
-        <div className="flex items-center gap-1 p-2">
+          placeholder={waiting ? (waiting.questions.length ? "Or type your own answer" : "Changes (optional)") : locked ? "The newest run waits for your answer" : working ? "Change something while it works" : latest ? `Ask for a change${latest.concept ? ` to ${latest.concept.name}` : ""}` : page ? BESIDE[page] : "Function, loads, dimensions, limits, materials"}
+          className={"field-sizing-content block max-h-48 w-full resize-none bg-transparent px-4 placeholder:text-ink-4 focus:outline-none " + (small ? "pt-3 text-[13px]" : "pt-3.5 text-[15px] leading-relaxed")} />
+        <div className="flex shrink-0 items-center gap-1 p-2">
           <input ref={picker} type="file" multiple hidden onChange={(e) => { add([...(e.target.files ?? [])]); e.target.value = ""; }} />
           {!locked && <button type="button" aria-label="Attach files" title="Attach files, or drop them anywhere" onClick={() => picker.current?.click()} className={chip + " w-8 justify-center px-0"}><Paperclip size={16} /></button>}
           {worker.agents.some((a) => a.state === "ready") && <Models worker={worker} />}

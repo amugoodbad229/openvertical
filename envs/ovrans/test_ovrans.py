@@ -48,7 +48,7 @@ def test_pressure_dissipation_transports_shear_with_mass(monkeypatch):
         [1, 0.4, 0.3, 0.2, 1.1, 0.6, 4, 0],
         [1, 0.4, 0.3, 0.2, 1.1, 0.6, 4, 0],
     ], dtype=np.float64)
-    gpu = ovrans.GPU(m, ovrans.Case(2, 0, 1e5, 1, "sst"), q)
+    gpu = ovrans.GPU(m, ovrans.Case(2, 0, 1e5, 1, "sst", precision="double"), q)
     gpu._run("face_probe", gpu.q, gpu.mon)
     flux = np.empty_like(q)
     gpu.copy(flux, gpu.mon)
@@ -57,15 +57,15 @@ def test_pressure_dissipation_transports_shear_with_mass(monkeypatch):
         ul, ur = l[1:4] @ normal, r[1:4] @ normal
         mass = (l[0] * ul + r[0] * ur - 3 * (r[0] - l[0])) / 2
         momentum = (l[0] * ul**2 + l[4] + r[0] * ur**2 + r[4]
-                    - 3 * (r[0] * ur - l[0] * ul)) / 2
+                    - 3 * (r[0] * ur - l[0] * ul)) / 2 - 1 / 1.4        # fluxes count pressure above the free stream
         donor = l if mass >= 0 else r
         tangent = donor[1:4] - (donor[1:4] @ normal) * normal
-        el = 2.5 * l[4] + 0.5 * l[0] * ul**2
-        er = 2.5 * r[4] + 0.5 * r[0] * ur**2
-        energy = ((el + l[4]) * ul + (er + r[4]) * ur - 3 * (er - el)) / 2
+        hl = 3.5 * l[4] + 0.5 * l[0] * (l[1:4] @ l[1:4])      # each side carries its own total enthalpy
+        hr = 3.5 * r[4] + 0.5 * r[0] * (r[1:4] @ r[1:4])
+        energy = (hl * (ul + 3) + hr * (ur - 3)) / 2
         assert f[0] == pytest.approx(mass)
         np.testing.assert_allclose(f[1:4], momentum * normal + mass * tangent, atol=1e-13)
-        assert f[4] == pytest.approx(energy + 0.5 * mass * (tangent @ tangent))
+        assert f[4] == pytest.approx(energy)
         np.testing.assert_allclose(f[5:7], mass * donor[5:7], atol=1e-13)
 
 

@@ -234,6 +234,176 @@ def assembly(out, files):
     return sizes
 
 
+def snapshot(path, label="", *, history_dir="history", max_frames=60):
+    """Archive a timestamped CAD/CAM/assembly build frame for real-time replay and paper snapshots."""
+    import hashlib
+    import time
+
+    source = Path(path)
+    if not source.is_file():
+        raise FileNotFoundError(f"Cannot snapshot missing model {source}")
+    data = source.read_bytes()
+    if len(data) < 20 or data[:4] != b"glTF":
+        raise ValueError(f"{source} is not a valid GLB file")
+    digest = hashlib.sha256(data).hexdigest()
+    stem = source.stem
+    folder = source.parent / history_dir / stem
+    folder.mkdir(parents=True, exist_ok=True)
+    index_path = folder / "index.json"
+    entries = []
+    if index_path.is_file():
+        try:
+            entries = json.loads(index_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            entries = []
+    if entries and entries[-1].get("sha256") == digest:
+        if label and entries[-1].get("label") != label:
+            entries[-1]["label"] = str(label)[:80]
+            tmp = index_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(entries, indent=1), encoding="utf-8")
+            tmp.replace(index_path)
+        return entries[-1]
+    seq = len(entries) + 1
+    at = int(time.time() * 1000)
+    frame_name = f"{seq:04d}.glb"
+    frame_path = folder / frame_name
+    tmp = frame_path.with_suffix(".part")
+    tmp.write_bytes(data)
+    tmp.replace(frame_path)
+    entry = {
+        "file": f"{history_dir}/{stem}/{frame_name}",
+        "label": str(label or f"Step {seq}")[:80],
+        "at": at,
+        "sha256": digest,
+    }
+    entries.append(entry)
+    while len(entries) > max_frames:
+        # Preserve frame 0 (initial stock/base) and drop oldest interior frame.
+        dropped = entries.pop(1)
+        old = source.parent / dropped["file"]
+        if old.is_file():
+            old.unlink(missing_ok=True)
+    tmp_idx = index_path.with_suffix(".tmp")
+    tmp_idx.write_text(json.dumps(entries, indent=1), encoding="utf-8")
+    tmp_idx.replace(index_path)
+    return entry
+
+
+def _smooth_normals(pts, tris, crease_deg=32.0):
+    """Crease-aware area-weighted smooth vertex normals per triangle corner.
+
+    Curved cylinders, fillets, chamfers, bores, and tubes shade smoothly with zero
+    polygonal specular bands, while sharp edges (> crease_deg) stay crisp.
+    """
+    import numpy as np
+
+    a, b, c = pts[tris[:, 0]], pts[tris[:, 1]], pts[tris[:, 2]]
+    area_n = np.cross(b - a, c - a)
+    area_len = np.linalg.norm(area_n, axis=1, keepdims=True)
+    unit_n = area_n / np.maximum(area_len, 1e-30)
+
+    diag = max(float(np.linalg.norm(np.ptp(pts, axis=0))), 1e-6)
+    keys = np.round(pts / (1e-6 * diag)).astype(np.int64)
+    _, vid = np.unique(keys, axis=0, return_inverse=True)
+
+    corner_v = vid[tris.ravel()]
+    corner_f = np.repeat(np.arange(len(tris)), 3)
+    order = np.argsort(corner_v, kind="stable")
+    counts = np.bincount(corner_v, minlength=int(vid.max()) + 1)
+    starts = np.cumsum(counts) - counts
+
+    each = counts[corner_v]
+    mine = np.repeat(np.arange(len(corner_v)), each)
+    other = corner_f[order[np.repeat(starts[corner_v], each) + np.arange(each.sum()) - np.repeat(np.cumsum(each) - each, each)]]
+    cos_thresh = math.cos(math.radians(crease_deg))
+    smooth = (unit_n[corner_f[mine]] * unit_n[other]).sum(axis=1) >= cos_thresh
+    nrm = np.stack([np.bincount(mine[smooth], area_n[other[smooth], k], minlength=len(corner_v)) for k in range(3)], axis=1)
+    nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-30)
+    return nrm
+
+
+def mesh_glb(path, parts, *, metres=True, crease_deg=32.0):
+    """Write a multi-part coloured GLB (e.g. CAD stages or CAM stock + toolpaths).
+
+    Each item in `parts` is a dict: {"name": str, "points": (n,3), "triangles": (m,3),
+    "color": (r,g,b), "metallic": 0..1, "roughness": 0..1, "alpha": 0..1}.
+    Positions are Z-up (CAD convention); metres=False treats input as mm.
+    """
+    import numpy as np
+
+    scale = 1.0 if metres else 0.001
+    upright = lambda p: (np.stack([p[:, 0], p[:, 2], -p[:, 1]], -1) * scale).astype("<f4")
+    body, views, accessors, meshes, nodes, materials = bytearray(), [], [], [], [], []
+
+    def add(data, kind, target):
+        body.extend(b"\0" * (-len(body) % 4))
+        views.append({"buffer": 0, "byteOffset": len(body), "byteLength": data.nbytes, "target": target})
+        accessors.append({
+            "bufferView": len(views) - 1,
+            "componentType": 5125 if data.dtype.kind == "u" else 5126,
+            "count": len(data) if kind != "SCALAR" else data.size,
+            "type": kind,
+        })
+        body.extend(data.tobytes())
+        return len(accessors) - 1
+
+    for idx, part in enumerate(parts):
+        pts = np.asarray(part["points"], float)
+        tris = np.asarray(part["triangles"], np.int64)
+        if not len(pts) or not len(tris):
+            continue
+        # Crease-aware smooth vertex normals: silky curved fillets/cylinders, crisp sharp edges.
+        corner_nrm = _smooth_normals(pts, tris, crease_deg=float(part.get("crease_deg", crease_deg)))
+        flat_pts = upright(pts[tris.ravel()])
+        flat_nrm = upright(corner_nrm) / scale
+        order = np.arange(len(flat_pts), dtype="<u4")
+        pos_acc = add(flat_pts, "VEC3", 34962)
+        accessors[pos_acc] |= {"min": flat_pts.min(0).tolist(), "max": flat_pts.max(0).tolist()}
+        nrm_acc = add(flat_nrm.astype("<f4"), "VEC3", 34962)
+        idx_acc = add(order, "SCALAR", 34963)
+        rgb = [float(x) for x in part.get("color", (0.62, 0.66, 0.72))]
+        alpha = float(part.get("alpha", 1.0))
+        mat = {
+            "doubleSided": True,
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [*rgb[:3], alpha],
+                "metallicFactor": float(part.get("metallic", 0.15)),
+                "roughnessFactor": float(part.get("roughness", 0.45)),
+            },
+        }
+        if alpha < 0.999:
+            mat["alphaMode"] = "BLEND"
+        materials.append(mat)
+        meshes.append({"primitives": [{"attributes": {"POSITION": pos_acc, "NORMAL": nrm_acc}, "indices": idx_acc, "material": len(materials) - 1}]})
+        nodes.append({"mesh": len(meshes) - 1, "name": str(part.get("name") or f"Part {idx + 1}")})
+
+    if not nodes:
+        raise ValueError("mesh_glb requires at least one non-empty part")
+    doc = {
+        "asset": {"version": "2.0", "generator": "ovparts"},
+        "scene": 0,
+        "scenes": [{"nodes": list(range(len(nodes)))}],
+        "nodes": nodes,
+        "meshes": meshes,
+        "materials": materials,
+        "accessors": accessors,
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(body)}],
+    }
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    temp = out.with_suffix(".part")
+    temp.write_bytes(
+        b"glTF" + struct.pack("<II", 2, 28 + len(text) + len(body))
+        + struct.pack("<I", len(text)) + b"JSON" + text
+        + struct.pack("<I", len(body)) + b"BIN\0" + body
+    )
+    temp.replace(out)
+    return out
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] != "board":
         sys.exit(__doc__)

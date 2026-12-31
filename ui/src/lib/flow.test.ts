@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CARD, flow, HEAD, lasted, named, ROW, standing } from "./flow.ts";
+import { back, CARD, flow, HEAD, lasted, LINE, named, PLACE, ROW, seat, standing } from "./flow.ts";
 
 type Run = Parameters<typeof flow>[0];
 const row = (requirement: string, name: string, step: string, pass = true) => ({ requirement, name, step, measured: 1, unit: "mm", limit: "<= 2", pass });
@@ -39,9 +39,25 @@ test("a solver that evolved is wired to the simulation that uses it, and to noth
 
 test("an answer about an older design is not shown, and a search sets the sizes", () => {
   const old = flow(run({ loop: [{ stage: "design", status: "passed", attempt: 1 }, { stage: "simulate", status: "failed", attempt: 1, rows: [row("R1", "Tip", "bend", false)] }, { stage: "design", status: "running", attempt: 2 }] }));
-  assert.deepEqual(old.cards.map((c) => c.mark), ["running", "waiting", "waiting", "waiting", "waiting"]);
+  assert.deepEqual(old.cards.map((c) => [c.title, c.mark]), [["Arm", "running"], ["Heat", "waiting"], ["Bending", "waiting"]]); // the others have nothing to say yet
   const search = { vary: { plate_mm: [3, 12] }, aim: { name: "Mass", want: "least" }, best: 1, designs: [{ id: 0, params: { plate_mm: 3 }, status: "failed" }, { id: 1, params: { plate_mm: 8 }, status: "passed" }] };
   const { cards, wires } = flow(run({ status: "verified", loop: [{ stage: "design", status: "passed", attempt: 1 }, { stage: "simulate", status: "passed", attempt: 1, changed: { plate_mm: [6, 8] }, search }] }));
   assert.deepEqual([cards[1].tool, cards[1].tries.map((t) => t.best)], ["1 of 2 hold every limit", [false, true]]);
   assert.ok(wires.some((w) => w.ends[0] === "search" && w.from[0] === w.to[0]));
+});
+
+test("a run without a plan is the line alone, and nothing hangs on it", () => {
+  const { cards, wires, height } = flow(run({ steps: [], params: {}, status: "answered" }));
+  assert.deepEqual([cards.length, wires.length, height > LINE && height < LINE + 100], [0, 0, true]);
+});
+
+test("ways back start and end at their stages, and no two run at the same height where they meet", () => {
+  const ways = ([["simulate", "design"], ["verify", "simulate"], ["audit", "verify"], ["verify", "design"], ["audit", "simulate"], ["audit", "design"]] as const).map(([f, t]) => ({ ...back(f, t), f, t }));
+  for (const w of ways) assert.ok(w.y >= 20 && w.y < w.top - 20 && Math.abs(w.x1 - PLACE[w.f]) < 60 && Math.abs(w.x2 - PLACE[w.t]) < 60);
+  for (const a of ways) for (const b of ways) if (a !== b && a.y === b.y) assert.ok(a.x1 < b.x2 || b.x1 < a.x2);
+});
+
+test("a drawing is in the middle of its pane, and a larger one never leaves it", () => {
+  assert.deepEqual(seat({ k: 1, x: 900, y: 900 }, [400, 300], [200, 100]), { k: 1, x: 100, y: 100 });
+  assert.deepEqual(seat({ k: 2, x: 900, y: -900 }, [300, 150], [200, 100]), { k: 2, x: 8, y: -58 });
 });

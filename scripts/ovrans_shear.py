@@ -33,7 +33,7 @@ def column(n):
 
 def traction(n):
     mesh = column(n)
-    c = ovrans.Case(mach=0.5, alpha=0, reynolds=1e4, area=1, model="laminar")
+    c = ovrans.Case(mach=0.5, alpha=0, reynolds=1e4, area=1, model="laminar", precision="double")
     q = np.tile(c.free(), (n, 1))
     y = mesh["x"][:, 1]
     # Two tangential components with opposite signs exercise the stress tensor.

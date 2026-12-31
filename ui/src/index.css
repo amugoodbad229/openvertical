@@ -84,6 +84,7 @@
   --color-pass: #78cb9b;
   --color-fail: #f18d8b;
   --color-warn: #e2bd75;
+  --color-contour: #ff6ad5;
   --color-ask: #f29ac4;
   /* One hue per stage of the loop. These are the only hues in the shell besides pass, fail and warn. */
   --color-design: #6d9bff;
@@ -96,6 +97,15 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 3px);
   --radius-2xl: calc(var(--radius) + 6px);
+}
+
+:root {
+  /* Lines of a plot, always in this order: deeper steps of the hues above, told apart also by the colour-blind on surface-1. Not in the theme: only a style attribute names them. */
+  --line-1: #5a8bf5;
+  --line-2: #c98a2e;
+  --line-3: #2fae93;
+  --line-4: #a873ee;
+  --line-5: #8f9e3a;
 }
 
 :root,
@@ -264,6 +274,9 @@ textarea {
 /* At work: a full rim with a faint gap that runs around it, as on a running n8n node. The gradient stands still and its element turns, which costs no repainting. */
 .ov-working { background: conic-gradient(var(--stage) 20%, color-mix(in srgb, var(--stage) 20%, transparent) 35% 65%, var(--stage) 90%); animation: ovTurn 1.5s linear infinite; }
 @keyframes ovTurn { to { transform: rotate(1turn); } }
+/* Around a box that is at work: the light turns behind it, clipped to its corners. */
+.ov-ring { position: absolute; inset: -3px; overflow: hidden; border-radius: 15px; }
+.ov-ring::before { content: ""; position: absolute; inset: -50%; background: conic-gradient(var(--stage) 20%, color-mix(in srgb, var(--stage) 20%, transparent) 35% 65%, var(--stage) 90%); animation: ovTurn 1.5s linear infinite; }
 .ov-stream { background-size: 48px 100%; background-image: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--color-copper) 55%, transparent) 50%, transparent 80%); animation: ovStream 1s linear infinite; }
 @keyframes ovStream { to { background-position-x: 48px; } }
 .ov-packet { cx: var(--from); animation: ovPacket 1.5s linear infinite; }
@@ -276,7 +289,7 @@ textarea {
 @keyframes ovFlow { to { stroke-dashoffset: -12; } }
 .ov-sweep { background: linear-gradient(90deg, transparent, var(--color-copper), transparent); animation: ovSweep 1.4s linear infinite; }
 @keyframes ovSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .ov-sweep, .ov-working, .ov-flow, .ov-stream, .ov-packet, .ov-draw { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ov-sweep, .ov-working, .ov-ring::before, .ov-flow, .ov-stream, .ov-packet, .ov-draw { animation: none; } }
 .ov-grid { display: grid; grid-template-columns: minmax(240px, 285px) minmax(0, 1fr) minmax(180px, 224px); }
 .ov-grid-string { grid-template-columns: minmax(240px, 285px) minmax(0, 1fr); }
 .ov-agent { border-inline-end: 1px solid var(--color-line); }

@@ -395,7 +395,7 @@ def eddy_wire_ac(radius: float, freq_hz: float, current: float = 1.0, material: 
 
 
 def save_wires_field(path, coils: list[WireCoil], grid_n: int = 56, pad: float = 0.35,
-                     freq_hz: float = 0.0, tube_scale: float = 2.0, note: str = "") -> dict:
+                     freq_hz: float = 0.0, tube_scale: float = 2.0, note: str = "", *, vector_path=None) -> dict:
     """The coils and the field on a plane through their middle, for the viewer. With freq_hz: one period, the current being the peak."""
     import ovfield
 
@@ -424,7 +424,14 @@ def save_wires_field(path, coils: list[WireCoil], grid_n: int = 56, pad: float =
     if freq_hz:
         times = np.linspace(0.0, 1.0 / freq_hz, 24)
         peak = np.abs(np.cos(2 * math.pi * freq_hz * times))[:, None] * peak
-    ovfield.save(path, pts, tris, peak, "Magnetic flux density", "mT", times=times, metres=True, note=note)
+    ovfield.save(path, pts, tris, peak, "Magnetic flux density", "mT", times=times, metres=True, note=note,
+                 method="Midplane magnitude on offset backdrop · display wire radii enlarged")
+    if vector_path is not None:
+        vectors = np.asarray(res["B"], float)*1e3
+        if times is not None:
+            # Instantaneous signed direction, unlike the magnitude on the backdrop.
+            vectors = np.cos(2*math.pi*freq_hz*times)[:, None, None]*vectors[None]
+        ovfield.arrows(vector_path, eval_pts, vectors, "Magnetic flux density", "mT", times=times, tool="ovem")
     return res
 
 

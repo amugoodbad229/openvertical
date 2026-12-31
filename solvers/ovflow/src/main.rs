@@ -7,6 +7,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::Instant;
 use wgpu::util::DeviceExt;
+#[path = "../../hardware.rs"]
+mod hardware;
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -26,7 +28,7 @@ struct Params {
     flux_kind: u32,
     limiter_on: u32,
     axisym: u32,
-    _pad0: u32,
+    ds_zero: f32,
 
     gamma: f32,
     mach: f32,
@@ -46,8 +48,8 @@ struct Params {
     relax_max: f32,
     rk_alpha: f32,
     gamma_vort: f32,
-    _pad2: f32,
-    _pad3: f32,
+    u_inf_lo: f32,
+    v_inf_lo: f32,
 }
 
 #[derive(Deserialize)]
@@ -133,6 +135,10 @@ struct SolveResult {
     moment: f64,
     y_plus: f64,
     residual_rel: f64,
+    equation_ratios: std::collections::BTreeMap<&'static str, f64>,
+    max_static_to_inlet_total: f64,
+    cells_above_inlet_total: usize,
+    peak_cell_ij: [usize; 2],
     steps: u32,
     settled: bool,
     cells: u32,
@@ -142,15 +148,33 @@ struct SolveResult {
     seconds: f64,
 }
 
+fn split_ds(x: f64) -> [f32; 2] {
+    let hi = x as f32;
+    let lo = (x - hi as f64) as f32;
+    [hi, lo]
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
-        eprintln!("Usage: ovflow <case.json>");
+        eprintln!("Usage: ovflow <case.json> | info");
         std::process::exit(2);
+    }
+    let adapter = hardware::select("auto", 12, 16).unwrap_or_else(|err| {
+        eprintln!("{err}");
+        std::process::exit(1);
+    });
+    let info = adapter.get_info();
+    if args[1] == "info" {
+        println!("{}", serde_json::json!({"device":info.name, "backend":format!("{:?}", info.backend),
+            "type":format!("{:?}", info.device_type), "storage_buffers":adapter.limits().max_storage_buffers_per_shader_stage}));
+        return;
     }
     let cfg: CaseConfig = serde_json::from_str(&fs::read_to_string(&args[1]).expect("read case.json"))
         .expect("parse case.json");
     assert!(cfg.nj <= 256, "nj must be <= 256 for thread-private Thomas line solver");
+    assert!(cfg.iters > 0 && cfg.ni >= 2 && cfg.nj >= 2 && cfg.mach > 0.0 && cfg.tol > 0.0,
+            "Invalid grid, Mach, iteration count or tolerance");
 
     let t0 = Instant::now();
     let ni = cfg.ni as usize;
@@ -171,10 +195,10 @@ fn main() {
         .collect();
     let pt = |i: usize, j: usize| pts[i * (nj + 1) + j];
 
-    // Compute cell centers, areas, face area vectors (S_i pointing +i, S_j pointing +j)
+    // Compute cell centers, areas, and exact double-single face area vectors (S_i pointing +i, S_j pointing +j)
     let mut geom = vec![[0.0f32; 4]; ni_pad * nj_pad];
-    let mut s_i = vec![[0.0f32; 2]; (ni + 1) * nj];
-    let mut s_j = vec![[0.0f32; 2]; ni * (nj + 1)];
+    let mut s_i_f64 = vec![[0.0f64; 2]; (ni + 1) * nj];
+    let mut s_j_f64 = vec![[0.0f64; 2]; ni * (nj + 1)];
 
     // i-faces: segment from (i, j) to (i, j+1), right-hand normal pointing +i: (dy, -dx)
     for i in 0..=ni {
@@ -183,8 +207,7 @@ fn main() {
             let b = pt(i, j + 1);
             let dx = b[0] - a[0];
             let dy = b[1] - a[1];
-            // Check orientation using cell center sign
-            s_i[i * nj + j] = [dy as f32, (-dx) as f32];
+            s_i_f64[i * nj + j] = [dy, -dx];
         }
     }
     // j-faces: segment from (i, j) to (i+1, j), normal pointing +j: (-dy, dx)
@@ -194,7 +217,7 @@ fn main() {
             let b = pt(i + 1, j);
             let dx = b[0] - a[0];
             let dy = b[1] - a[1];
-            s_j[i * (nj + 1) + j] = [(-dy) as f32, dx as f32];
+            s_j_f64[i * (nj + 1) + j] = [-dy, dx];
         }
     }
 
@@ -221,10 +244,21 @@ fn main() {
         let area2 = (p11[0] - p00[0]) * (p01[1] - p10[1]) - (p11[1] - p00[1]) * (p01[0] - p10[0]);
         if area2 < 0.0 {
             flip_sign = -1.0;
-            for v in &mut s_i { v[0] = -v[0]; v[1] = -v[1]; }
-            for v in &mut s_j { v[0] = -v[0]; v[1] = -v[1]; }
+            for v in &mut s_i_f64 { v[0] = -v[0]; v[1] = -v[1]; }
+            for v in &mut s_j_f64 { v[0] = -v[0]; v[1] = -v[1]; }
         }
     }
+    // Pack exact f64 face vectors as double-single vec4<f32>: [sx_hi, sy_hi, sx_lo, sy_lo]
+    let s_i: Vec<[f32; 4]> = s_i_f64.iter().map(|v| {
+        let sx = split_ds(v[0]);
+        let sy = split_ds(v[1]);
+        [sx[0], sy[0], sx[1], sy[1]]
+    }).collect();
+    let s_j: Vec<[f32; 4]> = s_j_f64.iter().map(|v| {
+        let sx = split_ds(v[0]);
+        let sy = split_ds(v[1]);
+        [sx[0], sy[0], sx[1], sy[1]]
+    }).collect();
 
     for i in 0..ni {
         for j in 0..nj {
@@ -285,39 +319,30 @@ fn main() {
         }
     }
 
-    // Initialize conservative state to freestream
+    // Initialize double-single conservative perturbation state dU = U - U_inf (exact zero in freestream!)
     let alpha = (cfg.angle_deg as f64).to_radians();
-    let u_inf = (cfg.mach as f64 * alpha.cos()) as f32;
-    let v_inf = (cfg.mach as f64 * alpha.sin()) as f32;
+    let u_inf_f64 = cfg.mach as f64 * alpha.cos();
+    let v_inf_f64 = cfg.mach as f64 * alpha.sin();
+    let [u_inf, u_inf_lo] = split_ds(u_inf_f64);
+    let [v_inf, v_inf_lo] = split_ds(v_inf_f64);
     let p_inf = 1.0 / cfg.gamma;
-    let eg_inf = 0.5 * (u_inf * u_inf + v_inf * v_inf); // p_gauge = 0!
-    let nu_init = if cfg.viscous == 2 { cfg.nu_inf_ratio } else { 0.0 };
-    let mut u_init = vec![0.0f32; ni_pad * nj_pad * 5];
+    let eg_inf_f64 = 0.5 * (u_inf_f64 * u_inf_f64 + v_inf_f64 * v_inf_f64); // p_gauge = 0
+    let nu_init_f64 = if cfg.viscous == 2 { cfg.nu_inf_ratio as f64 } else { 0.0 };
+    let u_inf_vec = [1.0f64, u_inf_f64, v_inf_f64, eg_inf_f64, nu_init_f64];
+
+    let mut u_init = vec![[0.0f32; 2]; ni_pad * nj_pad * 5];
     if let Some(ref init_path) = cfg.init_bin {
         let raw_u = fs::read(init_path).expect("read init_bin");
         assert_eq!(raw_u.len(), ni * nj * 5 * 4, "init_bin size mismatch");
         let u_in: &[f32] = bytemuck::cast_slice(&raw_u);
-        for p in 0..(ni_pad * nj_pad) {
-            u_init[p * 5 + 0] = 1.0;
-            u_init[p * 5 + 1] = u_inf;
-            u_init[p * 5 + 2] = v_inf;
-            u_init[p * 5 + 3] = eg_inf;
-            u_init[p * 5 + 4] = nu_init;
-        }
         for i in 0..ni {
             for j in 0..nj {
                 let src = (i * nj + j) * 5;
                 let dst = ((i + 2) * nj_pad + (j + 2)) * 5;
-                u_init[dst..dst + 5].copy_from_slice(&u_in[src..src + 5]);
+                for k in 0..5 {
+                    u_init[dst + k] = split_ds(u_in[src + k] as f64 - u_inf_vec[k]);
+                }
             }
-        }
-    } else {
-        for p in 0..(ni_pad * nj_pad) {
-            u_init[p * 5 + 0] = 1.0;
-            u_init[p * 5 + 1] = u_inf;
-            u_init[p * 5 + 2] = v_inf;
-            u_init[p * 5 + 3] = eg_inf;
-            u_init[p * 5 + 4] = nu_init;
         }
     }
 
@@ -326,7 +351,7 @@ fn main() {
         i_wall_start: cfg.i_wall_start, i_wall_end: cfg.i_wall_end,
         bc_bottom: cfg.bc_bottom, bc_top: cfg.bc_top, bc_left: cfg.bc_left, bc_right: cfg.bc_right,
         viscous: cfg.viscous, wall_slip: cfg.wall_slip, flux_kind: cfg.flux_kind,
-        limiter_on: cfg.limiter_on, axisym: cfg.axisym, _pad0: 0,
+        limiter_on: cfg.limiter_on, axisym: cfg.axisym, ds_zero: 0.0,
         gamma: cfg.gamma, mach: cfg.mach, u_inf, v_inf, p_inf,
         mu_inf: if cfg.reynolds > 0.0 { cfg.mach / cfg.reynolds } else { 0.0 },
         prandtl: cfg.prandtl, prandtl_t: cfg.prandtl_t, suth_s: cfg.suth_s,
@@ -337,18 +362,11 @@ fn main() {
         relax_max: cfg.relax_max,
         rk_alpha: 1.0,
         gamma_vort: 0.0,
-        _pad2: 0.0,
-        _pad3: 0.0,
+        u_inf_lo,
+        v_inf_lo,
     };
 
     // Initialize cross-platform wgpu GPU device (Vulkan / Metal / DX12)
-    let instance = wgpu::Instance::default();
-    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-        power_preference: wgpu::PowerPreference::HighPerformance,
-        compatible_surface: None,
-        force_fallback_adapter: false,
-    })).expect("No compatible GPU adapter found (Vulkan / Metal / DX12)");
-    let info = adapter.get_info();
     let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
         label: Some("ovflow-gpu"),
         required_features: wgpu::Features::empty(),
@@ -385,7 +403,7 @@ fn main() {
         usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC, mapped_at_creation: false,
     });
     let buf_prim_nu = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("prim_nu"), size: (pad_cells * 4) as u64,
+        label: Some("prim_nu"), size: (pad_cells * 8) as u64,
         usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC, mapped_at_creation: false,
     });
     let buf_grad = device.create_buffer(&wgpu::BufferDescriptor {
@@ -398,7 +416,7 @@ fn main() {
     });
     let buf_res = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("res"), size: (int_cells * 5 * 4) as u64,
-        usage: wgpu::BufferUsages::STORAGE, mapped_at_creation: false,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC, mapped_at_creation: false,
     });
     let buf_diag = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("diag"), size: (int_cells * 16) as u64,
@@ -415,7 +433,7 @@ fn main() {
         usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false,
     });
 
-    let vram_bytes = pad_cells * (16 + 20 + 20 + 16 + 4 + 40 + 20) + int_cells * (20 + 16) + ((ni + 1) * nj + ni * (nj + 1)) * 8 + ni * LINE_WIDTH * 4;
+    let vram_bytes = pad_cells * (16 + 40 + 40 + 16 + 8 + 40 + 20) + int_cells * (20 + 16) + ((ni + 1) * nj + ni * (nj + 1)) * 16 + ni * LINE_WIDTH * 4;
     let vram_mb = vram_bytes as f64 / (1024.0 * 1024.0);
 
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -439,9 +457,9 @@ fn main() {
             count: None,
         }).collect::<Vec<_>>(),
     });
-    // 4 stage uniform buffers for Jameson RK4 [0.25, 1/3, 0.5, 1.0] (zero host sync between stages!)
-    let rk_alphas: [f32; 4] = [0.25, 1.0 / 3.0, 0.5, 1.0];
-    let stage_param_bufs: Vec<wgpu::Buffer> = rk_alphas.iter().map(|&a| {
+    // 4-stage Jameson-Swanson-Turkel optimal upwind RK coefficients + wake-coupled symmetric IRS
+    let stage_codes: [f32; 4] = [0.1084, 0.2602, 0.5052, 1.0];
+    let stage_param_bufs: Vec<wgpu::Buffer> = stage_codes.iter().map(|&a| {
         let mut sp = params;
         sp.rk_alpha = a;
         device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -485,7 +503,7 @@ fn main() {
     let p_grad = mk("pass_gradients");
     let p_bc_gw = mk("pass_bc_grad_wake");
     let p_res = mk("pass_residual");
-    let p_step = mk("pass_line_implicit");
+    let p_line = mk("pass_line_implicit");
 
     let wx = (cfg.ni + 15) / 16;
     let wy = (cfg.nj + 15) / 16;
@@ -494,6 +512,9 @@ fn main() {
 
     let batch = 50u32;
     let mut r0_norm: Option<f64> = None;
+    let mut eq0_norm: Option<[f64; 5]> = None;
+    let mut equation_ratios = std::collections::BTreeMap::new();
+    let mut prev_rn: Option<f64> = None;
     let mut last_rel = 1.0f64;
     let mut last_cl = 0.0f64;
     let mut last_cd = 0.0f64;
@@ -504,6 +525,7 @@ fn main() {
     let mut prev_cd = 0.0f64;
     let mut prev_cl = 0.0f64;
     let mut settled = false;
+    let mut settled_streak = 0u32;
     let mut done_steps = 0u32;
     // Record every existing batch reduction, without additional GPU transfers.
     let mut history = String::from("iteration,residual_rel,lift,drag,moment,y_plus,mass,momentum_x,momentum_y,energy,sa,sampled_clipped_cells\n");
@@ -512,12 +534,15 @@ fn main() {
     let ca = alpha.cos();
     let sa = alpha.sin();
 
+    // Adaptive CFL for 4-stage JST upwind RK + wake-coupled symmetric j-line IRS
+    let cfl_cap: f32 = cfg.cfl_max.clamp(0.5, 3.0);
+    let mut cfl_now: f32 = cfg.cfl_start.clamp(0.2, cfl_cap);
+    let debug_mode = std::env::var("OVFLOW_DEBUG").is_ok();
+
     while done_steps < cfg.iters {
         let run_now = batch.min(cfg.iters - done_steps);
-        // Smooth exponential CFL ramp from cfl_start -> cfl_max across all 4 RK stage uniforms
-        let frac = (done_steps as f32 / (cfg.iters as f32 * 0.25).max(1.0)).min(1.0);
-        params.cfl = cfg.cfl_start * (cfg.cfl_max / cfg.cfl_start.max(0.1)).powf(frac);
-        for (s_idx, &a) in rk_alphas.iter().enumerate() {
+        params.cfl = cfl_now;
+        for (s_idx, &a) in stage_codes.iter().enumerate() {
             let mut sp = params;
             sp.rk_alpha = a;
             queue.write_buffer(&stage_param_bufs[s_idx], 0, bytemuck::bytes_of(&sp));
@@ -536,7 +561,7 @@ fn main() {
                 pass.set_pipeline(&p_grad); pass.dispatch_workgroups(wx, wy, 1);
                 pass.set_pipeline(&p_bc_gw); pass.dispatch_workgroups(wi, 1, 1);
                 pass.set_pipeline(&p_res); pass.dispatch_workgroups(wx, wy, 1);
-                pass.set_pipeline(&p_step); pass.dispatch_workgroups(wi, 1, 1);
+                pass.set_pipeline(&p_line); pass.dispatch_workgroups(wi, 1, 1);
             }
         }
         enc.copy_buffer_to_buffer(&buf_line, 0, &buf_line_read, 0, line_bytes);
@@ -574,8 +599,12 @@ fn main() {
         buf_line_read.unmap();
 
         let rn = res2.sqrt();
-        if !rn.is_finite() {
-            eprintln!("ovflow diverged at step {done_steps}");
+        if !rn.is_finite() || !equation.iter().all(|v| v.is_finite())
+            || ![fxp, fyp, fxv, fyv, mz, yp_max].iter().all(|v| v.is_finite()) {
+            let out_dir = PathBuf::from(&cfg.out_dir);
+            let _ = fs::create_dir_all(&out_dir);
+            let _ = fs::write(out_dir.join("history.csv"), &history);
+            eprintln!("ovflow diverged at step {done_steps} (cfl={cfl_now:.2})");
             std::process::exit(1);
         }
         let r0 = *r0_norm.get_or_insert(rn.max(1e-30));
@@ -587,20 +616,51 @@ fn main() {
         let cl = (-(fxp + fxv) * sa + (fyp + fyv) * ca) / q_dyn;
         let cm = mz / (q_dyn * cfg.ref_chord as f64);
         let [mass, mx, my, energy, sa_eq] = equation.map(f64::sqrt);
+        let eq_cur = [mass, mx, my, energy, sa_eq];
+        let eq0 = *eq0_norm.get_or_insert(eq_cur.map(|v| v.max(1e-30)));
+        let n_eq = if cfg.viscous == 2 { 5 } else { 4 };
+        for (k, key) in ["mass", "momentum_x", "momentum_y", "energy", "sa"]
+            .into_iter().take(n_eq).enumerate() {
+            equation_ratios.insert(key, eq_cur[k] / eq0[k]);
+        }
+        let max_eq_rel = equation_ratios.values().copied().fold(0.0f64, f64::max);
         history.push_str(&format!("{done_steps},{last_rel},{cl},{cd},{cm},{yp_max},{mass},{mx},{my},{energy},{sa_eq},{clipped}\n"));
+        if debug_mode && (done_steps <= 200 || done_steps % 500 == 0) {
+            eprintln!("STEP {done_steps:5} cfl={cfl_now:5.2} mass={mass:.2e} mx={mx:.2e} my={my:.2e} e={energy:.2e} sa={sa_eq:.2e} CL={cl:.6} CD={cd:.6} clip={clipped}");
+        }
 
         let d_cd = (cd - prev_cd).abs();
         let d_cl = (cl - prev_cl).abs();
         prev_cd = cd; prev_cl = cl;
         last_cl = cl; last_cd = cd; last_cdp = dp; last_cdv = dv; last_cm = cm; last_yp = yp_max;
-        if cfg.point_vortex && done_steps >= 100 {
+        if cfg.point_vortex && done_steps >= 100 && (d_cl > 1e-5 || done_steps < 1000) {
             let target_g = (0.5 * (cfg.mach as f64) * (cfg.ref_chord as f64) * cl).clamp(-2.0, 2.0) as f32;
-            params.gamma_vort = 0.7 * params.gamma_vort + 0.3 * target_g;
+            params.gamma_vort = 0.8 * params.gamma_vort + 0.2 * target_g;
         }
 
-        if done_steps >= 200 && (last_rel < cfg.tol as f64 || (last_rel < 1e-4 && d_cd < 2e-5 && d_cl < 1e-4)) {
-            settled = true;
-            break;
+        // Smooth CFL ramp for 4-stage JST RK + IRS
+        let prev_r = prev_rn.unwrap_or(rn);
+        if clipped > 0 || rn > 1.35 * prev_r {
+            cfl_now = (cfl_now * 0.7).max(0.3);
+        } else if rn <= 1.05 * prev_r {
+            cfl_now = (cfl_now * 1.15).min(cfl_cap);
+        }
+        prev_rn = Some(rn);
+
+        let tol_eq = (cfg.tol as f64).min(1e-4);
+        let batch_ok = done_steps >= 200
+            && clipped == 0
+            && max_eq_rel < tol_eq
+            && d_cd < 2e-5
+            && d_cl < 1e-4;
+        if batch_ok {
+            settled_streak += 1;
+            if settled_streak >= 10 {
+                settled = true;
+                break;
+            }
+        } else {
+            settled_streak = 0;
         }
     }
 
@@ -629,27 +689,37 @@ fn main() {
     let pdata = slice.get_mapped_range();
     let pvals: &[[f32; 4]] = bytemuck::cast_slice(&pdata);
 
-    // Write surface.csv along bottom wall
+    // Write surface.csv along bottom wall (prim stores perturbation [drho, du, dv, pg])
     let mut csv = String::from("x,y,Cp,Mach,rho,p_gauge\n");
     for i in 0..ni {
         let on_wall = cfg.bc_bottom == 1 || cfg.bc_bottom == 2 || (cfg.bc_bottom == 4 && i >= cfg.i_wall_start as usize && i < cfg.i_wall_end as usize);
         if on_wall {
             let p = (i + 2) * nj_pad + 2;
             let g = geom[p];
-            let q = pvals[p];
-            let cp = q[3] as f64 / (0.5 * (cfg.mach as f64).powi(2));
-            let a = ((cfg.gamma as f64 * (p_inf as f64 + q[3] as f64)) / (q[0] as f64).max(1e-4)).sqrt();
-            let m = ((q[1] as f64).hypot(q[2] as f64)) / a;
-            csv.push_str(&format!("{:.6},{:.6},{:.6},{:.6},{:.6},{:.6}\n", g[0], g[1], cp, m, q[0], q[3]));
+            let dq = pvals[p];
+            let rho = (1.0 + dq[0] as f64).max(1e-4);
+            let vx = u_inf_f64 + dq[1] as f64;
+            let vy = v_inf_f64 + dq[2] as f64;
+            let pg = dq[3] as f64;
+            let cp = pg / (0.5 * (cfg.mach as f64).powi(2));
+            let a = ((cfg.gamma as f64 * (p_inf as f64 + pg)) / rho).sqrt();
+            let m = vx.hypot(vy) / a;
+            csv.push_str(&format!("{:.6},{:.6},{:.6},{:.6},{:.6},{:.6}\n", g[0], g[1], cp, m, rho, pg));
         }
     }
     fs::write(out_dir.join("surface.csv"), csv).expect("write surface.csv");
 
-    // Write compact interior primitive field [rho, u, v, p_gauge] (ni * nj * 16 bytes)
+    // Write compact interior total primitive field [rho, u, v, p_gauge] (ni * nj * 16 bytes)
     let mut field_bytes: Vec<u8> = Vec::with_capacity(int_cells * 16);
     for i in 0..ni {
         for j in 0..nj {
-            let q = pvals[(i + 2) * nj_pad + (j + 2)];
+            let dq = pvals[(i + 2) * nj_pad + (j + 2)];
+            let q = [
+                (1.0 + dq[0] as f64) as f32,
+                (u_inf_f64 + dq[1] as f64) as f32,
+                (v_inf_f64 + dq[2] as f64) as f32,
+                dq[3],
+            ];
             field_bytes.extend_from_slice(bytemuck::bytes_of(&q));
         }
     }
@@ -657,13 +727,13 @@ fn main() {
     drop(pdata);
     buf_prim_read.unmap();
 
-    // Also dump interior conservative U [ni * nj * 5 f32] for Full Multigrid (FMG) grid sequencing
+    // Also dump interior total conservative U [ni * nj * 5 f32] for Full Multigrid (FMG) grid sequencing
     let buf_u_read = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("u_read"), size: (pad_cells * 5 * 4) as u64,
+        label: Some("u_read"), size: (pad_cells * 5 * 8) as u64,
         usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false,
     });
     let mut enc2 = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("u_dump") });
-    enc2.copy_buffer_to_buffer(&buf_u, 0, &buf_u_read, 0, (pad_cells * 5 * 4) as u64);
+    enc2.copy_buffer_to_buffer(&buf_u, 0, &buf_u_read, 0, (pad_cells * 5 * 8) as u64);
     queue.submit(Some(enc2.finish()));
     let uslice = buf_u_read.slice(..);
     let (tx2, rx2) = std::sync::mpsc::channel();
@@ -671,21 +741,105 @@ fn main() {
     let _ = device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None });
     rx2.recv().unwrap().unwrap();
     let udata = uslice.get_mapped_range();
-    let uvals: &[f32] = bytemuck::cast_slice(&udata);
+    let uvals: &[[f32; 2]] = bytemuck::cast_slice(&udata);
     let mut u_bytes: Vec<u8> = Vec::with_capacity(int_cells * 20);
+    // Check exactly the same exported state as the offline audit. Gauge energy
+    // excludes the constant freestream internal energy. Never clip pressure.
+    let p0 = (1.0 + 0.2 * (cfg.mach as f64).powi(2)).powf(3.5) / 1.4;
+    let mut max_static_to_inlet_total = 0.0;
+    let mut peak_cell_ij = [0, 0];
+    let mut cells_above_inlet_total = 0;
     for i in 0..ni {
         for j in 0..nj {
             let b = ((i + 2) * nj_pad + (j + 2)) * 5;
-            u_bytes.extend_from_slice(bytemuck::cast_slice(&uvals[b..b + 5]));
+            let mut u_tot = [0.0f32; 5];
+            for k in 0..5 {
+                u_tot[k] = (u_inf_vec[k] + uvals[b + k][0] as f64 + uvals[b + k][1] as f64) as f32;
+            }
+            let [rho, mx, my, energy, _] = u_tot.map(f64::from);
+            let pressure = 1.0 / 1.4 + 0.4 * (energy - (mx*mx + my*my) / (2.0*rho));
+            if !u_tot.iter().all(|v| v.is_finite()) || rho <= 0.0 || pressure <= 0.0 {
+                eprintln!("Nonphysical exported state at ({i},{j})");
+                std::process::exit(1);
+            }
+            if pressure > p0 { cells_above_inlet_total += 1; }
+            if pressure / p0 > max_static_to_inlet_total {
+                max_static_to_inlet_total = pressure / p0;
+                peak_cell_ij = [i, j];
+            }
+            u_bytes.extend_from_slice(bytemuck::cast_slice(&u_tot));
         }
     }
     fs::write(out_dir.join("state_u.bin"), u_bytes).expect("write state_u.bin");
     drop(udata);
     buf_u_read.unmap();
 
+    if std::env::var("OVFLOW_DEBUG").is_ok() {
+        // Re-evaluate true PDE residual at final state before reading back buf_res (since pass_irs_j/i reuse res in-place)
+        let mut enc_r = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("r_eval") });
+        {
+            let mut pass = enc_r.begin_compute_pass(&wgpu::ComputePassDescriptor { label: None, timestamp_writes: None });
+            pass.set_bind_group(0, &stage_bgs[3], &[]);
+            pass.set_pipeline(&p_prim); pass.dispatch_workgroups(wx, wy, 1);
+            pass.set_pipeline(&p_bc_bt); pass.dispatch_workgroups(wi, 1, 1);
+            pass.set_pipeline(&p_bc_lr); pass.dispatch_workgroups(wj, 1, 1);
+            pass.set_pipeline(&p_grad); pass.dispatch_workgroups(wx, wy, 1);
+            pass.set_pipeline(&p_bc_gw); pass.dispatch_workgroups(wi, 1, 1);
+            pass.set_pipeline(&p_res); pass.dispatch_workgroups(wx, wy, 1);
+        }
+        let buf_r_read = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("res_read"), size: (int_cells * 5 * 4) as u64,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false,
+        });
+        enc_r.copy_buffer_to_buffer(&buf_res, 0, &buf_r_read, 0, (int_cells * 5 * 4) as u64);
+        queue.submit(Some(enc_r.finish()));
+        let rslice = buf_r_read.slice(..);
+        let (tx3, rx3) = std::sync::mpsc::channel();
+        rslice.map_async(wgpu::MapMode::Read, move |r| { let _ = tx3.send(r); });
+        let _ = device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None });
+        rx3.recv().unwrap().unwrap();
+        let rdata = rslice.get_mapped_range();
+        let rvals: &[f32] = bytemuck::cast_slice(&rdata);
+        let names = ["mass", "mx", "my", "energy", "sa"];
+        for k in 0..5 {
+            let mut max_v = 0.0f32;
+            let mut bi = 0usize;
+            let mut bj = 0usize;
+            let mut sum2 = 0.0f64;
+            for i in 0..ni {
+                for j in 0..nj {
+                    let v = rvals[(i * nj + j) * 5 + k];
+                    sum2 += (v as f64) * (v as f64);
+                    if v.abs() > max_v {
+                        max_v = v.abs(); bi = i; bj = j;
+                    }
+                }
+            }
+            let g = geom[(bi + 2) * nj_pad + (bj + 2)];
+            eprintln!("DEBUG_RES {}: L2={:.3e} peak={:.3e} at (i={},j={}) xy=({:.5},{:.5}) area={:.2e} d={:.2e} wall=[{},{}]",
+                names[k], sum2.sqrt(), max_v, bi, bj, g[0], g[1], g[2], g[3], cfg.i_wall_start, cfg.i_wall_end);
+            if k == 4 {
+                let mut pairs: Vec<(f32, usize, usize)> = Vec::with_capacity(int_cells);
+                for i in 0..ni {
+                    for j in 0..nj {
+                        pairs.push((rvals[(i * nj + j) * 5 + 4], i, j));
+                    }
+                }
+                pairs.sort_by(|a, b| b.0.abs().partial_cmp(&a.0.abs()).unwrap());
+                for &(val, ii, jj) in pairs.iter().take(12) {
+                    let gg = geom[(ii + 2) * nj_pad + (jj + 2)];
+                    eprintln!("  SA_TOP ({:3},{:2}) r4={:+.4e} xy=({:.4},{:.5}) area={:.2e}", ii, jj, val, gg[0], gg[1], gg[2]);
+                }
+            }
+        }
+        drop(rdata);
+        buf_r_read.unmap();
+    }
+
     let res = SolveResult {
         lift: last_cl, drag: last_cd, drag_p: last_cdp, drag_v: last_cdv, moment: last_cm,
         y_plus: last_yp, residual_rel: last_rel, steps: done_steps, settled,
+        equation_ratios, max_static_to_inlet_total, cells_above_inlet_total, peak_cell_ij,
         cells: int_cells as u32,
         gpu: info.name,
         backend: format!("{:?}", info.backend),

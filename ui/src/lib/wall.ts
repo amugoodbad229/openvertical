@@ -1,13 +1,15 @@
 /** Draws every simulation of a run at once: one graphics device for any number of panes. Browsers allow about sixteen WebGL pictures on a page; this needs one. */
-import { AmbientLight, Box3, BufferAttribute, BufferGeometry, DataTexture, DirectionalLight, DoubleSide, LinearFilter, Mesh, PerspectiveCamera, Scene, SRGBColorSpace, Vector3 } from "three";
+import { decode, type Volume } from "./inspection.ts";
+export { inspect } from "./inspection.ts";
+import { Ray, Triangle, Vector2, AmbientLight, Box3, BufferAttribute, BufferGeometry, DataTexture, DirectionalLight, DoubleSide, LinearFilter, Mesh, PerspectiveCamera, Scene, SRGBColorSpace, Vector3 } from "three";
 import { CanvasTarget, MeshBasicNodeMaterial, MeshStandardNodeMaterial, WebGPURenderer } from "three/webgpu";
-import { attribute, mix, positionLocal, texture, uniform, vec2 } from "three/tsl";
+import { attribute, Fn, mix, normalLocal, positionLocal, texture, uniform, vec2 } from "three/tsl";
 
 /** What a simulation says about its picture (ovfield.py). */
 export interface Fact { name: string; unit: string; low: number; high: number; times: number[]; note: string; tool?: string; method?: string; magnify?: number; shapes?: boolean; fastest?: number; colors?: string[]; around?: number[] | null }
 /** A surface with a shape of its own in one moment, as in the file: place, value, normal, shade and velocity of every point in `step` bytes. Older files have twelve, without the last. */
 export interface Shape { step: number; data: Uint16Array; ways: Int8Array; order: Uint32Array; start: number[]; size: number[] }
-export interface Field { fact: Fact; points: Float32Array; normals: Float32Array; order: Uint32Array; values: Float32Array[]; moves: Float32Array[]; shapes: Shape[];
+export interface Field { volume?: Volume; fact: Fact; points: Float32Array; normals: Float32Array; order: Uint32Array; values: Float32Array[]; moves: Float32Array[]; shapes: Shape[];
   /** Pictures the solver has drawn itself: one for every time, then the last moment from all round. */
   film: Uint8Array<ArrayBuffer>[] }
 /** How everybody looks at their picture: turned and brought closer from where it starts. */
@@ -18,7 +20,7 @@ export const LOOK: Look = { turn: 0, tilt: 0, zoom: 1 };
 const RAMPS = {
   amount: ["#3b528b", "#2c728e", "#21918c", "#28ae80", "#5ec962", "#addc30", "#fde725"],
   signed: ["#2166ac", "#67a9cf", "#d8dce2", "#ef8a62", "#b2182b"],
-  thermal: ["#1b0c41", "#781c6d", "#cf4446", "#fb9a06", "#fcffa4"],
+  thermal: ["#3d2180", "#822470", "#d44945", "#f89712", "#faee78"],
   fea: ["#1d4ed8", "#0284c7", "#10b981", "#eab308", "#ef4444"],
   cfd: ["#242982", "#1e6bd6", "#1cb8e0", "#2de094", "#a8ee3b", "#f8a623", "#dc3414"],
 };
@@ -75,7 +77,8 @@ export function read(file: ArrayBuffer): Field {
     (around && (around.length < 2 || !Number.isInteger(around[0]) || around[0] < 1)) ||
     (film.length ? film.length - frames : shapes.length || values.length) !== times.length ||
     (moves.length && moves.length !== times.length)) throw new Error("Incomplete simulation samples");
-  return { fact, points: floats(attributes.POSITION), normals: floats(attributes.NORMAL), order: indicesOf(indices), values, moves, shapes, film };
+  const volume = doc.asset.extras.field.volume ? decode(doc.asset.extras.field.volume, part) : undefined;
+  return { volume, fact, points: floats(attributes.POSITION), normals: floats(attributes.NORMAL), order: indicesOf(indices), values, moves, shapes, film };
 }
 
 /** Use the actual sampling times. A shortened final solver step need not match the others. */
@@ -109,9 +112,11 @@ export function taken({ times, around }: Fact, at: number, look?: Look) {
 const FILMED = { turn: -0.6, tilt: 0.4 };
 
 /** What a picture is framed on: the body, and as much behind it as shows what it does to the air. */
-export function frame({ points, shapes }: Field): [number[], number[]] {
+export function frame({ points, shapes, moves }: Field): [number[], number[]] {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < points.length; i++) { low[i % 3] = Math.min(low[i % 3], points[i]); high[i % 3] = Math.max(high[i % 3], points[i]); }
+  // Everywhere it goes: cloth that falls ends far from where it began.
+  for (const move of moves) for (let i = 0; i < points.length; i++) { low[i % 3] = Math.min(low[i % 3], points[i] + move[i]); high[i % 3] = Math.max(high[i % 3], points[i] + move[i]); }
   const last = shapes.at(-1), long = Math.max(...high.map((v, i) => v - low[i]));
   if (last) for (let i = 0; i < 3; i++) {
     const [a, b] = [low[i], high[i]];
@@ -119,6 +124,22 @@ export function frame({ points, shapes }: Field): [number[], number[]] {
     high[i] = Math.max(b, Math.min(last.start[i] + last.size[i], b + (i ? 0.1 : 1.2) * long));
   }
   return [low, high];
+}
+
+/** Which way a surface faces once it has moved. Points that a sharp edge splits stay apart, as they were. */
+export function facing({ points, order }: Pick<Field, "points" | "order">, move: Float32Array) {
+  const at = points.map((p, i) => p + move[i]), out = new Float32Array(points.length);
+  for (let t = 0; t < order.length; t += 3) {
+    const [a, b, c] = [order[t] * 3, order[t + 1] * 3, order[t + 2] * 3];
+    const ux = at[b] - at[a], uy = at[b + 1] - at[a + 1], uz = at[b + 2] - at[a + 2], vx = at[c] - at[a], vy = at[c + 1] - at[a + 1], vz = at[c + 2] - at[a + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    for (const i of [a, b, c]) { out[i] += x; out[i + 1] += y; out[i + 2] += z; }
+  }
+  for (let i = 0; i < out.length; i += 3) {
+    const long = Math.hypot(out[i], out[i + 1], out[i + 2]) || 1;
+    for (let k = 0; k < 3; k++) out[i + k] /= long;
+  }
+  return out;
 }
 
 const maps = new Map<string[], DataTexture>();
@@ -147,6 +168,8 @@ export class Pane {
   /** The picture of a film that is on its way. */
   private coming: Promise<ImageBitmap> | null = null;
   private projected = "";
+  /** Higher DPI when zoomed into a single pane for crisp fine-mesh inspection. */
+  highRes = false;
   visible = true;
   private scene = new Scene();
   private camera = new PerspectiveCamera(28, 1, 0.001, 100);
@@ -179,6 +202,33 @@ export class Pane {
     this.camera.add(sun, back, sun.target, back.target);
     this.scene.add(new AmbientLight("#fff", 1.7), this.camera);
   }
+  /** Intersect the displayed positions, including the same deformation and time blend as the shader. */
+  probe(clientX:number, clientY:number) {
+    const f=this.field;
+    if(!f || f.film.length || f.shapes.length) return null;
+    const rect=this.canvas.getBoundingClientRect();
+    const ndc=new Vector2((clientX-rect.left)*2/rect.width-1,1-(clientY-rect.top)*2/rect.height);
+    const origin=this.camera.position.clone();
+    const ray=new Ray(origin,new Vector3(ndc.x,ndc.y,0.5).unproject(this.camera).sub(origin).normalize());
+    const {i,j,k}=interval(f.fact.times,this.at);
+    const mixAt=(a:Float32Array[],idx:number)=>a[i][idx]+(a[j][idx]-a[i][idx])*k;
+    const vertex=(v:Vector3,id:number)=>{
+      v.fromArray(f.points,3*id);
+      if(f.moves.length)for(let a=0;a<3;a++)v.setComponent(a,v.getComponent(a)+this.less.value*mixAt(f.moves,id*3+a));
+    };
+    const a=new Vector3(), b=new Vector3(), c=new Vector3(), hit=new Vector3(), weights=new Vector3();
+    let best=Infinity, result=null;
+    for(let t=0;t<f.order.length;t+=3){
+      const x=f.order[t], y=f.order[t+1], z=f.order[t+2];
+      vertex(a,x);vertex(b,y);vertex(c,z);
+      if(!ray.intersectTriangle(a,b,c,false,hit))continue;
+      const distance=hit.distanceToSquared(origin);
+      if(distance>=best || !Triangle.getBarycoord(hit,a,b,c,weights))continue;
+      best=distance;
+      result={point:hit.clone(),value:weights.x*mixAt(f.values,x)+weights.y*mixAt(f.values,y)+weights.z*mixAt(f.values,z)};
+    }
+    return result;
+  }
   show(field: Field, [low, high]: [number, number], colors: string[], less = 1) {
     this.low.value = low; this.high.value = high; this.less.value = less;
     if (field !== this.field || colors !== this.colors) {
@@ -191,7 +241,7 @@ export class Pane {
       // Room for the largest moment: the others use a part of it.
       const room = Math.max(0, ...shapes.map((s) => (s.data.length * 2) / s.step)), corners = Math.max(0, ...shapes.map((s) => s.order.length));
       shape.setAttribute("position", new BufferAttribute(room ? new Float32Array(room * 3) : field.points, 3));
-      shape.setAttribute("normal", new BufferAttribute(room ? new Float32Array(room * 3) : field.normals, 3));
+      shape.setAttribute("normal", new BufferAttribute(room ? new Float32Array(room * 3) : field.moves.length ? facing(field, field.moves[0]) : field.normals, 3));
       shape.setAttribute("amount", new BufferAttribute(room ? new Float32Array(room) : field.values[0], 1));
       if (room) {
         shape.setAttribute("shade", new BufferAttribute(new Float32Array(room), 1));
@@ -199,8 +249,11 @@ export class Pane {
       } else {
         this.samples = [0, 1];
         if (field.values.length > 1) shape.setAttribute("nextAmount", new BufferAttribute(field.values[1], 1));
-        if (field.moves.length) shape.setAttribute("move", new BufferAttribute(field.moves[0], 3));
-        if (field.moves.length > 1) shape.setAttribute("nextMove", new BufferAttribute(field.moves[1], 3));
+        if (field.moves.length) shape.setAttribute("moved", new BufferAttribute(field.moves[0], 3));
+        if (field.moves.length > 1) {
+          shape.setAttribute("nextMove", new BufferAttribute(field.moves[1], 3));
+          shape.setAttribute("nextNormal", new BufferAttribute(facing(field, field.moves[1]), 3));
+        }
       }
       shape.setIndex(new BufferAttribute(room ? new Uint32Array(corners) : field.order, 1));
       if (room) {
@@ -235,9 +288,13 @@ export class Pane {
       paint.colorNode = room ? color.mul(attribute<"float">("shade", "float").oneMinus()) : color;
       if (room) paint.positionNode = positionLocal.add(attribute<"vec3">("drift", "vec3").mul(this.since));
       else if (field.moves.length) {
-        const move = attribute<"vec3">("move", "vec3");
+        const move = attribute<"vec3">("moved", "vec3");
         const delta = field.moves.length > 1 ? mix(move, attribute<"vec3">("nextMove", "vec3"), this.blend) : move;
-        paint.positionNode = positionLocal.add(delta.mul(this.less));
+        const place = positionLocal.add(delta.mul(this.less));
+        paint.positionNode = this.isFlat || field.moves.length < 2 ? place : Fn(() => {
+          normalLocal.assign(mix(attribute<"vec3">("normal", "vec3"), attribute<"vec3">("nextNormal", "vec3"), this.blend).normalize());
+          return place;
+        })();
       }
       this.mesh = new Mesh(shape, paint);
       this.mesh.frustumCulled = false;
@@ -272,8 +329,10 @@ export class Pane {
       const amount = mesh.geometry.getAttribute(slot ? "nextAmount" : "amount") as BufferAttribute;
       amount.array = field.values[index]; amount.needsUpdate = true;
       if (field.moves.length) {
-        const move = mesh.geometry.getAttribute(slot ? "nextMove" : "move") as BufferAttribute;
+        const move = mesh.geometry.getAttribute(slot ? "nextMove" : "moved") as BufferAttribute;
         move.array = field.moves[index]; move.needsUpdate = true;
+        const normal = mesh.geometry.getAttribute(slot ? "nextNormal" : "normal") as BufferAttribute;
+        normal.array = facing(field, field.moves[index]); normal.needsUpdate = true;
       }
     }
   }
@@ -369,7 +428,8 @@ export class Pane {
     if (this.field.film.length && w && h) return this.project(this.field, w, h);
     if (!this.mesh || !w || !h || !wall.renderer) return;
     this.dirty = false;
-    this.renderAt(wall, w, h, Math.min(2, window.devicePixelRatio));
+    const dense = this.highRes ? Math.min(2.5, Math.max(2, window.devicePixelRatio * 1.25)) : Math.min(2, window.devicePixelRatio);
+    this.renderAt(wall, w, h, dense);
   }
   /** Export a crisp publication-grade PNG snapshot with title, 5-tick colorbar, units, tool, and method metadata. */
   async snapshot(wall: Wall | null, title: string, low: number, high: number, colors: string[], ticks: string[], subtitle: string, details = ""): Promise<Blob | null> {

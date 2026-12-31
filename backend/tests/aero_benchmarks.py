@@ -297,9 +297,15 @@ def run_ovair_suite(results, out_path):
             build_fn(step)
             span_used = 0.6 if cid == "LBM-07" else L_span
             area = H_m * span_used
+            case_cells = 5_500_000 if cid == "LBM-03" else (4_500_000 if cid == "LBM-06" else 2_500_000)
+            case_passages = 160 if cid in ("LBM-03", "LBM-06") else 45
+            case_room = (6.0, 14.0, 6.5) if cid == "LBM-03" else (4.0, 8.0, 4.0)
+            if cid == "LBM-03":
+                _make_step_extruded_polygon(step, [(-50, -50), (50, -50), (50, 50), (-50, 50)], 400.0)
+                area = H_m * 0.4
             res = ovair.around(
                 str(step), speed=U_10k, area=area, length=D_m, through=True,
-                cells=2_500_000, passages=45, room=(4.0, 8.0, 4.0), curved=True,
+                cells=case_cells, passages=case_passages, room=case_room, curved=True,
             )
             st_d = res["frequency"] * D_m / U_10k
             record_metric(results, f"{cid}a", "Multi-shape bluff wake (Re=10k)", "ovair", "wgpu Vulkan GPU",
@@ -347,7 +353,7 @@ def run_ovair_suite(results, out_path):
         gmsh.model.occ.synchronize()
         gmsh.write(str(disc_step))
         gmsh.finalize()
-        res = ovair.around(str(disc_step), speed=10.0, area=math.pi * 0.1**2, length=0.2, cells=2_500_000, passages=35, room=(3.5, 7.0, 3.5))
+        res = ovair.around(str(disc_step), speed=10.0, area=math.pi * 0.1**2, length=0.2, cells=14_000_000, passages=60, room=(4.0, 8.0, 4.0))
         record_metric(results, "LBM-10", "3D bluff body drag", "ovair", "wgpu Vulkan GPU",
                       "Hoerner (1965) Fluid-Dynamic Drag", "3D circular flat disc Cd", res["drag"], 1.17, 0.12, res["seconds"],
                       {"cells": res["cells"], "across": res["across"]})
@@ -714,17 +720,20 @@ def _make_ahmed_step(path, slant_deg):
         gmsh.finalize()
 
 
-def _run_bfs_driver_seegmiller(tmp_dir):
+def _run_bfs_driver_seegmiller(tmp_dir, *, refinement=1, steps=1500):
     """Driver & Seegmiller (1985) backward-facing step Re_H = 36,000, k-omega SST on native FoamWin GPU (or CPU fallback)."""
     import ovfoam
 
     case = tmp_dir / "bfs_ds1985"
+    if type(refinement) is not int or refinement < 1 or type(steps) is not int or steps < 1:
+        raise ValueError("Use positive integer refinement and iteration count")
     case.mkdir(parents=True, exist_ok=True)
     H = 0.0127  # 1.27 cm step height
     U0 = 44.2
     nu = U0 * H / 36000.0  # Re_H = 36,000 exact
-    # Domain: x in [-10H, 40H], y in [-H, 8H] (inlet y in [0, 8H]), thin z = 0.2H (2 cells, symmetryPlane -> works on FoamWin GPU!)
-    x_in, x_out = -10.0 * H, 40.0 * H
+    # NASA Langley TMR 2DBFS domain: x in [-110H, 40H] develops incoming Re_theta~5000 BL (delta~1.5H at x=-4H),
+    # y in [-H, 8H] (inlet y in [0, 8H]), thin z = 0.2H (2 cells, symmetry -> works on FoamWin GPU!)
+    x_in, x_out = -110.0 * H, 40.0 * H
     y_bot, y_step, y_top = -H, 0.0, 8.0 * H
     dz = 0.2 * H
 
@@ -750,9 +759,9 @@ def _run_bfs_driver_seegmiller(tmp_dir):
         [x_out, y_bot, dz],     # 15
     ]
     blocks = [
-        "hex", [0, 1, 4, 3, 8, 9, 12, 11], [40, 48, 2], "simpleGrading", [0.25, [[0.5, 0.5, 12], [0.5, 0.5, 1/12]], 1],
-        "hex", [1, 2, 5, 4, 9, 10, 13, 12], [140, 48, 2], "simpleGrading", [6.0, [[0.5, 0.5, 12], [0.5, 0.5, 1/12]], 1],
-        "hex", [6, 7, 2, 1, 14, 15, 10, 9], [140, 32, 2], "simpleGrading", [6.0, [[0.5, 0.5, 8], [0.5, 0.5, 1/8]], 1],
+        "hex", [0, 1, 4, 3, 8, 9, 12, 11], [100, 64, 2], "simpleGrading", [0.05, [[0.5, 0.5, 30], [0.5, 0.5, 1/30]], 1],
+        "hex", [1, 2, 5, 4, 9, 10, 13, 12], [160, 64, 2], "simpleGrading", [8.0, [[0.5, 0.5, 30], [0.5, 0.5, 1/30]], 1],
+        "hex", [6, 7, 2, 1, 14, 15, 10, 9], [160, 48, 2], "simpleGrading", [8.0, [[0.5, 0.5, 15], [0.5, 0.5, 1/15]], 1],
     ]
     bdy = [
         "inlet", {"type": "patch", "faces": [[0, 3, 11, 8]]},
@@ -764,6 +773,9 @@ def _run_bfs_driver_seegmiller(tmp_dir):
             [8, 11, 12, 9], [9, 12, 13, 10], [14, 9, 10, 15],
         ]},
     ]
+    for dims in blocks[2::5]:
+        dims[0] *= refinement
+        dims[1] *= refinement
     ovfoam.write(case, "system/blockMeshDict", vertices=verts, blocks=blocks, edges=[], boundary=bdy)
     # Turbulence inlet (TI = 1%, nut/nu = 10)
     k0 = 1.5 * (0.01 * U0) ** 2
@@ -809,10 +821,9 @@ def _run_bfs_driver_seegmiller(tmp_dir):
                  snGradSchemes={"default": "limited 0.5"}, wallDist={"method": "meshWave"})
     fast = {"solver": "smoothSolver", "smoother": "symGaussSeidel", "tolerance": 1e-8, "relTol": 0.1}
     ovfoam.write(case, "system/fvSolution",
-                 solvers={"p": {"solver": "GAMG", "smoother": "GaussSeidel", "tolerance": 1e-7, "relTol": 0.05}, '"(U|k|omega)"': fast},
-                 SIMPLE={"nNonOrthogonalCorrectors": 0, "consistent": "yes"},
-                 relaxationFactors={"equations": {"U": 0.9, "k": 0.7, "omega": 0.7}})
-    steps = 600
+                 solvers={"p": {"solver": "GAMG", "smoother": "GaussSeidel", "tolerance": 1e-8, "relTol": 0.05}, '"(U|k|omega)"': fast},
+                 SIMPLE={"nNonOrthogonalCorrectors": 1, "consistent": "no"},
+                 relaxationFactors={"fields": {"p": 0.3}, "equations": {"U": 0.7, "k": 0.5, "omega": 0.5}})
     ovfoam.write(case, "system/controlDict", application="simpleFoam", startFrom="startTime", startTime=0, stopAt="endTime", endTime=steps, deltaT=1,
                  writeControl="timeStep", writeInterval=steps, purgeWrite=1, writeFormat="ascii", writePrecision=8, timeFormat="general", timePrecision=6, runTimeModifiable="false",
                  functions={
@@ -843,10 +854,13 @@ def _run_bfs_driver_seegmiller(tmp_dir):
             "PATH": os.pathsep.join([str(plat / "bin" / "amgx"), str(plat / "bin"), str(plat / "lib"), str(plat / "lib" / "dummy"), str(root / "bin"), *cuda_bins, os.environ.get("PATH", "")]),
         }
         with open(case / "log.gpuSimpleFoam", "w", encoding="utf-8") as out_f:
-            proc = subprocess.run([str(exe), "-case", case.as_posix()], env=env, stdin=subprocess.DEVNULL, stdout=out_f, stderr=subprocess.STDOUT, timeout=300,
+            proc = subprocess.run([str(exe), "-case", case.as_posix()], env=env, stdin=subprocess.DEVNULL, stdout=out_f, stderr=subprocess.STDOUT,
+                                  timeout=max(300, steps * refinement**2 // 4),
                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         used_gpu = proc.returncode == 0 and (case / str(steps) / "wallShearStress").is_file()
     if not used_gpu:
+        if os.environ.get("OV_REQUIRE_GPU") == "1":
+            raise RuntimeError("FoamWin step case failed. CPU fallback disabled.")
         ovfoam.write(case, "system/controlDict", application="simpleFoam", startFrom="startTime", startTime=0, stopAt="endTime", endTime=steps, deltaT=1,
                      writeControl="timeStep", writeInterval=steps, purgeWrite=1, writeFormat="ascii", writePrecision=8, timeFormat="general", timePrecision=6, runTimeModifiable="false",
                      functions={"wss": {"type": "wallShearStress", "libs": ["fieldFunctionObjects"], "patches": ["lowerWall"], "writeControl": "timeStep", "writeInterval": steps, "log": False}})
@@ -898,22 +912,22 @@ def run_ovfoam_suite(results, out_path):
         car25_step = tmp / "ahmed25.step"
         _make_ahmed_step(car25_step, 25.0)
         res25 = ovfoam.around(str(car25_step), str(tmp / "case25"), speed=40.0, area=0.112, length=1.044,
-                              ground=0.0, half=True, fine=0.8, steps=200, gpu=True)
+                              ground=0.0, half=True, fine=1.0, steps=2200, gpu=True)
         bname = "FoamWin GPU" if res25.get("gpu") else "OpenFOAM CPU"
         record_metric(results, "FOAM-01", "Automotive wake (high-drag 25 deg)", "ovfoam", bname,
                       "Ahmed, Ramm & Faltin (1984) SAE 840300", "Ahmed 25-deg body Cd (40 m/s)", res25["drag"], 0.285, 0.08, res25["seconds"],
-                      {"cells": res25["cells"], "y_plus": res25["y_plus"], "mesh_s": res25["mesh_seconds"], "gpu": res25["gpu"]})
+                      {"cells": res25["cells"], "y_plus": res25["y_plus"], "mesh_s": res25["mesh_seconds"], "gpu": res25["gpu"], "settled": res25["settled"]})
         save_ledger(out_path, results)
 
         # FOAM-02: Ahmed 35-deg post-critical low-drag slant (Ahmed et al. 1984: Cd = 0.260, drag DROPS across 30 deg!)
         car35_step = tmp / "ahmed35.step"
         _make_ahmed_step(car35_step, 35.0)
         res35 = ovfoam.around(str(car35_step), str(tmp / "case35"), speed=40.0, area=0.112, length=1.044,
-                              ground=0.0, half=True, fine=0.8, steps=200, gpu=True)
+                              ground=0.0, half=True, fine=1.0, steps=2200, gpu=True)
         bname35 = "FoamWin GPU" if res35.get("gpu") else "OpenFOAM CPU"
         record_metric(results, "FOAM-02a", "Automotive wake bifurcation (35 deg)", "ovfoam", bname35,
                       "Ahmed, Ramm & Faltin (1984) SAE 840300", "Ahmed 35-deg body Cd (40 m/s)", res35["drag"], 0.260, 0.12, res35["seconds"],
-                      {"cells": res35["cells"], "y_plus": res35["y_plus"], "gpu": res35["gpu"]})
+                      {"cells": res35["cells"], "y_plus": res35["y_plus"], "gpu": res35["gpu"], "settled": res35["settled"]})
         # Also verify the physical sign of the critical 30-deg drag drop: Cd(25) - Cd(35) > 0 (ref +0.025)
         delta_cd = res25["drag"] - res35["drag"]
         record_metric(results, "FOAM-02b", "Automotive wake bifurcation (25->35)", "ovfoam", bname35,
@@ -1136,7 +1150,7 @@ def run_ovair_3d_suite(results, out_path):
         gmsh.model.occ.synchronize()
         gmsh.write(str(disc_step))
         gmsh.finalize()
-        res = ovair.around(str(disc_step), speed=10.0, area=math.pi * 0.1**2, length=0.2, cells=2_500_000, passages=35, room=(3.5, 7.0, 3.5))
+        res = ovair.around(str(disc_step), speed=10.0, area=math.pi * 0.1**2, length=0.2, cells=14_000_000, passages=60, room=(4.0, 8.0, 4.0))
         record_metric(results, "LBM-10", "3D bluff body drag", "ovair", "wgpu Vulkan GPU",
                       "Hoerner (1965) Fluid-Dynamic Drag", "3D circular flat disc Cd", res["drag"], 1.17, 0.12, res["seconds"],
                       {"cells": res["cells"], "across": res["across"]})

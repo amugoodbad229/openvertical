@@ -32,9 +32,9 @@ function turns(entries: Entry[]) {
 }
 
 /** The worker of a run, doing what it does right now. */
-function AtWork({ run }: { run: Detail["runs"][number] }) {
+function AtWork({ run, size }: { run: Detail["runs"][number]; size: number }) {
   const { stage, mood, what } = atWork(run);
-  return <span role="status" aria-label={what} title={what} className="flex shrink-0"><Bot stage={stage} size={52} mood={mood} /></span>;
+  return <span role="status" aria-label={what} title={what} className="flex shrink-0"><Bot stage={stage} size={size} mood={mood} /></span>;
 }
 
 /** What the agent set out to do, folded: the estimate, what it assumed, and the skills it opened. */
@@ -62,9 +62,9 @@ function RunCard({ run, detail, worker, selected, onOpen }: { detail: Detail; ru
   const hasActions = run.signed_out || stuck || !selected;
   const noteText = runNote(run);
   return (
-    <div className={"space-y-2 rounded-2xl border bg-surface-1 p-3 text-xs " + (selected ? "border-line-strong" : "border-line")}>
-      <div className="flex items-center gap-3 has-[details[open]]:items-start">
-        <AtWork run={run} />
+    <div className={"space-y-2 rounded-xl border bg-surface-1 p-2.5 text-xs " + (selected ? "border-line-strong" : "border-line")}>
+      <div className="flex items-center gap-2.5 has-[details[open]]:items-start">
+        <AtWork run={run} size={34} />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between gap-2">
             <span className="min-w-0 truncate text-[12.5px] font-semibold" title={run.concept?.name}>Run {run.number}{run.concept && ` · ${run.concept.name}`}</span>
@@ -80,12 +80,13 @@ function RunCard({ run, detail, worker, selected, onOpen }: { detail: Detail; ru
       {run.exhausted && <p className="text-warn">Still failing after {run.fixes} fixes. Keep going, or change the goal.</p>}
       {run.infeasible && <div className="rounded-lg bg-surface-2 p-2"><p className="mb-1 font-medium text-warn">The agent found no feasible design</p>
         <Prose text={run.infeasible} run={run.id} className="max-h-48 overflow-y-auto text-xs" /></div>}
-      {run.error && <p className="break-words text-fail">{run.error}</p>}
+      {run.error && <p className={"break-words " + (run.resumes_at ? "text-warn" : "text-fail")}>{run.error}</p>}
       {note && <p role="status" className="text-ink-3">{note}</p>}
       {hasActions && <div className="flex flex-wrap items-center gap-1.5">
         {run.signed_out && <button type="button" className={strong} onClick={() => void login(run.agent)
           .then((r) => setNote(r.opened ? "Finish signing in in the new window, then continue." : "Sign in from a terminal, then continue.")).catch((e: Error) => setNote(e.message))}>Sign in to {own}</button>}
-        {stuck && <button type="button" className={run.signed_out ? button : strong} onClick={() => go("resume")}>{run.status === "failed" ? "Keep going" : "Continue"}</button>}
+        {stuck && <button type="button" className={run.signed_out ? button : strong} onClick={() => go("resume")}>{run.status === "failed" ? "Keep going" : run.resumes_at ? "Continue now" : "Continue"}</button>}
+        {!!run.resumes_at && <button type="button" className={button} onClick={() => go("stop")}>Stop</button>}
         {stuck && other && <button type="button" className={button} onClick={() => { worker.choose(other.agent, other.id); go("resume", { agent: other.agent, model: other.id, effort: mine ? worker.effort : other.effort, modes: worker.on }); }}>Continue with {other.label}{mine && worker.effort && `, ${LEVEL[worker.effort].label.toLowerCase()} reasoning`}</button>}
         {!selected && <button type="button" className={button} onClick={() => onOpen(run, "Overview")}>Open run {run.number}</button>}
       </div>}
@@ -108,12 +109,12 @@ export function Chat({ run, worker, onOpen, onStarted }: {
 
   return (
     <section aria-label="Agent" className="flex min-h-0 flex-col border-r border-line">
-      <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4"
+      <div ref={scroller} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
         onScroll={(e) => { const el = e.currentTarget; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; }}>
         {run.runs.map((item, i) => (
-          <div key={item.id} className="space-y-4">
+          <div key={item.id} className="space-y-3">
             {!(item.concept && run.runs[i - 1]?.concept && run.runs[i - 1].message === item.message) && <><Sent run={item} />
-              <p className="whitespace-pre-wrap break-words rounded-2xl bg-surface-3 px-3 py-2.5 text-[13px] leading-relaxed">{item.message}</p></>}
+              <p className="whitespace-pre-wrap break-words rounded-xl bg-surface-3 px-3 py-2 text-[13px] leading-relaxed">{item.message}</p></>}
             {!item.answer && turns(item.activity).map((turn, i) => <div key={i} className="space-y-2">
               <p className="flex items-center gap-1.5 text-xs font-medium">
                 {isStage(turn.stage) && <Bot stage={turn.stage} size={18} mood="idle" />}
@@ -138,7 +139,7 @@ export function Chat({ run, worker, onOpen, onStarted }: {
           </div>
         ))}
       </div>
-      <div className="shrink-0 px-4 pb-3">
+      <div className="shrink-0 px-3 pb-3">
         <Composer waiting={run.status === "waiting" ? run : undefined} latest={run.concept ? run : run.runs[run.runs.length - 1]} worker={worker}
           onStarted={(started) => { pinned.current = true; onStarted(started); }} />
       </div>

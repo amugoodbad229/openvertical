@@ -9,9 +9,12 @@ use crate::ui::seconds;
 
 pub const W: f32 = 1040.0;
 pub const CARD: f32 = 200.0;
-/// How high the line of the loop lies, and where the cards begin.
-pub const LINE: f32 = 176.0;
-const TOP: f32 = 284.0;
+/// How high the line of the loop lies, how large the box of a stage on it is, and where the cards that hang on it begin.
+pub const LINE: f32 = 196.0;
+pub const NODE: [f32; 2] = [132.0, 120.0];
+const TOP: f32 = LINE + NODE[1] / 2.0 + 36.0;
+/// What a card is called before anybody has planned it.
+const USUAL: [&str; 4] = ["Design", "Simulation", "Measure again", "Second opinion"];
 pub const HEAD: f32 = 46.0;
 pub const ROW: f32 = 21.0;
 pub const PER_LINE: usize = 8;
@@ -255,8 +258,11 @@ pub fn flow(run: &Run, now: i64) -> Work {
     audit.lines = cut(said, 8);
     add(&mut cards, audit);
 
-    let wires = wires(run, &cards);
-    Work { height: cards.iter().map(|c| c.y + c.h).fold(0.0, f32::max) + 14.0, wires, cards }
+    let mut wires = wires(run, &cards);
+    // A card with nothing on it yet says no more than the box it hangs on.
+    cards.retain(|c| c.mark != Mark::Waiting || !c.lines.is_empty() || !c.tries.is_empty() || !c.tool.is_empty() || !USUAL.contains(&&c.title[..]));
+    wires.retain(|w| w.ends.iter().all(|key| cards.iter().any(|c| c.key == *key)));
+    Work { height: cards.iter().map(|c| c.y + c.h).fold(LINE + 76.0, f32::max) + 14.0, wires, cards }
 }
 
 fn wires(run: &Run, cards: &[Card]) -> Vec<Wire> {
@@ -334,7 +340,7 @@ mod tests {
     fn a_solver_that_evolved_is_wired_to_the_simulation_that_uses_it() {
         let w = flow(&run(r#"{"status":"running","stage":"simulate","steps":[{"id":"heat","title":"Heat","kind":"simulate"}],"wiring":{"simulate_heat":{"tool":"Own solver","evolved":["warm-rod"]}},
             "evolved":[{"name":"warm-rod","error":"9 → 0.5 %","passed":true,"best":2,"rounds":[{"n":1,"why":"First","error":"9 %","control":"8 %","better":true},{"n":2,"passed":true,"better":true}]}]}"#), 0);
-        let own = &w.cards[1];
+        let own = w.cards.iter().find(|c| c.key.contains("warm-rod")).unwrap();
         assert_eq!((own.title.as_str(), own.time.as_str(), own.lines[0].value.as_str(), own.tries[0].mark, own.tries[1].best), ("Warm rod", "2 rounds", "9 → 0.5 %", Mark::Open, true));
         assert_eq!(own.tries[0].words, "Round 1: First\nError 9 %, control 8 %");
         assert_eq!(w.wires.iter().filter(|w| w.ends.contains(&own.key)).map(|w| w.ends[1].as_str()).collect::<Vec<_>>(), ["simulate_heat"]);
@@ -348,7 +354,9 @@ mod tests {
         assert_eq!(w.cards[0].lines[0].value, "6 → 8 mm");
         assert!(w.wires.iter().any(|w| w.ends[0] == "search" && w.from[0] == w.to[0]));
         let old = flow(&run(r#"{"status":"running","loop":[{"stage":"design","status":"passed"},{"stage":"simulate","status":"failed","rows":[{"name":"Tip","pass":false}]},{"stage":"design","status":"running"}]}"#), 0);
-        assert_eq!(old.cards.iter().map(|c| c.mark).collect::<Vec<_>>(), [Mark::Running, Mark::Waiting, Mark::Waiting, Mark::Waiting]);
-        assert!(old.cards.iter().all(|c| c.lines.is_empty()));
+        assert_eq!(old.cards.iter().map(|c| c.mark).collect::<Vec<_>>(), [Mark::Running]); // the others have nothing to say yet
+        assert!(old.cards[0].lines.is_empty() && old.wires.is_empty());
+        let bare = flow(&run("{}"), 0);
+        assert!(bare.cards.is_empty() && bare.height > LINE && bare.height < LINE + 100.0);
     }
 }

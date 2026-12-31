@@ -4,10 +4,10 @@
 
     seen = ovperson.watch("dance.mp4", files)       the person in 3D, frame by frame, and what was wrong with the film
     plan = ovperson.robot_motion(model, seen)       the same movement for the Unitree G1, within its joint limits, 50 times a second
-    ran = ovperson.follow(model, plan, files)       the MimicNow controller makes the robot do it in physics
+    ran = ovperson.follow(model, plan, files)       the MimicDuo controller makes the robot do it in physics
     ovperson.film(model, plan, ran, "motion.glb")   the robot, the intended motion as a ghost, and the person beside it
 
-InstantHMR sees the pose, RF-DETR finds the person, MimicNow (a controller trained once on hours of human motion, not on this film)
+InstantHMR sees the pose, RF-DETR finds the person, MimicDuo (a controller trained once on hours of human motion, not on this film)
 drives the 29 motors of the Unitree G1. Every other robot, from MuJoCo Menagerie or your own file, is driven by ovrobots.py. Physics is MuJoCo, as in String World's own robots. Lengths are metres, Z is up, the person starts facing +X.
 """
 
@@ -276,45 +276,29 @@ def _upright(points, rate):
 # ---------------------------------------------------------------- The robot
 
 def g1(folder):
-    """The Unitree G1 with its real motors: 29 joints driven as MimicNow was trained, on a floor."""
+    """The Unitree G1 with its real motors: 29 joints driven as MimicDuo was trained, on a floor."""
     import mujoco
 
-    small, middle, large, wrist = 0.003609725, 0.010177520, 0.025101925, 0.00425
-    motors = {"hip_pitch": (88, middle), "hip_roll": (139, large), "hip_yaw": (88, middle), "knee": (139, large), "ankle_pitch": (50, 2 * small), "ankle_roll": (50, 2 * small),
-              "waist_yaw": (88, middle), "waist_roll": (50, 2 * small), "waist_pitch": (50, 2 * small), "shoulder_pitch": (25, small), "shoulder_roll": (25, small),
-              "shoulder_yaw": (25, small), "elbow": (25, small), "wrist_roll": (25, small), "wrist_pitch": (5, wrist), "wrist_yaw": (5, wrist)}
     stand = {"hip_pitch": -0.312, "knee": 0.669, "ankle_pitch": -0.363, "elbow": 0.6, "left_shoulder_roll": 0.2, "right_shoulder_roll": -0.2, "shoulder_pitch": 0.2}
-    spec = mujoco.MjSpec.from_file(str(Path(folder) / "g1_29dof.xml"))
+    spec = mujoco.MjSpec.from_file(str(Path(folder) / "g1_eval.xml"))
     spec.option.timestep, spec.option.integrator = 0.005, mujoco.mjtIntegrator.mjINT_IMPLICITFAST
     spec.option.cone = mujoco.mjtCone.mjCONE_PYRAMIDAL
     spec.worldbody.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 1], friction=[1, 0.005, 0.0001])
     for geom in spec.geoms:
         if geom.group == 0 and geom.name != "floor":
             geom.group = 3  # shapes for contact, not for the eye
+            geom.conaffinity = 1  # its own arms and legs stop it too
     for site, body, at in (("pelvis_up", "pelvis", (0, 0, 0.25)), ("chest", "torso_link", (0, 0, 0.25)), ("l_toe", "left_ankle_roll_link", (0.12, 0, 0)), ("r_toe", "right_ankle_roll_link", (0.12, 0, 0)),
                            ("l_side", "left_ankle_roll_link", (0, 0.08, 0)), ("r_side", "right_ankle_roll_link", (0, 0.08, 0))):
         spec.body(body).add_site(name=site, pos=at)
-    home, reach = [], []
-    for joint in spec.joints:
-        if joint.name == "floating_base_joint":
-            continue
-        kind = joint.name.removesuffix("_joint")
-        plain = kind.replace("left_", "").replace("right_", "")
-        effort, inertia = motors[plain]
-        stiff, damp = inertia * (20 * np.pi) ** 2, 4 * inertia * 20 * np.pi
-        joint.armature = inertia
-        drive = spec.add_actuator(name=kind, target=joint.name, trntype=mujoco.mjtTrn.mjTRN_JOINT)
-        drive.gainprm[0], drive.biastype = stiff, mujoco.mjtBias.mjBIAS_AFFINE
-        drive.biasprm[1], drive.biasprm[2] = -stiff, -damp
-        drive.forcelimited, drive.forcerange = True, [-effort, effort]
-        home.append(stand.get(kind, stand.get(plain, 0.0)))
-        reach.append(0.25 * effort / stiff)
     model = spec.compile()
+    names = [model.joint(j).name.removesuffix("_joint") for j in range(1, model.njnt)]
+    home = [stand.get(n, stand.get(n.replace("left_", "").replace("right_", ""), 0.0)) for n in names]
     at = {"pelvis": "pelvis", "pelvis_up": "pelvis_up", "torso": "torso_link", "chest": "chest", **{f"{s}_{k}": f"{s}_{k}" for s in "lr" for k in ("toe", "side")},
           **{f"{s}_{k}": f"{long}_{link}" for s, long in (("l", "left"), ("r", "right")) for k, link in (("hip", "hip_roll_link"), ("knee", "knee_link"), ("ankle", "ankle_roll_link"),
              ("shoulder", "shoulder_roll_link"), ("elbow", "elbow_link"), ("wrist", "wrist_yaw_link"), ("hand", "rubber_hand"))}}
     # `at`: where in the body each part is. `reach`: metres to the marks above the pelvis and ahead of and beside the ankle.
-    return SimpleNamespace(model=model, home=np.array(home), gain=np.array(reach), names=[model.joint(j).name.removesuffix("_joint") for j in range(1, model.njnt)],
+    return SimpleNamespace(model=model, home=np.array(home), gain=0.25 * model.actuator_forcerange[:, 1] / model.actuator_gainprm[:, 0], names=names,
                            at=at, sole=0.035, knee=0.06, reach=(0.25, 0.12, 0.08), notes=[], lowest=None)
 
 
@@ -454,44 +438,66 @@ def _weights(path):
         return Reader(archive.open(f"{top}/data.pkl")).load()
 
 
-class MimicNow:
-    """The trained controller: the last ten states of the robot and the next ten moments of the plan in, 29 joint targets out."""
+class MimicDuo:
+    """The trained controller. In: the robot's last ten states, how its body lies against the plan, and eight moments of the plan up to 0.88 s ahead.
+    Out: 29 joint targets. It never sees where the robot is on the floor. After Jia et al., arXiv 2612.45358; the weights have a licence of their own (THIRD_PARTY_NOTICES.md)."""
 
-    def __init__(self, path, robot):
-        saved = _weights(path)
-        self.net, self.robot, self.symmetric = saved["pi"], robot, "symmetric_policy" in saved["pi"]
-        mirror = [robot.names.index(n.replace("left_", "@").replace("right_", "left_").replace("@", "right_")) for n in robot.names]
-        flip = np.array([-1.0 if n.endswith(("_roll", "_yaw")) else 1.0 for n in robot.names])
-        way, spin, turn = [1, -1, 1], [-1, 1, -1], [1, -1, -1, 1, 1, -1]
-        at = lambda start: [start + i for i in mirror]
-        self.act = np.array(mirror), flip
-        self.obs = np.array([*at(0), *at(29), *range(58, 64), *at(64), *range(93, 99)]), np.concatenate([flip, flip, spin, way, flip, turn])
-        one = [*range(15), *at(15), *at(44)]
-        self.goal = np.array([73 * k + i for k in range(10) for i in one]), np.tile(np.concatenate([way, turn, way, spin, flip, flip]), 10)
-        motor = robot.model.actuator_biasprm[:, 2] / robot.model.actuator_biasprm[:, 1]
-        self.lead = 0.25 * motor
+    AHEAD = 0, 1, 2, 3, 8, 16, 28, 44  # frames of the plan
 
-    def _through(self, name, x):
-        layers = sorted({int(k.split(".")[1]) for k in self.net if k.startswith(name + ".")})
-        for i in layers:
-            x = x @ self.net[f"{name}.{i}.weight"].T + self.net[f"{name}.{i}.bias"]
-            if i != layers[-1]:
-                x = np.where(x > 0, x, np.expm1(np.minimum(x, 0)))
-        return x
+    def __init__(self, path, robot, plan, bodies):
+        import mujoco
 
-    def _norm(self, name, x):
-        return (x - self.net[f"{name}.mean"]) / np.sqrt(self.net[f"{name}.var"] + 1e-4)
+        saved, model = _weights(path), robot.model
+        self.net, self.norm, self.robot, self.plan, self.bodies = saved["eval_actor"], saved["actor_obs_norm"], robot, plan, bodies
+        self.spare, self.before, self.history = mujoco.MjData(model), np.zeros(29), None
+        self.low, self.high = model.jnt_range[1:].T + 4 * robot.gain * np.array([[-1], [1]])
+        self.turn = turn = _turns(plan.qpos[:, 3:7])
+        ahead = turn[:, :2, 0] / np.linalg.norm(turn[:, :2, 0], axis=1, keepdims=True)
+        go = plan.qvel[:, :2]
+        self.goal = np.column_stack([plan.qpos[:, 7:] - robot.home, plan.qvel[:, 6:] / 5, -turn[:, 2], plan.qvel[:, 3:6] / 2, (ahead * go).sum(1), ahead[:, 0] * go[:, 1] - ahead[:, 1] * go[:, 0],
+                                     plan.qvel[:, 2], plan.qpos[:, 2]])
 
-    def __call__(self, history, goal):
-        if self.symmetric:
-            history, goal = np.stack([history, history[:, self.obs[0]] * self.obs[1]]), np.stack([goal, goal[self.goal[0]] * self.goal[1]])
-        else:
-            history, goal = history[None], goal[None]
-        history, goal = history.astype(np.float32), goal.astype(np.float32)
-        code = np.tanh(self._through("enc", self._norm("goal_norm", goal)))
-        out = self._through("dec", np.concatenate([code, self._norm("obs_norm", history).reshape(len(goal), -1)], 1))
-        out = out + (goal[:, 15:44] - self.robot.home + self.lead * goal[:, 44:73] * 10) / self.robot.gain
-        return (out[0] + out[1][self.act[0]] * self.act[1]) / 2 if self.symmetric else out[0]
+    def _body(self, joints, speeds, spin, up):
+        """Where its parts are and how fast they move, seen from the pelvis, and how high each is above the lowest."""
+        import mujoco
+
+        model, data = self.robot.model, self.spare
+        data.qpos[:], data.qvel[:] = [0, 0, 0, 1, 0, 0, 0, *joints], [0, 0, 0, *spin, *speeds]
+        mujoco.mj_kinematics(model, data)
+        mujoco.mj_comPos(model, data)
+        mujoco.mj_comVel(model, data)
+        at, moves = data.xpos[self.bodies], data.cvel[self.bodies]
+        high = at @ up
+        return at, moves[:, 3:] + np.cross(moves[:, :3], at - data.subtree_com[1]), high - high.min()
+
+    def _layer(self, x, weight, norm):
+        x = x @ self.net[weight + ".w.weight"].T
+        x = x - x.mean()
+        x = x / np.sqrt((x * x).mean() + 1e-5) * self.net[norm + ".weight"] + self.net[norm + ".bias"]
+        return x / (1 + np.exp(-x))
+
+    def _even(self, x, norm):
+        return x / np.sqrt((x * x).mean() + 1e-6) * self.net[norm + ".weight"]
+
+    def __call__(self, data, f):
+        plan, last = self.plan, len(self.goal) - 1
+        now, following = _turns(data.qpos[None, 3:7])[0], min(f + 1, last)
+        state = np.concatenate([data.qpos[7:] - self.robot.home, data.qvel[6:] / 5, data.qvel[3:6] / 2, -now[2], self.before])
+        self.history = np.tile(state, (10, 1)) if self.history is None else np.vstack([self.history[1:], state])
+        at, moves, high = self._body(data.qpos[7:], data.qvel[6:], data.qvel[3:6], now[2])
+        to, go, up = self._body(plan.qpos[following, 7:], plan.qvel[following, 6:], plan.qvel[following, 3:6], self.turn[following, 2])
+        seen = np.concatenate([self.history.ravel(), (now.T @ self.turn[f])[:, :2].T.ravel(), np.clip(10 * (at - to), -5, 5).ravel(), np.clip(moves - go, -5, 5).ravel(), high / 0.3, np.exp(-high / 0.03),
+                               to.ravel() / 0.3, go.ravel(), up / 0.3, np.exp(-up / 0.03), self.goal[np.minimum(f + np.array(self.AHEAD), last)].ravel()]).astype(np.float32)
+        seen = np.clip((seen - self.norm["mean"]) * self.norm["inv_std"], -self.norm["clip"], self.norm["clip"]).astype(np.float32)
+        code = self._even(seen[1160:], "goal_enc.in_norm")
+        for i in (0, 1):
+            code = self._layer(code, f"goal_enc.layers.{i}", f"goal_enc.norms.{i}")
+        code = np.tanh(self.net["goal_enc.out_w.w.weight"] @ code + self.net["goal_enc.out_bias"])
+        x = self._layer(self._even(np.concatenate([seen[:1364], code]), "embedder.norm"), "embedder.w", "emb_act_norm")
+        for i in (0, 1, 2):
+            x = self._layer(x, f"pyramid.{i}.w", f"pyramid.{i}.norm")
+        self.before = 2 * (0.25 * self.net["predictor.mean_w.w.weight"] @ self._even(x, "post_norm") + self.net["predictor.mean_bias"])
+        return np.clip(plan.qpos[following, 7:] + self.robot.gain * self.before, self.low, self.high)
 
 
 def _turns(quaternions):
@@ -506,22 +512,13 @@ def follow(robot, plan, files, push=0.0, tell=lambda share: None):
     import mujoco
 
     model, data, ghost = robot.model, mujoco.MjData(robot.model), mujoco.MjData(robot.model)
-    brain, last = MimicNow(Path(files) / "mimicnow.pt", robot), len(plan.times) - 1
-    turn, before, history = _turns(plan.qpos[:, 3:7]), np.zeros(29), None
+    turn, last = _turns(plan.qpos[:, 3:7]), len(plan.times) - 1
     data.qpos[:], data.qvel[:] = plan.qpos[0], plan.qvel[0]
-    bodies = [model.body(n).id for n in ("pelvis", "torso_link", *(f"{s}_{b}" for s in ("left", "right") for b in ("hip_roll_link", "knee_link", "ankle_roll_link", "shoulder_roll_link", "elbow_link", "wrist_yaw_link")))]
+    bodies = sorted(model.body(n).id for n in ("pelvis", "torso_link", *(f"{s}_{b}" for s in ("left", "right") for b in ("hip_roll_link", "knee_link", "ankle_roll_link", "shoulder_roll_link", "elbow_link", "wrist_yaw_link"))))
+    brain = MimicDuo(Path(files) / "mimicduo.pt", robot, plan, bodies)
     out, limits = SimpleNamespace(qpos=[], off=[], share=[], slip=[], held=None), model.actuator_forcerange[:, 1]
     for f in range(last + 1):
         now = _turns(data.qpos[None, 3:7])[0]
-        rel = now.T @ turn[f]
-        state = np.concatenate([data.qpos[7:] - robot.home, data.qvel[6:], data.qvel[3:6], -now[2], before, rel[:, :2].ravel()])
-        history = np.tile(state, (10, 1)) if history is None else np.vstack([history[1:], state])
-        ahead = np.minimum(np.arange(f + 1, f + 11), last)
-        yaw = np.arctan2(turn[f][1, 0], turn[f][0, 0])
-        flat = np.array([[np.cos(yaw), np.sin(yaw), 0], [-np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
-        goal = np.concatenate([(plan.qpos[ahead, :3] - plan.qpos[f, :3]) @ flat.T, (flat @ turn[ahead])[:, :, :2].reshape(10, 6),
-                               np.einsum("fji,fj->fi", turn[ahead], plan.qvel[ahead, :3]), plan.qvel[ahead, 3:6], plan.qpos[ahead, 7:], 0.1 * plan.qvel[ahead, 6:]], 1).ravel()
-        before = brain(history, goal)
         ghost.qpos[:] = plan.qpos[f]
         mujoco.mj_kinematics(model, ghost)
         mujoco.mj_kinematics(model, data)
@@ -537,7 +534,7 @@ def follow(robot, plan, files, push=0.0, tell=lambda share: None):
             out.held = plan.times[f]
         if out.held is not None and plan.times[f] > out.held + 1:
             break
-        data.ctrl[:] = robot.home + robot.gain * before
+        data.ctrl[:] = brain(data, f)
         for _ in range(4):
             mujoco.mj_step(model, data)
         if f % 50 == 0:
@@ -603,8 +600,8 @@ def main():
         (want.out / "seen").mkdir(parents=True, exist_ok=True)
         seen = watch(want.film, want.files, want.start, want.end, keep=want.out / "seen", tell=lambda s: tell("watch", s))
         tell("fit")
-        if want.robot == "unitree_g1":  # the one that MimicNow was trained on
-            robot, drive = g1(want.files / "data/g1_description"), follow
+        if want.robot == "unitree_g1":  # the one that MimicDuo was trained on
+            robot, drive = g1(want.files / "assets/g1_eval"), follow
         else:
             import ovrobots
 

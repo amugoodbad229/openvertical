@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { DOCK } from "@/lib/recording";
 import { BrandMark } from "@/components/BrandMark";
+import { CamerasPage } from "@/components/studio/Cameras";
 import { Bench, Crew, Maker } from "@/components/studio/Bench";
 import { Chat, type Tab } from "@/components/studio/Chat";
 import { Composer } from "@/components/studio/Composer";
-import { Learn } from "@/components/studio/Learn";
+import { HOME, Learn, type Pupil } from "@/components/studio/Learn";
 import type { Worker } from "@/components/studio/Models";
 import { MotionPage } from "@/components/studio/Motion";
 import { RunStatus } from "@/components/studio/Status";
@@ -12,7 +14,7 @@ import { atWork, Bot, ORDER, STAGE } from "@/components/studio/stages";
 import { Team } from "@/components/studio/Team";
 import { UsagePage } from "@/components/studio/Usage";
 import { busy, checkState, coming, goalNote, installing, newer, RUNS_URL, TOOLBOX_URL, update, updateTools, useAgents, useModels, usePoll, useKept, useSaved, type Detail, type Kit, type Model, type Run } from "@/lib/api";
-import { ChartColumn, Download, History, Loader2, PanelLeft, PersonWalking, Search, Settings, SquarePen, Undo } from "@/lib/keyline";
+import { Camera, ChartColumn, ChevronDown, Download, Loader2, PanelLeft, PersonWalking, Search, Settings, SquarePen, Undo } from "@/lib/keyline";
 
 const BAR: Record<string, string> = { passed: "bg-pass", failed: "bg-fail", needs_physical_test: "bg-warn" };
 const toggle = "flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-ink-3 hover:bg-surface-2 hover:text-ink aria-pressed:text-ink";
@@ -49,15 +51,26 @@ function NewGoal({ worker, waiting, progress, onStarted }: { worker: Worker; wai
 }
 
 export default function App() {
-  const [list, offline] = usePoll<{ runs: Run[] }>(RUNS_URL, 2500);
+  const [list, offline] = usePoll<{ runs: Run[] }>(RUNS_URL, 2500, "");
   const runs = list?.runs ?? [];
-  // The open run. "": composing a new goal, which is where every start leads. "motion" and "usage" are pages of their own.
-  const [page, setSelected] = useState(""), moving = page === "motion", counting = page === "usage", current = moving || counting ? "" : page;
-  const [run] = usePoll<Detail>(current ? `${RUNS_URL}/${current}` : null, 2000);
+  // The open run. "": composing a new goal, which is where every start leads. "motion", "cameras" and "usage" are pages of their own.
+  const [page, setSelected] = useState(""), moving = page === "motion", filming = page === "cameras", counting = page === "usage", current = moving || filming || counting ? "" : page;
+  const activeBusy = runs.some((r) => r.id === current && busy(r.status));
+  const [run] = usePoll<Detail>(current ? `${RUNS_URL}/${current}` : null, activeBusy ? 700 : 2000, current || null);
+  // Without a goal on screen Learn has a talk of its own.
+  const [asked, setAsked] = useState(false), [home] = usePoll<Pupil>(current ? null : `${RUNS_URL}/${HOME}`, asked ? 700 : 2000);
+  useEffect(() => setAsked(home?.lessons.at(-1)?.status === "running"), [home]);
+  const pupil: Pupil = (current && run) || home || { id: HOME, thread: HOME, status: "answered", lessons: [] }, beside = current ? "" : page;
   const [tab, setTab] = useState<Tab>("Overview");
   const [sidebar, setSidebar] = useState(() => window.innerWidth >= 900);
-  const [runList, setRunList] = useState(() => window.innerWidth >= 1700);
-  const [learning, setLearning] = useState(false), rail = runList && !learning; // both stand on the right
+  const [runList, setRunList] = useState(false), [learning, setLearning] = useState(false);
+  const [dock, setDock] = useState(0);
+  useEffect(() => {
+    const seen = (e: Event) => setDock((e as CustomEvent<number>).detail);
+    addEventListener(DOCK, seen);
+    return () => removeEventListener(DOCK, seen);
+  }, []);
+  // The model and its data get the whole page: beside them the conversation is one bar until it is opened. Remembered for each of the two.
   const [search, setSearch] = useState("");
 
   const [welcomed, setWelcomed] = useSaved("ov-welcomed");
@@ -111,12 +124,13 @@ export default function App() {
   const started = (target: Run) => open(target, "Overview");
 
   return (
-    <div className="ov-shell flex overflow-hidden bg-ground text-ink">
+    <div className="ov-shell flex overflow-clip bg-ground text-ink">
       {sidebar && <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-surface-0">
         <div className="flex h-12 shrink-0 items-center gap-2 px-3"><BrandMark className="size-6" /><span className="text-sm font-semibold tracking-tight">OpenVertical</span></div>
         <div className="shrink-0 space-y-1 px-2 pb-2">
           <button type="button" onClick={() => setSelected("")} className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-surface-2 " + (page ? "" : "bg-surface-2")}><SquarePen size={15} />New goal</button>
           <button type="button" onClick={() => setSelected("motion")} className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-surface-2 " + (moving ? "bg-surface-2" : "")}><PersonWalking size={15} />Motion</button>
+          <button type="button" onClick={() => setSelected("cameras")} className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-surface-2 " + (filming ? "bg-surface-2" : "")}><Camera size={15} />Cameras</button>
           <label className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-ink-3 focus-within:bg-surface-2"><Search size={15} />
             <input aria-label="Search goals" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className="w-full bg-transparent text-[13px] text-ink placeholder:text-ink-3 focus:outline-none" /></label>
         </div>
@@ -145,40 +159,40 @@ export default function App() {
       </aside>}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
+        <header className="relative flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
           <button type="button" aria-label="Goal list" aria-pressed={sidebar} onClick={() => setSidebar(!sidebar)} className={toggle}><PanelLeft size={16} /></button>
           {!!current && run && <span className="min-w-0 truncate text-[13px] font-medium">{run.title || run.goal}</span>}
           <span className="ml-auto flex shrink-0 items-center gap-1.5 text-xs">
             {offline && <span className="text-warn">Service not responding</span>}
             {!!current && !!run?.cost_usd && <span className="px-1 font-mono text-ink-3" title="Estimated cost at API prices">${run.cost_usd.toFixed(2)}</span>}
-            {!!current && <button type="button" aria-pressed={rail} onClick={() => { setRunList(!rail); setLearning(false); }} className={toggle}><History size={14} />Runs</button>}
+            {!!current && run && <><button type="button" aria-haspopup="true" aria-expanded={runList} onClick={() => setRunList(!runList)} className={toggle}>Run {run.runs.find((r) => r.id === run.id)?.number} of {run.runs.length}<ChevronDown size={13} /></button></>}
           </span>
+          {runList && !!current && run && <><button type="button" aria-label="Close" tabIndex={-1} onClick={() => setRunList(false)} className="fixed inset-0 z-40 cursor-default" />
+            <ul aria-label="Runs" onKeyDown={(e) => { if (e.key === "Escape") setRunList(false); }} className="ov-slide absolute right-3 top-11 z-50 max-h-[70vh] w-64 space-y-1.5 overflow-y-auto rounded-2xl border border-line-strong bg-surface-0 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.72)]">
+              {[...run.runs].reverse().map((item) => <li key={item.id}><button type="button" aria-current={item.id === run.id} onClick={() => { open(item); setRunList(false); }}
+                className={"block w-full rounded-xl border p-2.5 text-left text-xs " + (item.id === run.id ? "border-line-strong bg-surface-2" : "border-line hover:bg-surface-1")}>
+                <span className="flex justify-between"><b className="min-w-0 truncate font-medium">Run {item.number}{item.concept && ` · ${item.concept.name}`}</b>
+                  <Bot {...atWork(item)} size={24} /></span>
+                <span className="mt-2.5 flex h-1.5 gap-px overflow-hidden rounded-full bg-surface-3">
+                  {item.checks.map((c, i) => <span key={i} className={"flex-1 " + BAR[checkState(c)]} />)}
+                </span>
+                <span className="mt-2 flex items-center justify-between"><RunStatus run={item} /><span title={item.by.label}><Maker by={item.by} agent={item.agent} className="size-3.5" /></span></span>
+              </button></li>)}
+            </ul></>}
         </header>
 
         <div className="relative flex min-h-0 flex-1">
-          {moving ? <MotionPage /> : counting ? <UsagePage /> : !current ? <NewGoal progress={progress} worker={worker} waiting={asking} onStarted={started} />
-            : run ? <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[clamp(300px,27vw,26rem)_minmax(0,1fr)]">
+          {!!beside && <section aria-label="Agent" className="flex min-h-0 w-[clamp(248px,17vw,272px)] shrink-0 flex-col justify-end border-r border-line p-3 pt-0">
+            <Composer page={beside} worker={worker} onStarted={started} /></section>}
+          {moving ? <MotionPage /> : filming ? <CamerasPage onRun={(id) => { setSelected(id); setTab("Viewer"); }} /> : counting ? <UsagePage /> : !current ? <NewGoal progress={progress} worker={worker} waiting={asking} onStarted={started} />
+            : run ? <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[clamp(248px,17vw,272px)_minmax(0,1fr)]">
               <Chat key={run.thread} run={run} worker={worker} onOpen={open} onStarted={started} />
               <Stage run={run} tab={tab} onTab={setTab} onSelect={(r) => open(r)} />
             </div> : <p className="p-6 text-xs text-ink-3">Loading</p>}
 
-          {rail && !!current && run && <aside className="flex w-56 shrink-0 flex-col border-l border-line">
-            <p className="flex h-10 shrink-0 items-center justify-between border-b border-line px-3 text-xs font-medium">Runs <span className="text-ink-4">{run.runs.length}</span></p>
-            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2">
-              {[...run.runs].reverse().map((item) => <li key={item.id}><button type="button" aria-current={item.id === run.id} onClick={() => open(item)}
-                  className={"block w-full rounded-xl border p-2.5 text-left text-xs " + (item.id === run.id ? "border-line-strong bg-surface-2" : "border-line hover:bg-surface-1")}>
-                  <span className="flex justify-between"><b className="min-w-0 truncate font-medium">Run {item.number}{item.concept && ` · ${item.concept.name}`}</b>
-                    <Bot {...atWork(item)} size={24} /></span>
-                  <span className="mt-2.5 flex h-1.5 gap-px overflow-hidden rounded-full bg-surface-3">
-                    {item.checks.map((c, i) => <span key={i} className={"flex-1 " + BAR[checkState(c)]} />)}
-                  </span>
-                  <span className="mt-2 flex items-center justify-between"><RunStatus run={item} /><span title={item.by.label}><Maker by={item.by} agent={item.agent} className="size-3.5" /></span></span>
-                </button></li>)}
-            </ul>
-          </aside>}
-          {/* The bot sleeps off the loop, and off the steps of a board. */}
-          {!!current && run && <Learn key={run.thread} run={run} worker={worker} open={learning} onOpen={setLearning} right={rail ? 224 : 0}
-            low={tab === "Workflow" && run.loop.length ? 160 : tab === "Viewer" ? 64 : 12} />}
+          {/* The bot is always there. It sleeps off the loop, and off the steps of a board. */}
+          <Learn key={pupil.thread} run={pupil} page={beside} worker={worker} open={learning} onOpen={setLearning}
+            low={!current ? 12 : tab === "Workflow" && run?.loop.length ? 160 : tab === "Viewer" || tab === "Data" ? Math.max(64, dock + 8) : 12} />
         </div>
       </div>
 

@@ -142,7 +142,7 @@ pub fn picker(s: &App, layer: &mut Vec<El>) -> El {
     if !efforts.is_empty() { said += &format!(", reasoning {name}"); }
     if fast { said += ", fast"; }
     let mut trigger = row().shrink().min_w(0.0).h(32.0).px(10.0).gap(7.0).center_y().radius(16.0).fill(if s.picker.open { SURFACE_3 } else { SURFACE_1 }).hover_fill(SURFACE_3)
-        .label(said).child(maker(s, &by, &agent, 16.0)).child(say(by.label, 12.0, INK_2).truncate().max_w(180.0).shrink().min_w(0.0));
+        .label(said).child(maker(s, &by, &agent, 16.0)).child(say(by.label.trim_start_matches("Claude ").to_owned(), 12.0, INK_2).truncate().max_w(180.0).shrink().min_w(0.0));
     if !efforts.is_empty() { trigger = trigger.child(say(name, 12.0, INK_3)); }
     if fast { trigger = trigger.child(icon(&BOLT, 13.0).color(WARN)); }
     let trigger = trigger.on_press(|s: &mut App, tx: &mut Tx| {

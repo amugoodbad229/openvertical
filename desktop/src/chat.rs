@@ -155,7 +155,7 @@ fn run_card(s: &App, run: &Run, selected: bool) -> El {
     let id = run.id.clone();
     let own = s.agent_label(&run.agent);
     let (stage, mood, what) = at_work(run);
-    let mut state = row().key("work").child(worker(&format!("card-{}", run.id), stage, mood, 52.0));
+    let mut state = row().key("work").child(worker(&format!("card-{}", run.id), stage, mood, 34.0));
     if run.status == "running" {
         state = state.role("status").label(what.clone()).help(what);
     }
@@ -168,9 +168,13 @@ fn run_card(s: &App, run: &Run, selected: bool) -> El {
         actions.push(primary(&format!("Sign in to {own}")).on_press(move |s: &mut App| s.sign_in(&agent)));
     }
     if run.status == "error" || run.status == "stopped" || (run.status == "failed" && !run.attempts.is_empty()) {
-        let words = if run.status == "failed" { "Keep going" } else { "Continue" };
+        let words = if run.status == "failed" { "Keep going" } else if run.resumes_at.is_some() { "Continue now" } else { "Continue" };
         let id = id.clone();
         actions.push(if run.signed_out() { quiet(words) } else { primary(words) }.on_press(move |s: &mut App| s.tell(&id, "resume", json!({}))));
+    }
+    if run.resumes_at.is_some() {
+        let id = id.clone();
+        actions.push(quiet("Stop").on_press(move |s: &mut App| s.tell(&id, "stop", json!({}))));
     }
     let effort = s.effort();
     let picked = s.model().filter(|m| m.agent != run.agent || Some(&m.id) != run.model.as_ref() || *run.effort.as_ref().unwrap_or(&m.effort) != effort);
@@ -209,9 +213,9 @@ fn run_card(s: &App, run: &Run, selected: bool) -> El {
             .child(maker(s, &run.by, &run.agent, 13.0))
             .child(say(run.effort.as_ref().map_or_else(|| run.by.label.clone(), |e| format!("{}, {}", run.by.label, level(e).0.to_lowercase())), 12.0, INK_4).truncate().shrink().min_w(0.0)))
         .child(facts);
-    let top = row().w_full().gap(12.0);
+    let top = row().w_full().gap(10.0);
     let top = if active_run.is_some_and(|r| s.unfolded.contains(&format!("plan-{}", r.id))) { top.items_start() } else { top.center_y() };
-    let mut card = col().key("card").w_full().padding(12.0).gap(8.0).radius(16.0).fill(SURFACE_1).border(1.0, if selected { LINE_STRONG } else { LINE })
+    let mut card = col().key("card").w_full().padding(10.0).gap(8.0).radius(12.0).fill(SURFACE_1).border(1.0, if selected { LINE_STRONG } else { LINE })
         .child(top.child(state).child(about));
     if run.exhausted == Some(true) {
         card = card.child(line(format!("Still failing after {} fixes. Keep going, or change the goal.", run.fixes), WARN));
@@ -220,7 +224,7 @@ fn run_card(s: &App, run: &Run, selected: bool) -> El {
         card = card.child(col().w_full().padding(8.0).gap(4.0).radius(8.0).fill(SURFACE_2).child(line("The agent found no feasible design".into(), WARN)).child(prose(why, &run.id)));
     }
     if let Some(error) = &run.error {
-        card = card.child(line(error.clone(), FAIL));
+        card = card.child(line(error.clone(), if run.resumes_at.is_some() { WARN } else { FAIL }));
     }
     for note in [s.notes.get(&run.id), s.notes.get(&run.agent).filter(|_| run.signed_out())].into_iter().flatten() {
         card = card.child(line(note.clone(), INK_3).role("status"));
@@ -343,7 +347,7 @@ pub fn composer(s: &App, latest: Option<&Run>, layer: &mut Vec<El>) -> El {
     let change = latest.and_then(|r| r.concept.as_ref()).map_or_else(|| "Ask for a change".to_owned(), |c| format!("Ask for a change to {}", c.name));
     let asking = s.waiting().filter(|_| latest.is_some());
     let hint = if let Some(run) = asking { if run.questions.is_empty() { "Changes (optional)" } else { "Or type your own answer" } } else if locked { "The newest run waits for your answer" } else if working { "Change something while it works" } else if latest.is_some() { &change }
-        else { "Function, loads, dimensions, limits, materials" };
+        else { match s.place() { "cameras" => "What should it learn?", "motion" => "What should it do?", "usage" => "What are we building?", _ => "Function, loads, dimensions, limits, materials" } };
     let ready = !locked && !s.sending && !s.goal.text.trim().is_empty() && s.files.iter().all(|f| matches!(f.id, Ok(Some(_))));
     let round = |name: &'static str, mark, on: bool| el().key(name).size(32.0, 32.0).radius(16.0).center().label(name).help(name).fill(if on { INK } else { SURFACE_3 }).child(icon(mark, 16.0).color(if on { GROUND } else { INK_4 }));
     let mut bar = row().key("composer-bar").w_full().h(48.0).px(8.0).gap(4.0).center_y();
@@ -356,7 +360,7 @@ pub fn composer(s: &App, latest: Option<&Run>, layer: &mut Vec<El>) -> El {
             })));
     }
     if !s.usable().is_empty() {
-        bar = bar.child(picker(s, layer));
+        bar = bar.child(picker(s, layer).shrink().min_w(0.0));
     }
     bar = bar.child(el().grow(1.0));
     bar = match latest.filter(|_| working && s.goal.text.trim().is_empty()) {
@@ -380,7 +384,7 @@ pub fn composer(s: &App, latest: Option<&Run>, layer: &mut Vec<El>) -> El {
         }
         None => bar.child(round("Send", &ARROW_UP, ready).disabled(!ready).on_press(|s: &mut App| s.send())),
     };
-    let rows = if latest.is_some() { (2, 8) } else { (4, 12) };
+    let rows = if latest.is_some() || s.aside() { (1, 8) } else { (4, 12) };
     // Enter sends, Shift+Enter starts a new line, as in every chat.
     let (own, none) = (asking.map(|r| r.questions.get(s.asked_at).map_or(String::new(), |q| q.text.clone())), Default::default());
     let (words, key) = own.as_ref().map_or((&s.goal, "goal".to_owned()), |q| (s.own.get(q).unwrap_or(&none), format!("own-{q}")));
@@ -389,14 +393,15 @@ pub fn composer(s: &App, latest: Option<&Run>, layer: &mut Vec<El>) -> El {
         .on_key_preview(|s: &mut App, e, _| { let sends = e.key == Key::Enter && !e.mods.shift; if sends { s.send(); } sends })
         .on_input_paste(|s: &mut App, content, _| s.paste(content))
         .build(kit()).key(key).w_full();
-    let mut shell = col().key("shell").w_full().radius(20.0).fill(SURFACE_1).border(1.0, LINE_STRONG).scale(if s.dropping { 1.012 } else { 1.0 });
+    let dropping = s.dropping && !s.motion.here; // a film dropped there is for that page
+    let mut shell = col().key("shell").w_full().radius(20.0).fill(SURFACE_1).border(1.0, LINE_STRONG).scale(if dropping { 1.012 } else { 1.0 });
     if let Some(run) = asking {
         shell = shell.clip_rounded(20.0).child(asks(s, run));
     } else if !s.files.is_empty() {
         shell = shell.child(tray(s));
     }
     shell = shell.child(col().w_full().px(8.0).pt(6.0).child(field)).child(bar);
-    if s.dropping {
+    if dropping {
         shell = shell.child(drop_here("Drop to attach"));
     }
     let mut out = col().w_full().gap(6.0).child(shell);
@@ -407,11 +412,11 @@ pub fn composer(s: &App, latest: Option<&Run>, layer: &mut Vec<El>) -> El {
 }
 
 pub fn chat(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
-    let mut list = col().key(format!("chat-{}", run.thread)).w_full().grow(1.0).min_h(0.0).padding(16.0).gap(16.0).scroll(ScrollSpec::stick_bottom());
+    let mut list = col().key(format!("chat-{}", run.thread)).w_full().grow(1.0).min_h(0.0).padding(12.0).gap(12.0).scroll(ScrollSpec::stick_bottom());
     for (i, item) in run.runs.iter().enumerate() {
         // Several ways to build one goal share the message that asked for them.
         let again = item.concept.is_some() && i > 0 && run.runs[i - 1].concept.is_some() && run.runs[i - 1].message == item.message;
-        let mut one = col().key(item.id.clone()).w_full().gap(16.0).children((!again || item.answer.is_some() || !item.activity.is_empty()).then(|| message(s, item, again)));
+        let mut one = col().key(item.id.clone()).w_full().gap(12.0).children((!again || item.answer.is_some() || !item.activity.is_empty()).then(|| message(s, item, again)));
         // What it waits for is asked in the message box.
         if item.answer.is_none() && !(item.status == "waiting" && item.id == run.id) {
             one = one.child(run_card(s, item, item.id == run.id));
@@ -419,7 +424,7 @@ pub fn chat(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
         list = list.child(one);
     }
     col().h_full().border_sides([0.0, 1.0, 0.0, 0.0], LINE).child(list)
-        .child(col().w_full().px(16.0).pb(12.0).child(composer(s, run.latest(), layer)))
+        .child(col().w_full().px(12.0).pb(12.0).child(composer(s, run.latest(), layer)))
 }
 
 #[cfg(test)]

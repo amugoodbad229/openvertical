@@ -154,7 +154,7 @@ export function Stage({ run, tab, onTab, onSelect }: {
         {!run ? <p className="p-6 text-xs text-ink-3">Results appear here.</p>
           : tab === "Overview" ? <Overview key={run.id} run={run} />
           : tab === "Workflow" ? <Canvas key={run.id} run={run} />
-          : tab === "Viewer" ? <Viewer key={run.id} run={run} />
+          : tab === "Viewer" ? <Viewer key={run.id} run={run} onData={() => onTab("Data")} />
           : tab === "Data" ? <Data key={run.thread} run={run} onSelect={onSelect} />
           : tab === "Checks" ? <Checks run={run} />
           : tab === "Files" ? <Files key={run.id} run={run} />

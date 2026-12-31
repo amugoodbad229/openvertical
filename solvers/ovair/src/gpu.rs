@@ -4,6 +4,8 @@ use bytemuck::{Pod, Zeroable};
 use wgpu::util::DeviceExt;
 
 use crate::shader;
+#[path = "../../hardware.rs"]
+mod hardware;
 
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Pod, Zeroable)]
@@ -38,72 +40,14 @@ pub struct GpuContext {
 
 impl GpuContext {
     pub fn init(backend_choice: &str, force_f32: bool) -> Result<Self, String> {
-        let backends = match backend_choice {
-            "vulkan" => wgpu::Backends::VULKAN,
-            "dx12" => wgpu::Backends::DX12,
-            "metal" => wgpu::Backends::METAL,
-            _ => {
-                // Prefer Vulkan on Windows/Linux (faster SPIR-V->PTX on NVIDIA & AMD), Metal on macOS; fallback to DX12.
-                if cfg!(target_os = "macos") {
-                    wgpu::Backends::METAL
-                } else {
-                    wgpu::Backends::VULKAN | wgpu::Backends::DX12
-                }
-            }
-        };
-
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
-            backends,
-            ..Default::default()
-        });
-
-        let adapter = pollster::block_on(async {
-            if backend_choice == "auto" && cfg!(target_os = "windows") {
-                // Explicitly try Vulkan first on Windows, then DX12
-                let vk_inst = wgpu::Instance::new(&wgpu::InstanceDescriptor {
-                    backends: wgpu::Backends::VULKAN,
-                    ..Default::default()
-                });
-                if let Ok(a) = vk_inst
-                    .request_adapter(&wgpu::RequestAdapterOptions {
-                        power_preference: wgpu::PowerPreference::HighPerformance,
-                        force_fallback_adapter: false,
-                        compatible_surface: None,
-                    })
-                    .await
-                {
-                    return Ok(a);
-                }
-            }
-            if let Ok(a) = instance
-                .request_adapter(&wgpu::RequestAdapterOptions {
-                    power_preference: wgpu::PowerPreference::HighPerformance,
-                    force_fallback_adapter: false,
-                    compatible_surface: None,
-                })
-                .await
-            {
-                return Ok(a);
-            }
-            // Software fallback (WARP on Windows, llvmpipe on Linux) when no hardware GPU is present
-            instance
-                .request_adapter(&wgpu::RequestAdapterOptions {
-                    power_preference: wgpu::PowerPreference::LowPower,
-                    force_fallback_adapter: true,
-                    compatible_surface: None,
-                })
-                .await
-        })
-        .map_err(|e| format!("No GPU adapter found (Vulkan / Metal / DX12): {e}"))?;
-
+        // Five storage bindings in group 0 and nine in group 1.
+        let adapter = hardware::select(backend_choice, 14, 8)?;
         let info = adapter.get_info();
         let supported = adapter.features();
         let use_f16 = !force_f32 && supported.contains(wgpu::Features::SHADER_F16);
         let required_features = if use_f16 { wgpu::Features::SHADER_F16 } else { wgpu::Features::empty() };
 
-        let mut limits = adapter.limits();
-        // Clamp only to sensible values if adapter reports gigantic limits
-        limits.max_storage_buffers_per_shader_stage = limits.max_storage_buffers_per_shader_stage.max(10);
+        let limits = adapter.limits();
 
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("ovair"),

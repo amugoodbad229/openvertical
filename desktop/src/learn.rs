@@ -3,7 +3,7 @@
 use rune::{Cx, El, Key, ScrollSpec, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::TextArea;
 
-use crate::api::Run;
+use crate::api::{HOME, Run};
 use crate::bots::{Acts, HEAD, Mood, WINDOW, learn as bot};
 use crate::chat::at_work;
 use crate::look::*;
@@ -17,7 +17,16 @@ pub fn aside(s: &App) -> f32 {
 }
 
 /// What it says before anybody has asked, and what one could ask.
-fn opening(run: &Run) -> (String, [&'static str; 3]) {
+fn opening(s: &App, run: &Run) -> (String, [&'static str; 3]) {
+    if run.id == HOME {
+        let (hello, starters) = match s.place() {
+            "cameras" => ("Ask me about the cameras, or how a robot learns from them.", ["Where do they go?", "How does it learn?", "How much to record?"]),
+            "motion" => ("Ask me how a film becomes a robot's motion.", ["How does it work?", "Why do robots fall?", "How to film well?"]),
+            "usage" => ("Ask me what these numbers mean.", ["What is a token?", "What costs the most?", "How to use less?"]),
+            _ => ("Ask me about any idea, or the physics behind it.", ["What can I build?", "How is it tested?", "Show physics"]),
+        };
+        return (hello.into(), starters);
+    }
     if !run.busy() {
         return ("Ask me about this design, or the physics behind it.".into(), ["Explain design", "Show physics", "What to change?"]);
     }
@@ -46,8 +55,8 @@ fn asks(answer: &str) -> bool {
     answer.trim().lines().last().is_some_and(|l| l.contains('?'))
 }
 
-/// Floating hover chathead popover when asked, with the smaller smooth glasses bot perched on its top-left badge. `right` is what stands to the right of the page.
-pub fn panel(s: &App, run: &Run, cx: &mut Cx<App>, right: f32) -> Vec<El> {
+/// Floating hover chathead popover when asked, with the smaller smooth glasses bot perched on its top-left badge.
+pub fn panel(s: &App, run: &Run, cx: &mut Cx<App>) -> Vec<El> {
     let busy = run.teaching();
     let last = run.lessons.last();
     let told = last.and_then(|l| l.answer.as_deref()).unwrap_or_default();
@@ -59,24 +68,24 @@ pub fn panel(s: &App, run: &Run, cx: &mut Cx<App>, right: f32) -> Vec<El> {
         else if !s.learning { Mood::Asleep }
         else if !s.question.text.trim().is_empty() { Mood::Work(Acts::LISTEN) }
         else if asks(told) { Mood::Work(Acts::ASK) } else { Mood::Idle };
-    // It stays off the newest card of the loop, and off the controls under a model.
-    let low = match s.tab { Tab::Workflow if !run.attempts.is_empty() => 160.0, Tab::Viewer => 64.0f32.max(crate::player::height(s) + 8.0), _ => 16.0 };
+    // It stands off the newest card of the loop, and off the controls under a model.
+    let low = match s.tab { _ if s.composing() => 16.0, Tab::Workflow if !run.attempts.is_empty() => 160.0, Tab::Viewer | Tab::Data => 64.0f32.max(crate::player::height(s).max(s.results.prints.foot) + 8.0), _ => 16.0 };
     let high = (cx.window_height() - 48.0 - if s.trouble.is_some() { 32.0 } else { 0.0 }).max(340.0);
     // Compact floating prompt-chathead height when empty; expands cleanly once conversation begins.
     let pop_h = if run.lessons.is_empty() { 268.0 } else { (high - 36.0).clamp(320.0, 468.0) };
     let edge = 16.0;
     let head = el().key("learn").label(if s.learning { "Close Learn" } else { "Learn" }).size(HEAD, HEAD).radius(HEAD / 2.0).on_press(toggle);
     let head = if s.learning {
-        head.pin(None, None, Some(right + edge + WINDOW - 12.0 - HEAD), Some(edge + pop_h - 10.0 - HEAD))
+        head.pin(None, None, Some(edge + WINDOW - 12.0 - HEAD), Some(edge + pop_h - 10.0 - HEAD))
     } else {
-        head.pin(None, None, Some(right + edge), Some(low))
+        head.pin(None, None, Some(edge), Some(low))
     };
-    let picture = bot(s.learning, mood, low, right, high, pop_h).pin(None, None, Some(0.0), Some(0.0));
+    let picture = bot(s.learning, mood, low, high, pop_h).pin(None, None, Some(0.0), Some(0.0));
     if !s.learning {
         return vec![picture, head.help("Learn")];
     }
 
-    let (hello, starters) = opening(run);
+    let (hello, starters) = opening(s, run);
     let mut page = col().key("lessons").w_full().grow(1.0).min_h(0.0).px(14.0).py(12.0).gap(14.0).scroll(ScrollSpec { stick_bottom: false }).on_layout(|s: &mut App, [_, _, _, h]| s.results.room = h);
     if run.lessons.is_empty() {
         page = page.child(say(hello, 12.5, INK_2).wrap().w_full());
@@ -98,7 +107,7 @@ pub fn panel(s: &App, run: &Run, cx: &mut Cx<App>, right: f32) -> Vec<El> {
     let round = |name: &'static str, mark, on: bool| el().key(name).size(28.0, 28.0).radius(14.0).center().label(name).help(name).fill(if on { INK } else { SURFACE_3 }).child(icon(mark, 14.0).color(if on { GROUND } else { INK_4 }));
     let go = if busy { round("Stop", &STOP, true).on_press(move |s: &mut App| s.tell(&id, "hush", serde_json::json!({}))) }
         else { round("Ask", &ARROW_UP, ready).disabled(!ready).on_press(|s: &mut App| { let words = s.question.text.to_string(); s.learn(&words); }) };
-    let field = TextArea::new(&s.question).label("Your question").placeholder("Ask about this design or physics...").plain().auto_grow(1, 4).on_edit(|s: &mut App| &mut s.question)
+    let field = TextArea::new(&s.question).label("Your question").placeholder(if run.id == HOME { "Ask about anything here..." } else { "Ask about this design or physics..." }).plain().auto_grow(1, 4).on_edit(|s: &mut App| &mut s.question)
         .on_key_preview(|s: &mut App, e, tx| match e.key {
             Key::Enter if !e.mods.shift => { let words = s.question.text.to_string(); s.learn(&words); true }
             Key::Escape => { toggle(s, tx); true }
@@ -131,6 +140,6 @@ pub fn panel(s: &App, run: &Run, cx: &mut Cx<App>, right: f32) -> Vec<El> {
         .child(row().w_full().h(66.0).pl(12.0 + HEAD + 10.0).pr(10.0).center_y().border_sides([0.0, 0.0, 1.0, 0.0], LINE)
             .child(title).child(icon_button(&X, "Close").on_press(toggle)))
         .child(page).child(foot)
-        .pin(None, None, Some(right + edge), Some(edge));
+        .pin(None, None, Some(edge), Some(edge));
     vec![panel, picture, head]
 }

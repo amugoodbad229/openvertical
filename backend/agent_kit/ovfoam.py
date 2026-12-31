@@ -116,7 +116,9 @@ def _skin(step, to, unit, size):
         gmsh.model.occ.importShapes(str(step))
         gmsh.model.occ.synchronize()
         box = gmsh.model.getBoundingBox(-1, -1)
-        for option, value in {"MeshSizeMax": size or max(box[3] - box[0], box[4] - box[1], box[5] - box[2]) / 40, "MeshSizeFromCurvature": 60, "StlOneSolidPerSurface": 0}.items():
+        big = max(box[3] - box[0], box[4] - box[1], box[5] - box[2])
+        # A small rounding must not make the flat faces beside it as fine as itself, nor one that fades out to nothing itself: that is millions of triangles.
+        for option, value in {"MeshSizeMax": size or big / 40, "MeshSizeMin": big / 1500, "MeshSizeExtendFromBoundary": 0, "MeshSizeFromCurvature": 60, "StlOneSolidPerSurface": 0}.items():
             gmsh.option.setNumber("Mesh." + option, value)
         gmsh.model.mesh.generate(2)
         gmsh.write(str(to))
@@ -165,6 +167,16 @@ def _cuda12_bins():
             folders.append(str(folder.resolve()))
             seen_dlls.update(matched)
     return folders if all(req in seen_dlls for req in required) else []
+
+
+def _fetch_cuda():
+    """uv keeps these libraries in its cache, which people empty to win space. Without them the graphics card would stay unused."""
+    root = Path(os.environ.get("OPENVERTICAL_FOAMWIN") or Path.home() / ".openvertical" / "toolbox" / "foamwin")
+    uv = os.environ.get("UV") or shutil.which("uv")
+    if os.name == "nt" and os.environ.get("OPENVERTICAL_NO_GPU") != "1" and uv and next(root.rglob("gpuSimpleFoam.exe"), None):
+        print("ovfoam: fetching NVIDIA's libraries once, about a gigabyte", flush=True)
+        more = [part for name in ("cuda-runtime", "cublas", "cusparse", "cusolver") for part in ("--with", f"nvidia-{name}-cu12")]
+        subprocess.run([uv, "run", "--no-project", "--python", "3.14", *more, "python", "-c", "pass"], stdin=subprocess.DEVNULL, capture_output=True, timeout=1800)
 
 
 def _foamwin():
@@ -284,13 +296,18 @@ def _run_foamwin(case, nu, density, speed, length, area, mean, z0, z1, half, ste
                       },
                   })
         else:
-            # Ensure steady fvSolution also covers epsilon and nuTilda when non-SST turbulence model is chosen
-            sol_path = case / "system" / "fvSolution"
-            sol_txt = sol_path.read_text(encoding="utf-8")
-            sol_txt = sol_txt.replace('"(U|k|omega)"', '"(U|k|omega|epsilon|nuTilda)"')
-            if "epsilon" not in sol_txt:
-                sol_txt = sol_txt.replace("omega 0.7;", "omega 0.7; epsilon 0.7; nuTilda 0.7;")
-            sol_path.write_text(sol_txt, encoding="utf-8", newline="\n")
+            # FoamWin gpuSimpleFoam uses standard SIMPLE: explicit pressure field under-relaxation
+            # and one non-orthogonal corrector prevent pressure limit cycles on snappyHexMesh grids.
+            write(case, "system/fvSolution",
+                  solvers={
+                      "p": {"solver": "GAMG", "smoother": "GaussSeidel", "tolerance": 1e-8, "relTol": 0.05},
+                      '"(U|k|omega|epsilon|nuTilda)"': {"solver": "smoothSolver", "smoother": "symGaussSeidel", "tolerance": 1e-9, "relTol": 0.1},
+                  },
+                  SIMPLE={"nNonOrthogonalCorrectors": 1, "consistent": "no"},
+                  relaxationFactors={
+                      "fields": {"p": 0.3},
+                      "equations": {"U": 0.7, "k": 0.5, "omega": 0.5, "epsilon": 0.5, "nuTilda": 0.5},
+                  })
             # Sample forceCoeffs every 10 steps (or ~20 samples) to avoid copying GPU fields back to host every iteration
             sample_every = max(1, min(10, steps // 20))
             write(case, "system/controlDict", application="foamRun", solver="incompressibleFluid", startFrom="startTime", startTime=0, stopAt="endTime", endTime=steps, deltaT=1,
@@ -357,7 +374,7 @@ def _brae():
     distro = os.environ.get("OPENVERTICAL_WSL_DISTRO", "Ubuntu-24.04")
     probe = subprocess.run(
         [wsl, "-d", distro, "--", "bash", "-lc", "test -x $HOME/ov-gpu/brae/build/brae && echo OK"],
-        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10,
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90,  # it may be asleep, and waking up beside a full processor takes long
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if probe.returncode == 0 and "OK" in probe.stdout:
@@ -421,8 +438,15 @@ def _run_brae(case, wait=3600):
 
 
 def around(step, folder, speed, area, length=None, unit=0.001, ground=None, half=False, density=1.2, viscosity=1.8e-5, fine=1.0, layers=4, steps=600,
-           cores=None, picture=None, wait=3600, gpu=True, unsteady=False, turbulence="kOmegaSST", polyhedral=False):
+           cores=None, picture=None, wait=3600, gpu=True, unsteady=False, turbulence="kOmegaSST", polyhedral=False, *, require_gpu=False, vector_path=None):
     """Drag and lift of a solid in a steady or unsteady DDES/URANS wind (FoamWin GPU or OpenFOAM CPU)."""
+    if vector_path is not None and not picture:
+        raise ValueError("Velocity vectors require the sampled flow picture")
+    if gpu and not (_foamwin() or _brae()):
+        _fetch_cuda()
+    strict = require_gpu or os.environ.get("OV_REQUIRE_GPU") == "1"
+    if strict and (not gpu or not (_foamwin() or _brae())):
+        raise RuntimeError("A GPU OpenFOAM solver is required. CPU fallback disabled.")
     case, cores = Path(folder), cores or globals()["cores"]()
     if case.exists():
         shutil.rmtree(case)
@@ -564,7 +588,8 @@ def around(step, folder, speed, area, length=None, unit=0.001, ground=None, half
             if p.is_file():
                 txt = re.sub(r'"proc\.\*"\s*\{[^}]*\}\s*', "", p.read_text(encoding="utf-8", errors="replace"))
                 p.write_text(txt, encoding="utf-8", newline="\n")
-        run("potentialFoam", case, "-initialiseUBCs", wait=wait)
+        if not strict:
+            run("potentialFoam", case, "-initialiseUBCs", wait=wait)
         # Prefer native Windows FoamWin (zero WSL), then Linux/WSL brae
         used_gpu = _run_foamwin(case, nu, density, speed, length, area, mean, z0, z1, half, steps, wait=wait, unsteady=unsteady, turbulence=turbulence) or (not unsteady and _run_brae(case, wait=wait))
         if used_gpu:
@@ -572,10 +597,14 @@ def around(step, folder, speed, area, length=None, unit=0.001, ground=None, half
             write(case, "system/looks", functions=looks)
             run("simpleFoam", case, "-postProcess", "-latestTime", "-dict", "system/looks", wait=wait)
     if not used_gpu:
+        if strict:
+            raise RuntimeError("GPU OpenFOAM solve unavailable or failed. CPU fallback disabled.")
+        if gpu:
+            print("ovfoam: no graphics card solver ran, so the processor computes this, which takes far longer. log.brae or log.gpuSimpleFoam in the case folder says why.", flush=True)
         run("potentialFoam", case, "-initialiseUBCs", cores=cores, wait=wait)
         run("simpleFoam", case, cores=cores, wait=wait, watch=watch)
     if picture and _pictures(case):
-        _draw(_pictures(case)[-1], picture, density, mirror, near, live=False)
+        _draw(_pictures(case)[-1], picture, density, mirror, near, live=False, vector_path=vector_path)
     rows = history(case)
     fifth = max(1, len(rows) // 5)
     mean_of = lambda some, key: sum(r[key] for r in some) / len(some)
@@ -621,7 +650,7 @@ def _surface(path):
     return points, np.array(faces), np.array(words[p:p + n], float), np.array(words[u:u + 3 * n], float).reshape(n, 3)
 
 
-def _draw(path, to, density, mirror, near, live):
+def _draw(path, to, density, mirror, near, live, vector_path=None):
     """The pressure on the skin, whole when only half was computed, and beside it the speed of the air in a cut through the middle (..._flow.glb)."""
     import numpy as np
 
@@ -641,6 +670,10 @@ def _draw(path, to, density, mirror, near, live):
     flat = cut[:, [0, 2]]
     around = around[((flat[around].max(1) > low) & (flat[around].min(1) < high)).all(1)]
     used, around = np.unique(around, return_inverse=True)
+    if vector_path is not None:
+        # Do not move off-screen samples to the clipped border.
+        inside = used[((flat[used] >= low) & (flat[used] <= high)).all(1)]
+        ovfield.arrows(vector_path, cut[inside], u[inside], "Velocity", "m/s", tool="ovfoam")
     cut[:, [0, 2]] = np.clip(flat, low, high)  # a straight edge
     ovfield.save(Path(to).with_name(Path(to).stem + "_flow.glb"), cut[used], around.reshape(-1, 3), np.linalg.norm(u[used], axis=1), "Flow speed", "m/s", metres=True, live=live, note=note)
 

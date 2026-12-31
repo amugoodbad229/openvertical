@@ -341,6 +341,18 @@ def _rates(row, prompt, speed):
     return [p * (times or 1) for p in all_]
 
 
+def spent(used):
+    """The least a turn without a result has cost, from its (model, usage) counts. The last words of each message are not in them."""
+    prices, total = _prices(), 0
+    for model, u in used:
+        fresh, cached, written, output = (_n(u.get(k)) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens"))
+        hour = _n((u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens"))
+        if row := _listed(prices, model):
+            f, c, w, h, o = _rates(row, fresh + cached + written, "")
+            total += fresh * f + cached * c + (written - hour) * w + hour * h + output * o
+    return total
+
+
 # ---------------------------------------------------------------- The page
 
 def summary(days=30):
@@ -481,6 +493,11 @@ def _limit(name):
     if not windows:
         windows, note = _LIMITS.get(name, {}).get("windows", []), "Could not be read just now."
     return {"id": name, "label": agents.AGENTS[name]["label"], "windows": windows, "note": note}
+
+
+def back(name):
+    """When the used up plan of this agent is there again (seconds since 1970), if that can be read."""
+    return max((_at(w["resets"]) or 0 for w in (_limit(name)["windows"] if name in ASK else []) if w["left"] == 0), default=0) or None
 
 
 def limits():

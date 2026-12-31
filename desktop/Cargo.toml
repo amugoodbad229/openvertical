@@ -6,6 +6,10 @@ description = "OpenVertical desktop app: design, simulate and verify hardware go
 publish = false
 
 [dependencies]
+wgpu = { version = "27", default-features = false, features = ["wgsl", "vulkan", "dx12", "metal"] }
+pollster = "0.4"
+bytemuck = "1"
+png = "0.18"
 rune = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1" }
 rune-http = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1" }
 rune-jpeg = { git = "https://github.com/anomalyco/rune", rev = "5c80d78b8028ce258864d3b4225f4f44ee2a67a1" }
@@ -62,7 +66,9 @@ resources = [
     "../backend/search.py:service/backend/search.py",
     "../backend/agents.py:service/backend/agents.py",
     "../backend/hardware.py:service/backend/hardware.py",
+    "../backend/cameras.py:service/backend/cameras.py",
     "../backend/motions.py:service/backend/motions.py",
+    "../backend/prints.py:service/backend/prints.py",
     "../backend/updates.py:service/backend/updates.py",
     "../backend/usage.py:service/backend/usage.py",
     "../backend/evolve.py:service/backend/evolve.py",
@@ -95,10 +101,12 @@ resources = [
     "../backend/agent_kit/guard.ts:service/backend/agent_kit/guard.ts",
     "../backend/agent_kit/ovplot.py:service/backend/agent_kit/ovplot.py",
     "../backend/agent_kit/ovfem.py:service/backend/agent_kit/ovfem.py",
+    "../backend/agent_kit/ovsolid.py:service/backend/agent_kit/ovsolid.py",
     "../backend/agent_kit/ovfcm.py:service/backend/agent_kit/ovfcm.py",
     "../backend/agent_kit/ovmesh3d.py:service/backend/agent_kit/ovmesh3d.py",
     "../backend/agent_kit/ovrans_kernels.py:service/backend/agent_kit/ovrans_kernels.py",
     "../backend/agent_kit/ovrans.py:service/backend/agent_kit/ovrans.py",
+    "../backend/agent_kit/ovenv.py:service/backend/agent_kit/ovenv.py",
     "../backend/agent_kit/ovem.py:service/backend/agent_kit/ovem.py",
     "../backend/agent_kit/ovmag.py:service/backend/agent_kit/ovmag.py",
     "../backend/agent_kit/ovbob.py:service/backend/agent_kit/ovbob.py",
@@ -107,6 +115,7 @@ resources = [
     "../backend/agent_kit/ovmotion.py:service/backend/agent_kit/ovmotion.py",
     "../backend/agent_kit/ovperson.py:service/backend/agent_kit/ovperson.py",
     "../backend/agent_kit/ovrobots.py:service/backend/agent_kit/ovrobots.py",
+    "../backend/agent_kit/ovcamera.py:service/backend/agent_kit/ovcamera.py",
     "../backend/agent_kit/ovparts.py:service/backend/agent_kit/ovparts.py",
     "../backend/agent_kit/ovtouch.py:service/backend/agent_kit/ovtouch.py",
     "../backend/agent_kit/ovgrains.py:service/backend/agent_kit/ovgrains.py",
@@ -119,6 +128,7 @@ resources = [
     "../backend/agent_kit/ovair.py:service/backend/agent_kit/ovair.py",
     "../backend/agent_kit/ovxlb.py:service/backend/agent_kit/ovxlb.py",
     "../backend/agent_kit/ovpyfr.py:service/backend/agent_kit/ovpyfr.py",
+    "../backend/agent_kit/sprue.py:service/backend/agent_kit/sprue.py",
     "../backend/agent_kit/ovevolve.py:service/backend/agent_kit/ovevolve.py",
     "../backend/agent_kit/skills/aero-eddies/SKILL.md:service/backend/agent_kit/skills/aero-eddies/SKILL.md",
     "../backend/agent_kit/skills/aero-fast/SKILL.md:service/backend/agent_kit/skills/aero-fast/SKILL.md",

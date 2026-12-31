@@ -1032,12 +1032,12 @@ thread_local!(static LEARNER: RefCell<Option<Learner>> = const { RefCell::new(No
 
 /// Asleep in the bottom-right corner (`16` from `right`, `low` above the floor). Asked, it puts its glasses on and hops cleanly
 /// onto the top-left chathead badge of its floating hover popover (`pop_h` tall, inset `16` from the bottom-right corner).
-pub fn learn(open: bool, mood: Mood, low: f32, right: f32, height: f32, pop_h: f32) -> El {
+pub fn learn(open: bool, mood: Mood, low: f32, height: f32, pop_h: f32) -> El {
     let edge = 16.0;
-    let width = WINDOW + right + edge * 2.0;
+    let width = WINDOW + edge * 2.0;
     el().key("learn-bot").size(width, height).inert().a11y_hidden().shape_with_live(&PULSE, move |_, _, shape| {
         let t = now();
-        let (q, over, low, mood, since, (old, old_since)) = LEARNER.with_borrow_mut(|life| {
+        let (q, over, at, mood, since, (old, old_since)) = LEARNER.with_borrow_mut(|life| {
             let m = life.get_or_insert(Learner { q: if open { FULL } else { 0.0 }, over: open as u8 as f32, low, mood, since: t - LONG, before: (mood, t - LONG), painted: t });
             let step = ((t - m.painted) as f32).clamp(0.0, 0.05);
             m.painted = t;
@@ -1050,16 +1050,16 @@ pub fn learn(open: bool, mood: Mood, low: f32, right: f32, height: f32, pop_h: f
             (m.q, m.over, m.low, m.mood, m.since, m.before)
         });
         let gone = (t - since) as f32;
-        ask(matches!(mood, Mood::Work(_)) || gone < 3.0 || (0.001..FULL).contains(&q) || (0.001..1.0).contains(&over));
+        ask(matches!(mood, Mood::Work(_)) || gone < 3.0 || (at - low).abs() > 0.3 || (0.001..FULL).contains(&q) || (0.001..1.0).contains(&over));
         let mut p = pose(LEARN, old, t as f32, (t - old_since) as f32).mix(pose(LEARN, mood, t as f32, gone), ease(gone / 0.3));
         let part = q / FULL;
         // On the way it leans and hops gracefully onto the floating chathead badge.
         let (way, go) = (if open { -1.0 } else { 1.0 }, ease(over));
         p.lean += 8.0 * way * bump(over);
         p.tall += 0.14 * bump(over) - 0.12 * bump((over - 0.8) / 0.2);
-        let closed_x = width - right - edge - HEAD;
-        let closed_y = height - low - HEAD;
-        let open_x = width - right - edge - WINDOW + 12.0;
+        let closed_x = width - edge - HEAD;
+        let closed_y = height - at - HEAD;
+        let open_x = width - edge - WINDOW + 12.0;
         let open_y = height - edge - pop_h + 10.0;
         let from = [closed_x * (1.0 - go) + open_x * go, closed_y * (1.0 - go) + open_y * go - 10.0 * bump(over)];
         let mut b = Brush { shape, from, scale: HEAD / 48.0, seen: 1.0, #[cfg(test)] reach: 0.0 };

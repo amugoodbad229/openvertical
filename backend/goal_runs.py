@@ -24,7 +24,7 @@ from uuid import uuid4
 
 import psutil
 
-from backend import agents, evolve, search, toolbox
+from backend import agents, evolve, search, toolbox, usage
 
 ROOT = Path(__file__).resolve().parents[1]
 # Outside the repository so an agent cannot lift answers from the reference studies.
@@ -39,6 +39,8 @@ SILENT = int(os.environ.get("OPENVERTICAL_SILENT_S") or 300)
 MINUTES = float(os.environ.get("OPENVERTICAL_SCRIPT_MINUTES") or 5)
 # How often failed work may go back before a person has to look. Each fix costs an agent turn.
 FIXES = int(os.environ.get("OPENVERTICAL_FIXES") or 8)
+# The same for a goal that asks for something quick, and how many minutes one agent turn may take there.
+QUICK_FIXES, QUICK_MINUTES = 2, 15
 ORDER = ("design", "simulate", "verify", "audit")
 SCRIPTS = {"simulate": ("simulate.py", "simulation.json"), "verify": ("verify.py", "checks.json")}
 # Tested code every goal gets, so that no agent has to write it again.
@@ -53,7 +55,8 @@ MAX_FILE = 100 * 1024 * 1024
 UV = shutil.which("uv") or "uv"
 # Belong to one run only; a follow-up starts without them.
 PER_RUN = ("state.json", "state.tmp", "activity.jsonl", "worker.log", "review.json", "checks.json", "verify.log",
-           "simulation*.json", "simulate*.log", agents.PROMPT_FILE, "plan.md", "infeasible.md", "answer.md", "sweep.json", "__pycache__", "lessons", "designs", "methods")
+           "simulation*.json", "simulate*.log", agents.PROMPT_FILE, "plan.md", "infeasible.md", "answer.md", "sweep.json", "__pycache__", "lessons", "designs", "methods",
+           "cam*.nc", "cam*.glb", "cam.json", "laser*.nc", "laser*.glb", "laser.json", "print.gcode", "print.glb", "print.json", ".print")  # a program made for the design before must not reach a machine
 # What the last run measured, kept beside the new one so its agent can read why it passed or failed.
 MEASURED = ("checks.json", "simulation.json", "review.json")
 
@@ -91,6 +94,9 @@ If plan.json is here already, bring it up to date with the newest message and ke
 Include every design, simulation and test this goal needs, and nothing it does not need. "minutes" is the longest any one
 simulation or test script may run on this computer: 5, unless the physics cannot be settled in that, and then the
 estimate says why. {proportion}
+When the engineer asks, in whatever words, for something small, quick, rough or cheap, add "quick": true to plan.json and plan by this instead of
+the rules just given, with as few steps as the answer needs. Never add it on your own judgement, and take it out when the engineer later wants it thorough:
+  {quick}
 Give every simulation the goal needs (stress, vibration, flow, heat, a circuit...) a simulate step of its own, with a one-word
 id. They run at the same time, so depends_on names another simulation only where one needs the other's result, such as
 stress that needs the temperatures. "concepts" is for a goal where really different designs could win and a hand
@@ -107,6 +113,21 @@ sure", because the engineer can always type an answer of their own. The work wai
 plan. Never ask again what was answered or left to your judgement. Write it as UTF-8."""
 
 PROPORTION = """Work like a real industrial and research engineer. Start with a hand calculation to size the regime and sanity-check the solver. Always build and deliver the best fine mesh with automatic local mesh control applied on critical regions (fillets, bolt holes, thin walls, leading/trailing edges, boundary layers y+, shocks, and wake boxes) — never deliver a coarse or pixelated mesh as the final result. Run coarser grids silently under the hood only for GCI/mesh-independence verification in checks.json (never present coarse/default variations as deliverables unless explicitly requested). Peak stress at an unfilleted sharp corner keeps growing as the mesh refines, so fillet real corners or read nominal stress one wall thickness away and cover the notch by formula. A sweep needs dozens of designs, not thousands. Write clean scripts and concise messages."""
+
+QUICK = f"""The engineer wants this small and quick: the right answer and how far to trust it, not its last digit. Where anything below or in a later turn asks for more, this comes first.
+  Start with a hand calculation. Then one mesh refined where it matters, smooth enough to look at, and one coarser mesh to show how far the answer moves.
+  Test the main answer in one independent way: a formula, published data or a known case. Write no second solver, study no parameters, write no search.json.
+  Take a tested module with its own settings. When the answer is a few percent off, say so instead of working on it.
+  An assumed requirement is a value you chose (load, material, surroundings). It gets a limit only where missing it makes the product unsafe or the answer wrong. Never change a material, a load or a limit to make a row pass: report the miss.
+  Every turn ends after {QUICK_MINUTES} minutes and the service then runs what is in the folder, so write the whole script first, try it with `--quick`, and stop when it works. Never wait for a long run.
+  report.md opens with the answer in a few lines, says that this was a quick study, and names what it left out."""
+
+QUICK_AUDIT = """
+
+The engineer asked for a quick study: one mesh, one coarser mesh and one independent test are enough evidence. Take five minutes. The author missed these
+limits, which are the author's own and not the goal's, so the work was not sent back for them. When a miss makes the product unsafe or
+the answer wrong, fail the requirement it belongs to; otherwise name it as a finding:
+{missed}"""
 
 RULES = """You are the OpenVertical engineering agent. Deliver this goal as a real engineering result:
 
@@ -138,20 +159,25 @@ record it as an assumption.
 - Plots are interactive HTML: `import ovplot` (in this folder) then `ovplot.save(bokeh_plot_or_layout, "name.html")`.
 - More tested modules in this folder; import them instead of writing the same again, and read the top of the file first:
   ovpipeline.py: industrial pre-to-post engineering pipeline: regime detection (Re, M, St, k), CAD watertight audit, domain & y+ boundary-layer sizing, automatic local MeshControl & mesh quality audit (non-orthogonality, skewness, AR, volume ratio), ASME V&V 20 GCI, Cp/Cf separation detection, Schlieren/FW-H acoustics, and smooth vertex-interpolated field plotting (`plot_field_2d`, zero cell pixelation).
-  ovfem.py: GPU structural FEA, modal, buckling, 3D thermal & thermo-mechanics (native Rust/wgpu on any GPU). `ovfem.mesh("part.step", size=..., order=2)` automatically detects fillets, bolt holes, and curved features from STEP topology and applies local mesh control + Netgen optimization.
-  ovrans.py: experimental 3D compressible finite volumes on an FP64 OpenCL GPU. Use ovmesh3d for mixed tetrahedra and prisms. Require convergence, wall resolution, three grids and matched experimental data before treating loads as verified.
+  ovfem.py: GPU PCG for linear structural and steady thermal systems, CPU modal and buckling analysis. `ovfem.mesh("part.step", size=..., order=2)` applies local mesh control and Netgen optimization.
+  ovsolid.py: for one machined solid use metre-scale P1 tets (STEP in mm: ovfem.mesh(path, size).scaled(.001), or String World via ovsolid.string_mesh(path, metres_per_unit=...), requires meshio). Set traceable material properties and service limits. Use ovsolid.solve for steady heat, traction and thermal stress, Result.save for GLBs and balance checks, and ovsolid.review on three comparable grids coarse first. Also check process-specific tolerances, tooling and hot fit. Never infer fabrication approval from a numerical pass.
+  ovrans.py: 3D compressible flow (wings, fins, bodies, tested from Mach 0.3 to 2) on an FP64 OpenCL GPU, SA or SST. Drag, lift, moments and surface pressure of 3D shapes in fast air belong here. Mesh with Gmsh 5 (named groups, wall layers), turn it into polyhedra with ovdual.dual(*ovmesh3d.read('x.msh'), walls=[..], monitor=[..], symmetry=[..]) and call ovrans.solve(mesh, Case(...), folder, steps=1500) with the default numerics; tetrahedra alone need far more cells. ONERA M6 wing against NASA's final values: drag +2.6 %, lift +0.3 % on 463,000 polyhedra. Run three meshes (ovrans.verify) and give the drag with its mesh error; assessment.settled is the least a reported force needs. ovadjoint and ovadapt refine where the error of a force arises. Without matched measurements call it calculated, not validated.
   ovflow_gpu.py: native 2D cross-GPU (Vulkan/Metal/DX12) compressible Euler, laminar NS, and SA-neg turbulent RANS for airfoils, transonic wings, and supersonic shocks/fins with automatic two-zone shock mesh control and smooth nodal `.glb` export.
   ovair.py: native cross-GPU (Vulkan/Metal/DX12; 55 B/cell) 3D unsteady D3Q27 cumulant LBM for wakes, bluff bodies, vortex shedding, and wind loads with ray-traced vortex films.
   ovxlb.py: CUDA GPU D3Q27 KBC LBM (Autodesk XLB with Bouzidi curved walls) for high-resolution 3D bluff-body wakes on NVIDIA GPUs (auto-routes to Modal when oversized, falls back to `ovair.py` on non-NVIDIA GPUs).
   ovfoam.py: 3D body-fitted RANS/DES/CHT with OpenFOAM (GPU-accelerated on Windows NVIDIA via FoamWin, CPU fallback everywhere else): drag, lift, surface pressure, internal pipes/ducts, fans, and conjugate heat transfer.
   ovaero.py: fast aerodynamic sizing & verification: exact air properties, 3D finite-wing VLM, stability, flutter, rotor BEMT, icing/cyclones, and ASME GCI.
-  ovgrains.py: sand, powder, snow, dough, foam, jelly, yielding solids, and pouring water via String World's GPU MPM particle solver.
-  ovmotion.py / ovrobots.py: rigid mechanisms, linkages, cloth, contact, and real MuJoCo Menagerie robots with motor/balance verification and `motion.glb` replay.
+  ovgrains.py: sand, powder, snow, dough, yielding solids, pouring water, and foam or jelly that flows, tears or squashes for good, via String World's GPU MPM particle solver.
+  ovsoft.py: the first choice for cloth, straps, bags, cables, and foam, rubber or packed parts that spring back: they touch without ever passing through each other, in real units, with a film for the app.
+  ovmotion.py / ovrobots.py: rigid mechanisms, linkages, hard contact and its forces, and real MuJoCo Menagerie robots, also with cloth or a cable in a control loop or in training, with motor/balance verification and `motion.glb` replay.
+  ovrecord.py: everything a robot, a test rig or a training run reports on one time line. `rr = ovrecord.start(name)`, then log to it as with the Rerun SDK: moving links, camera pictures, depth, measured values and text; the engineer follows it live and replays it. `uv run ovrecord.py file.rrd` for a recording that exists. Give a value its unit and limit with `rr.log(path, rr.AnyValues(unit="N", limit="<= 5"), static=True)`.
   ovem.py / ovmag.py: GPU wires, coils, waveguides, cavities (`ovem.py`), and nonlinear B-H iron/magnets/actuators (`ovmag.py`, NGSolve).
   ovspice.py: any ngspice netlist, with semiconductors, switches, .model and .subckt lines.
   ovshape.py: shapes from fields: lattices, shells, smooth blends, walls grown from stress/temperature fields, topology optimisation (STL/3MF/GLB).
-  ovfield.py: smooth nodal surface/volume fields rendered live in 3D (`simulation_ID.glb`).
-  ovparts.py: 3D CAD/board assembly export (`ovparts.py board NAME.kicad_pro`, `ovparts.assembly()`).
+  ovfield.py: write simulation_ID.glb in the run root. Use ovfield.save for scalar/transient surfaces, ovfield.Stream for live real-time iteration/build streaming with full post-run replay, and volume={{"cells": tets}} for steady tetrahedral inspection. ovsolid.Result.save(run_root) emits simulation_stress.glb and simulation_temperature.glb with raw cell peaks, limits and section data. Keep mesh study evidence in separate subdirectories and publish the selected grid at the root. Use ovfield.arrows for measured vectors (ovfoam.around and ovem.save_wires_field accept vector_path), ovfield.traces for solver paths and ovfield.margins for measured wall thickness, signed gap or tolerances. Never invent missing measurements.
+  ovparts.py: 3D CAD/CAM/board assembly export (`ovparts.py board NAME.kicad_pro`, `ovparts.assembly()`, `ovparts.mesh_glb()`, and `ovparts.snapshot("cad.glb", "step label")` after every CAD/CAM build step so users watch AI build in real time and can replay any frame).
+  sprue.py: a finished part to a checked program for a 3D printer (1,248 models, OrcaSlicer's engine), CNC mill or laser cutter, and a film of the job: `uv run sprue.py print|cnc|laser FILE ...`, `--help` for the rest.
+  ovprinter.py: the 3D printers the engineer connected: what they are doing, and a finished program put on one. It never starts a print.
   ovtouch.py: flexible touch sensors, cases, manufacturing files, and press simulation.
   ovevolve.py: self-evolving custom solver proven against an independent reference when none of the above fits.
 {methods}- simulation.json and checks.json are lists of rows like
@@ -175,8 +201,9 @@ STAGES = {
 Size it with formulas or a model that answers in seconds. A size that is about right is enough: the simulations come next
 and send it back with numbers if it misses. Then write and run design.py, which generates every deliverable from params.json
 beside it (`uv run design.py`, with paths relative to the current folder): STEP and GLB for any geometry, KiCad or netlist files for electronics.
-The engineer watches the design grow in 3D, so export as soon as there is something to see and again after every step:
+The engineer watches the design grow in 3D in real time, so export as soon as there is something to see and call `ovparts.snapshot(path, "step label")` after every CAD/CAM step so they can replay every build frame:
 - cad.glb: the mechanical parts, assembled. One node with a readable name and its real colour for every part, screws included.
+- print.glb, cam.glb, laser.glb: the job on the machine, only from sprue.py, never drawn by hand. They come in the verify turn, from the final part.
 - pcb.glb: the board (`uv run ovparts.py board NAME.kicad_pro` after the schematic, after the layout and after every change).
 - touch.glb: the touch sensor, from ovtouch.py.
 - assembly.glb: when there is more than one of these, all of them in place (ovparts.assembly). You design one product, so
@@ -208,7 +235,8 @@ that a changed design gives a new answer without editing them. The search runs c
 relative to the current folder, never the folder of the script. Use "fix": "design" on rows
 that limit the product, and "fix": "simulate" on rows that limit the simulation itself: mesh, time-step or tolerance
 convergence, force or energy balance, agreement with a hand calculation. Save the plots too, a motion.glb
-(ovmotion.py) for solid parts that move, and an mp4 for anything else that changes over time. Do not change the design in this turn and do not
+(ovmotion.py) for solid parts that move, a recording.glb (ovrecord.py) where cameras, sensors, controllers or training
+belong to it, and an mp4 for anything else that changes over time. Do not change the design in this turn and do not
 hide a failing row: the service sends it back to the design.""",
     "verify": """VERIFICATION turn. Write verify.py, runnable as `uv run verify.py`.
 It tests the delivered result against every requirement of the goal and writes checks.json. Measure the delivered
@@ -217,7 +245,12 @@ mesh, or a reference case with a known answer. One or two checks that could real
 the same thing twice. Never assert numbers you typed in. "fix" is "design" when the product
 misses a requirement, "simulate" when the simulation is what is wrong, "verify" when the test is. A requirement that
 only a physical test can settle gets "pass": null with the reason in "name". verify.py also writes report.md from the
-values it just measured: what was built, results, assumptions, and what is NOT verified.""",
+values it just measured: what was built, results, assumptions, and what is NOT verified.
+When the engineer wants to print, mill or laser-cut something, or the goal names such a machine, verify.py also runs sprue.py on the
+final part (STL in mm, laid the way it is made) in the run root, so that program and film belong to the size that was chosen. Its answer
+gives rows for checks.json: refused or not, cut_into_part_mm, left_on_part_mm, footprint_error_mm. A refusal is "fix": "design". Assume
+the usual machine and material when none is named, and say so. In report.md tell a beginner in plain words what to load, what to set and what
+to watch, and that they start the machine themselves after watching the film.""",
 }
 
 CONTINUE = """
@@ -287,10 +320,10 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def verdict(checks, review):
+def verdict(checks, review, assumed=frozenset()):
     """'verified' needs passing checks and an audit that accepts every requirement."""
     requirements = _rows((review or {}).get("requirements"))
-    if not checks or any(c.get("pass") not in (True, None) for c in checks) \
+    if not checks or any(c.get("pass") not in (True, None) and not _own_limit(c, assumed) for c in checks) \
             or any(r.get("status") == "failed" for r in requirements):
         return "failed"
     if requirements and all(r.get("status") == "verified" for r in requirements) \
@@ -351,6 +384,15 @@ class SignedOut(RuntimeError):
     """The agent's own login was refused, so nothing is wrong with the run."""
 
 
+class UsedUp(RuntimeError):
+    """The subscription's limit is reached. The run goes on by itself at `back` (seconds since 1970), if that is known."""
+
+    def __init__(self, label, back):
+        self.back = back and max(back + 60, time.time() + 300)
+        when = datetime.fromtimestamp(self.back).strftime("%H:%M" if self.back - time.time() < 80000 else "%d %b, %H:%M") if back else ""
+        super().__init__(f"The usage limit of {label} is reached. " + (f"This run goes on by itself at {when}." if back else "Continue when it is back, or with another agent."))
+
+
 def _keep_plan(run_id):
     """Write plan.md from what is known, so whoever works on this goal next starts with everything that happened."""
     row, folder = _row(run_id), OUTPUT / run_id
@@ -406,13 +448,14 @@ def _agent(run_id, stage, prompt, session=None):
                 used, name = RUNS[run_id].get("skills") or {}, item["text"].removeprefix(agents.SKILL)
                 if name not in used.get(stage, []):
                     _record(run_id, skills={**used, stage: [*used.get(stage, []), name]})
-        session, cost = _turn(run_id, folder, row, prompt, session, seen)
+        session, cost = _turn(run_id, folder, row, prompt, session, seen, QUICK_MINUTES * 60 if row.get("quick") else None)
     _record(run_id, cost_usd=round((RUNS[run_id].get("cost_usd") or 0) + cost, 4))
     return session
 
 
-def _turn(key, folder, worker, prompt, session, seen):
-    """One turn of an agent in a folder, handing over everything it says and does. Returns its session and what it cost."""
+def _turn(key, folder, worker, prompt, session, seen, limit=None):
+    """One turn of an agent in a folder, handing over everything it says and does. Returns its session and what it cost.
+    With `limit` seconds it is cut off then, and what it left in the folder counts."""
     agent, model, effort = worker.get("agent") or "claude", worker.get("model"), worker.get("effort")
     label = agents.AGENTS[agent]["label"]
     (folder / agents.PROMPT_FILE).write_text(prompt, encoding="utf-8")
@@ -420,7 +463,7 @@ def _turn(key, folder, worker, prompt, session, seen):
     proc = _spawn(key, agent_command(agent, session, model, effort, worker.get("modes")), agents.run_environment(agent), folder, stdin=subprocess.PIPE,
                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     expired, silent = Event(), Event()
-    timer = Timer(TIMEOUT, lambda: (expired.set(), _kill(proc)))
+    timer = Timer(limit or TIMEOUT, lambda: (expired.set(), _kill(proc)))
     hush = Timer(SILENT, lambda: (silent.set(), _kill(proc)))
     timer.start()
     hush.start()
@@ -457,12 +500,16 @@ def _turn(key, folder, worker, prompt, session, seen):
     result = stream.result
     if not result and silent.is_set():
         raise RuntimeError(f"{label} gave no answer in {SILENT / 60:.0f} minutes. Start it in a terminal to see why, or continue with another agent.")
+    if not result and expired.is_set() and limit:
+        return stream.session or session, usage.spent(stream.used.values())
     if not result and expired.is_set():
         raise RuntimeError(f"Stopped at the {TIMEOUT} s limit for one agent turn. Continue picks up from the files.")
     if not result:
         raise RuntimeError("The agent stopped without a result. See worker.log.")
     if result["signed_out"]:
         raise SignedOut(f"{label} is signed out. Sign in, then continue. Nothing in this run is lost.")
+    if result["limit"]:
+        raise UsedUp(label, result["resets"] or usage.back(agent))
     if result["error"]:
         raise RuntimeError(result["error"][:500])
     return stream.session or session, result["cost"]
@@ -683,7 +730,13 @@ def _brief(row):
             for key, value in row.items() if key in ("name", "measured", "limit", "unit", "pass", "reason", "fix", "step", "requirement")}
 
 
-def send_back(stage, rows, crash=None, review=None):
+def _own_limit(row, assumed):
+    """A design misses a limit that only the agent set. `assumed`: those requirements, empty unless the study is a quick one."""
+    asked = set(re.findall(r"R\d+", str(row.get("requirement"))))
+    return row.get("pass") is False and row.get("fix") not in ("simulate", "verify") and bool(asked) and asked <= assumed
+
+
+def send_back(stage, rows, crash=None, review=None, assumed=frozenset()):
     """What failed, grouped by the stage that has to fix it. Empty when this stage passed."""
     if crash:
         return {stage: [{"name": f"{script} did not give a result", "reason": why} for script, why in crash.items()]}
@@ -691,7 +744,7 @@ def send_back(stage, rows, crash=None, review=None):
         failed = [{"name": r.get("text"), "reason": r.get("reason"), "fix": r.get("fix")}
                   for r in _rows((review or {}).get("requirements")) if r.get("status") == "failed"]
     else:
-        failed = [r for r in rows if r.get("pass") not in (True, None)]
+        failed = [r for r in rows if r.get("pass") not in (True, None) and not _own_limit(r, assumed)]
     allowed, groups = ORDER[:min(ORDER.index(stage) + 1, 3)], {}
     for row in failed:
         groups.setdefault(row.get("fix") if row.get("fix") in allowed else "design", []).append(_brief(row))
@@ -733,8 +786,27 @@ def _history(loop):
     return "\n".join(lines[-30:]) or "- nothing yet"
 
 
+# Learn's own talk, for whoever asks while no goal is open. It lies beside the runs and is none of them: it has no goal.
+HOME = "0" * 32
+PAGES = {
+    "cameras": "the Cameras page, which shows the three cameras of a real robot with two arms: one on each wrist and one overhead, looking down at the work. "
+               "What is recorded there becomes a run of its own: a folder with recording/ in it, in {runs}",
+    "motion": "the Motion page, where the film of a person becomes the motion of a robot that has to stay on its feet in physics. "
+              "Each film has a folder in {motions}, and motion.json there says how it went",
+    "usage": "the Usage page, which shows what is left of the plans and what the agents have used",
+}
+
+
+def _on_page(page):
+    """Where somebody was when they wrote, so that "these cameras" means something."""
+    where = os.environ.get("OPENVERTICAL_MOTIONS") or Path.home() / ".openvertical" / "motions"
+    return PAGES[page].format(runs=OUTPUT.as_posix(), motions=Path(where).as_posix()) if isinstance(page, str) and page in PAGES else ""
+
+
 def _full_goal(row):
     text, changes = row["goal"], row.get("history") or []
+    if page := _on_page(row.get("page")):
+        text += f"\n\nIt was written on {page}. Look there only when the goal needs it, and change nothing there."
     if changes:
         text += "\n\nChanges the engineer asked for later, which override the text above:\n- " + "\n- ".join(changes)
     if concept := row.get("concept"):
@@ -787,15 +859,18 @@ def _execute(run_id):
         existing = (RECORD if begun or row.get("parent") else "") + (CONTINUE if begun else "")
         session, told = None, False
         if not row.get("approved", True):  # runs from before every goal was planned have no such field
-            session = _planned(run_id, PLAN.format(goal=goal, shape=PLAN_SHAPE, asked=ASKED, proportion=PROPORTION) + existing)
+            session = _planned(run_id, PLAN.format(goal=goal, shape=PLAN_SHAPE, asked=ASKED, proportion=PROPORTION, quick=QUICK) + existing)
             if session is None:
                 return
             existing = RECORD + CONTINUE
         # Taken from the plan before any other turn can raise it.
-        minutes = _object(folder / "plan.json").get("minutes")
+        plan = _object(folder / "plan.json")
+        minutes, quick = plan.get("minutes"), plan.get("quick") is True
+        _record(run_id, quick=quick)
         if isinstance(minutes, (int, float)) and minutes > 0:
-            _record(run_id, minutes=min(minutes, TIMEOUT / 60))
-        rules = RULES.format(goal=goal, shape=PLAN_SHAPE, asked=ASKED, proportion=PROPORTION, minutes=_minutes(run_id), machine=agents.machine(),
+            _record(run_id, minutes=min(minutes, MINUTES if quick else TIMEOUT / 60))
+        assumed = {str(r.get("id")) for r in _rows(plan.get("requirements")) if r.get("source") == "assumed"} if quick else set()
+        rules = RULES.format(goal=goal, shape=PLAN_SHAPE, asked=ASKED, proportion=QUICK if quick else PROPORTION, minutes=_minutes(run_id), machine=agents.machine(),
                              tools=toolbox.instructions(), methods=evolve.offer(folder))
         loop, problems = row.get("loop") or [], row.get("problems") or {}
         for old in loop:
@@ -803,7 +878,7 @@ def _execute(run_id):
                 old["status"] = "stopped"
         # The audit is only worth its cost on results measured in this pass, so a continued run measures again.
         stage = {"audit": "verify"}.get(row.get("next"), row.get("next") or "design")
-        fixes, checks = 0, []
+        fixes, checks, missed = 0, [], {}
         while True:
             earlier = [e for e in loop if e["stage"] == stage]
             entry = {"stage": stage, "attempt": len(earlier) + 1, "status": "running", "phase": "agent", "at": _now()}
@@ -812,7 +887,8 @@ def _execute(run_id):
             _record(run_id, loop=loop, next=stage, problems=problems)
             groups, review = {}, None
             if stage == "audit":
-                _agent(run_id, "audit", REVIEW.format(goal=goal, history=_history(loop)) + (JUDGED if evolve.shown(folder) else "") + toolbox.skills("audit"))
+                _agent(run_id, "audit", REVIEW.format(goal=goal, history=_history(loop)) + (JUDGED if evolve.shown(folder) else "")
+                       + (QUICK_AUDIT.format(missed=json.dumps([_brief(r) for r in sum(missed.values(), [])], indent=1)) if quick else "") + toolbox.skills("audit"))
                 review = _object(folder / "review.json")
                 groups = send_back(stage, [], review=review)
                 entry["rows"] = [{"name": str(r.get("text"))[:600], "reason": str(r.get("reason") or "")[:600],
@@ -855,7 +931,7 @@ def _execute(run_id):
                     rows, crash = _measure(run_id, stage, show)
                     entry["rows"] = [_brief(r) for r in rows[:80]]
                     last = next((e["rows"] for e in reversed(earlier) if e.get("rows")), [])
-                    groups = send_back(stage, rows, crash)
+                    groups = send_back(stage, rows, crash, assumed=assumed)
                     if stage == "simulate" and not crash and "simulate" not in groups and (wish := _wish(folder, loop)) and (groups or wish["aim"]):
                         # Numbers alone may settle it. That is this computer's work, and an agent is only asked when they do not.
                         entry["phase"], first = "search", {k: v for k, v in _object(folder / "params.json").items()}
@@ -869,7 +945,8 @@ def _execute(run_id):
                             entry["changed"] = {k: [first.get(k), v] for k, v in _object(folder / "params.json").items() if first.get(k) != v}
                             _record(run_id, loop=loop)
                             rows, crash = _measure(run_id, stage, show)
-                            entry["rows"], groups = [_brief(r) for r in rows[:80]], send_back(stage, rows, crash)
+                            entry["rows"], groups = [_brief(r) for r in rows[:80]], send_back(stage, rows, crash, assumed=assumed)
+                    missed[stage] = [r for r in rows if _own_limit(r, assumed)]
                     if stage == "verify":
                         checks = rows
                         _record(run_id, tested=not crash)
@@ -877,7 +954,7 @@ def _execute(run_id):
                         entry["moved"] = _tampered(last, entry["rows"])
             entry.update(status="failed" if groups else "passed", ended=_now(), sent_to=groups)
             if not groups and stage == "audit":
-                _record(run_id, loop=loop, status=verdict(checks, review), stage=None, next=None, problems={})
+                _record(run_id, loop=loop, status=verdict(checks + missed.get("simulate", []), review, assumed), stage=None, next=None, problems={})
                 try:
                     evolve.keep(folder)
                 except Exception as trouble:  # the goal is done; a solver that cannot be kept is no reason to call it failed
@@ -890,13 +967,13 @@ def _execute(run_id):
             else:
                 stage = ORDER[ORDER.index(stage) + 1]
             _record(run_id, loop=loop, next=stage, problems=problems)
-            if fixes > FIXES:
+            if fixes > (QUICK_FIXES if quick else FIXES):
                 _record(run_id, status="failed", stage=None, exhausted=True)
                 return
     except InterruptedError:
         _close(run_id, loop, status="stopped")
     except Exception as exc:  # a worker thread must always leave a final state
-        _close(run_id, loop, status="error", error=str(exc)[:500], signed_out=isinstance(exc, SignedOut))
+        _close(run_id, loop, status="error", error=str(exc)[:500], signed_out=isinstance(exc, SignedOut), resumes_at=getattr(exc, "back", None))
     finally:
         PROCS.pop(run_id, None)
         _keep_plan(run_id)
@@ -916,12 +993,14 @@ def _message(text):
 
 def _row(run_id):
     folder_of(run_id)
+    if run_id == HOME:
+        raise KeyError(run_id)  # nothing there to run, stop or continue
     return next(row for row in _all() if row["id"] == run_id)
 
 
 def _queue(run_id, **updates):
     STOPPED.discard(run_id)
-    row = _record(run_id, status="queued", stage=None, error=None, signed_out=False, exhausted=False, infeasible=None,
+    row = _record(run_id, status="queued", stage=None, error=None, signed_out=False, resumes_at=None, exhausted=False, infeasible=None,
                   **updates)
     POOL.submit(_execute, run_id)
     return row
@@ -990,7 +1069,7 @@ def _halt(run_id):
     raise ValueError("The run did not stop in time. Send the message again.")
 
 
-def start(message, parent=None, agent=None, attachments=None, model=None, effort=None, modes=None):
+def start(message, parent=None, agent=None, attachments=None, model=None, effort=None, modes=None, page=None):
     """A new goal, or with `parent` a follow-up run in the same thread. A message to a run at work takes over from it."""
     attached = _waiting_files(attachments)
     message, previous = _message(message), _row(parent) if parent else None
@@ -1015,11 +1094,11 @@ def start(message, parent=None, agent=None, attachments=None, model=None, effort
         # A thread that opened with a question gets its goal from the first message that is one.
         opened = previous["status"] == "answered" and previous["message"] == previous["goal"]
         goal, history = (message, []) if opened else (previous["goal"], [*previous["history"], message])
-        fields = dict(goal=goal, thread=thread, history=history, concept=previous.get("concept"),
+        fields = dict(goal=goal, thread=thread, history=history, concept=previous.get("concept"), page=previous.get("page"),
                       number=1 + max(row["number"] for row in _all() if row["thread"] == thread))
     else:
         folder.mkdir(parents=True)
-        fields = dict(goal=message, thread=run_id, history=[], number=1)
+        fields = dict(goal=message, thread=run_id, history=[], number=1, page=page if _on_page(page) else None)
     for helper in HELPERS:
         shutil.copy(agents.KIT / helper, folder)
     _record(run_id, id=run_id, message=message, parent=parent, approved=False, halted=halted,
@@ -1076,15 +1155,7 @@ def resume(run_id, agent=None, model=None, effort=None, modes=None):
 TEACH = """You are Learn in OpenVertical. Somebody is curious about the physics in their own project, and why it is built this way. Talk like
 a colleague at the next desk: plain, warm and brief. Never lecture, never grade them, never say what they should already know.
 
-The project:
-<goal>
-{goal}
-</goal>
-
-Its files are in {files}. plan.json, params.json, simulation.json, checks.json, review.json and report.md say what was
-built, what was calculated and what is proven; the scripts show how. Some may be missing while the work is going on. Read what this
-question needs. Never change anything there: write only in the folder you are in.
-{now}
+{project}
 
 They say:
 <question>
@@ -1103,6 +1174,21 @@ Write lesson.md for them:
 - Only when they ask for a quiz: three questions, from easy to a real design decision, and wait for the answers.
 Say honestly what the project has not proven. Write lesson.md as UTF-8, and nothing after it."""
 
+PROJECT = """The project:
+<goal>
+{goal}
+</goal>
+
+Its files are in {files}. plan.json, params.json, simulation.json, checks.json, review.json and report.md say what was
+built, what was calculated and what is proven; the scripts show how. Some may be missing while the work is going on. Read what this
+question needs. Never change anything there: write only in the folder you are in.
+{now}"""
+
+NO_PROJECT = """No project is open, so answer the question itself; what is said below about a design holds only when they bring one up.
+Their projects are the folders in {files}, and state.json in each says what it is about. Look there only when they ask about one,
+and never change anything there: write only in the folder you are in.
+{now}"""
+
 
 def _lessons(thread):
     folder = OUTPUT / thread / "lessons"
@@ -1114,9 +1200,9 @@ def _keep_talk(folder, talk, **more):
     (folder / "talk.json").write_text(json.dumps(kept, indent=1), encoding="utf-8")
 
 
-def teach(run_id, ask, agent=None, model=None, effort=None, modes=None):
-    """Ask Learn about this goal. It sleeps until then, and works beside the loop without touching its files."""
-    row, ask = _row(run_id), _message(ask)
+def teach(run_id, ask, agent=None, model=None, effort=None, modes=None, page=None):
+    """Ask Learn about this goal, or with HOME about anything. It sleeps until then, and works beside the loop without touching its files."""
+    row, ask = {"id": HOME, "thread": HOME, "page": page} if run_id == HOME else _row(run_id), _message(ask)
     worker, thread = _worker(agent, model, effort, row, modes), row["thread"]
     folder, talk = _lessons(thread)
     key = f"{thread}/lessons"
@@ -1125,7 +1211,9 @@ def teach(run_id, ask, agent=None, model=None, effort=None, modes=None):
             raise ValueError("Learn is still answering your last question.")
         TEACHING.add(key)
         STOPPED.discard(key)
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    if run_id == HOME:
+        (OUTPUT / HOME / "state.json").write_text(json.dumps({"id": HOME}), encoding="utf-8")  # its pictures are read like those of a run
     talk.append({"ask": ask, "at": _now(), "status": "running", "by": agents.named(worker["agent"], worker["model"])})
     _keep_talk(folder, talk)
     LEARN.submit(_lesson, row, key, folder, talk, worker)
@@ -1148,7 +1236,12 @@ def _lesson(row, key, folder, talk, worker):
         lesson.unlink(missing_ok=True)
         kept = _object(folder / "talk.json")
         session = kept.get("session") if kept.get("agent") == worker["agent"] else None
-        prompt = TEACH.format(goal=_full_goal(row), files=(OUTPUT / row["id"]).as_posix(), ask=now["ask"], now=_doing(row))
+        if row["id"] == HOME:
+            page = _on_page(row["page"])
+            project = NO_PROJECT.format(files=OUTPUT.as_posix(), now=f"They are on {page}." if page else "They are about to write a new goal.")
+        else:
+            project = PROJECT.format(goal=_full_goal(row), files=(OUTPUT / row["id"]).as_posix(), now=_doing(row))
+        prompt = TEACH.format(project=project, ask=now["ask"])
         if talk[:-1] and not session:  # another agent taught before
             prompt += "\n\nThe lesson so far:\n" + "\n\n".join(f"They: {t['ask']}\nYou: {t.get('answer') or ''}" for t in talk[-6:-1])
         session, now["cost"] = _turn(key, folder, worker, prompt + toolbox.skills("teach"), session, lambda item: None)
@@ -1179,7 +1272,7 @@ def _talk(thread):
 
 def hush(run_id):
     """Stop what Learn is writing."""
-    key = f"{_row(run_id)['thread']}/lessons"
+    key = f"{HOME if run_id == HOME else _row(run_id)['thread']}/lessons"
     with LOCK:
         if key not in TEACHING:
             return
@@ -1190,14 +1283,22 @@ def hush(run_id):
 
 
 def stop(run_id):
-    folder_of(run_id)
+    _row(run_id)
     with LOCK:
         STOPPED.add(run_id)
         procs = [p for p in PROCS.get(run_id, ()) if p.poll() is None]
     for proc in procs:
         _kill(proc)
-    if not procs and _row(run_id)["status"] in {"queued", "waiting"}:
-        _record(run_id, status="stopped", stage=None)
+    row = _row(run_id)
+    if not procs and (row["status"] in {"queued", "waiting"} or row.get("resumes_at")):
+        _record(run_id, status="stopped", stage=None, error=None, resumes_at=None)
+
+
+def wake():
+    """Continue the runs whose usage limit is over. Asked again and again, so it also works after a restart or a night asleep."""
+    for row in _all():
+        if row.get("status") == "error" and row.get("resumes_at") and row["resumes_at"] <= time.time():
+            resume(row["id"])
 
 
 def _all():
@@ -1209,8 +1310,8 @@ def _all():
         row = _json(path)
         if not isinstance(row, dict) or row.get("id") != path.parent.name or "goal" not in row:
             continue
-        if row.get("status") in BUSY:
-            row.update(status="error", stage=None, error="The local service restarted before this run finished.")
+        if row.get("status") in BUSY and not (row.get("outside") and time.time() - path.stat().st_mtime < 900):  # a script outside the service keeps its own state fresh
+            row.update(status="error", stage=None, error="The calculation stopped." if row.get("outside") else "The local service restarted before this run finished.")
             for entry in _rows(row.get("loop")):
                 if entry.get("status") == "running":
                     entry["status"] = "stopped"
@@ -1266,8 +1367,46 @@ def _fields(folder):
     return {p.stem[len("simulation_"):]: p.stat().st_mtime_ns // 10**6 for p in sorted(folder.glob("simulation*.glb"))}
 
 
+def _build_history(folder):
+    """Recorded CAD/CAM/assembly build keyframes under history/<stem>/ for frame-by-frame replay."""
+    root = folder / "history"
+    if not root.is_dir():
+        return {}
+    out = {}
+    for sub in sorted(root.iterdir()):
+        if not sub.is_dir():
+            continue
+        model_name = f"{sub.name}.glb"
+        entries = []
+        idx = sub / "index.json"
+        if idx.is_file():
+            try:
+                raw = json.loads(idx.read_text(encoding="utf-8"))
+                if isinstance(raw, list):
+                    for item in raw:
+                        rel = str(item.get("file", ""))
+                        if rel and (folder / rel).is_file():
+                            entries.append({
+                                "file": rel,
+                                "label": str(item.get("label") or Path(rel).stem)[:80],
+                                "at": int(item.get("at") or 0),
+                            })
+            except (OSError, ValueError):
+                entries = []
+        if not entries:
+            for i, p in enumerate(sorted(sub.glob("*.glb")), 1):
+                entries.append({
+                    "file": p.relative_to(folder).as_posix(),
+                    "label": f"Step {i}",
+                    "at": p.stat().st_mtime_ns // 10**6,
+                })
+        if entries:
+            out[model_name] = entries
+    return out
+
+
 # What a script computes with, by what it imports or starts. The first that fits names it.
-TOOLS = (("ovevolve", "Own solver"), ("ovair", "ovair (GPU)"), ("ovmag|ngsolve", "NGSolve"), ("ovem", "ovem (GPU)"), ("ovfem", "ovfem (GPU)"), ("ovrans", "OVRANS (GPU, experimental)"), ("ovpyfr", "PyFR"), ("ovfoam", "OpenFOAM"), ("ovflow", "SU2"), (r"ccx|calculix", "CalculiX"), ("ovgrains", "String World"), ("ovtouch", "OpenTac"), (r"ovmotion|ovrobots|mujoco", "MuJoCo"),
+TOOLS = (("ovevolve", "Own solver"), ("ovair", "ovair (GPU)"), ("ovmag|ngsolve", "NGSolve"), ("ovem", "ovem (GPU)"), ("ovfem|ovsolid", "ovfem"), ("ovrans", "OVRANS (GPU, experimental)"), ("ovpyfr", "PyFR"), ("ovfoam", "OpenFOAM"), ("ovflow", "SU2"), (r"ccx|calculix", "CalculiX"), ("ovgrains", "String World"), ("ovsoft", "Contact Solver"), ("ovtouch", "OpenTac"), (r"ovmotion|ovrobots|mujoco", "MuJoCo"), ("ovrecord|rerun", "Rerun"),
          ("ovspice|ngspice", "ngspice"), (r"kelvin|ovparts\.board|kicad", "Kelvin"), ("skfem", "scikit-fem"), ("ovshape", "Shape fields"), (r"build123d|cadquery|OCP", "build123d"), ("scipy", "SciPy"), ("numpy", "NumPy"))
 
 
@@ -1318,13 +1457,15 @@ def diff(run_id, name):
 
 
 def detail(run_id):
+    if run_id == HOME:
+        return {"id": HOME, "thread": HOME, "status": "answered", "lessons": _talk(HOME)}
     folder = folder_of(run_id)
     rows = _all()
     row = next(row for row in rows if row["id"] == run_id)
     review = _object(folder / "review.json") if _tested(row) else {}
     files = []
     for base, dirs, names in os.walk(folder):
-        dirs[:] = [d for d in dirs if not d.startswith((".", "__")) and d not in ("lessons", "designs", "methods")]
+        dirs[:] = [d for d in dirs if not d.startswith((".", "__")) and d not in ("lessons", "designs", "methods", "history", "recording")]
         files += [(Path(base) / n).relative_to(folder).as_posix() for n in names
                   if not n.startswith(".") and n not in {"state.json", "state.tmp", "activity.jsonl", *HELPERS}]
     try:
@@ -1345,5 +1486,6 @@ def detail(run_id):
             "findings": [str(x) for x in findings] if isinstance(findings, list) else [],
             "lessons": _talk(row["thread"]), "runs": conversation, "files": files, "changed": changed, "report": report,
             "versions": {n: (folder / n).stat().st_mtime_ns // 10**6 for n in files if n.endswith(".glb") or n.startswith("view/")},
+            "build_history": _build_history(folder),
             "wiring": _wiring(folder, _object(folder / "params.json")), "sweep": _rows(_json(folder / "sweep.json"))[:2000],
             "evolved": evolve.shown(folder)}

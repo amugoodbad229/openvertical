@@ -5,9 +5,9 @@
     ovpyfr.run("wing.pyfrm", "case.ini")                  # runs on the best GPU backend automatically
 
 Backends picked automatically by OS:
-    macOS (Apple Silicon): Metal (`-b metal`), then OpenCL, then OpenMP CPU.
-    Windows:               OpenCL (`-b opencl`, NVIDIA/AMD/Intel, zero CUDA SDK needed), then CUDA, then OpenMP CPU.
-    Linux:                 CUDA (`-b cuda`), then HIP (AMD), then OpenCL, then OpenMP CPU.
+    macOS (Apple Silicon): Metal (`-b metal`), then OpenCL.
+    Windows:               OpenCL (`-b opencl`, NVIDIA/AMD/Intel, zero CUDA SDK needed), then CUDA.
+    Linux:                 CUDA (`-b cuda`), then HIP (AMD), then OpenCL.
 
 How far to trust it. `python ovpyfr.py` verifies two exact supersonic benchmarks on the GPU:
     - Mach 3.0 10-degree wedge oblique shock: pressure ratio within 0.5 % of exact Rankine-Hugoniot, shock angle within 2 %.
@@ -105,7 +105,7 @@ def _setup_windows_cuda():
 
 
 def detect_backend():
-    """Choose the fastest working PyFR GPU backend on this computer, falling back to OpenMP CPU."""
+    """Select an available hardware backend. Never switch a simulation to OpenMP."""
     _prepare()
 
     def _has_opencl():
@@ -136,21 +136,19 @@ def detect_backend():
 
     probes = {"metal": _has_metal, "opencl": _has_opencl, "cuda": _has_cuda, "hip": _has_hip}
     if sys.platform == "darwin":
-        order = ("metal", "opencl", "openmp")
+        order = ("metal", "opencl")
     elif os.name == "nt":
-        order = ("opencl", "cuda", "openmp")
+        order = ("opencl", "cuda")
     else:
-        order = ("cuda", "hip", "opencl", "openmp")
+        order = ("cuda", "hip", "opencl")
 
     for name in order:
-        if name == "openmp":
-            return "openmp"
         try:
             if probes[name]():
                 return name
         except Exception:
             continue
-    return "openmp"
+    raise RuntimeError("No supported PyFR GPU backend detected. CPU fallback disabled.")
 
 
 def _invoke(*args):
@@ -174,6 +172,8 @@ def import_mesh(msh_path, pyfrm_path):
 def run(pyfrm, ini, backend="auto", folder=None):
     """Run a PyFR simulation on GPU (`auto` selects Metal on macOS, OpenCL/CUDA on Windows, CUDA/HIP/OpenCL on Linux)."""
     chosen = detect_backend() if backend == "auto" else backend
+    if chosen not in {"cuda", "metal", "hip", "opencl"}:
+        raise ValueError("PyFR requires a hardware backend")
     if chosen == "cuda" and os.name == "nt":
         _setup_windows_cuda()
     here = Path.cwd()
@@ -181,7 +181,21 @@ def run(pyfrm, ini, backend="auto", folder=None):
     try:
         if folder is not None:
             os.chdir(folder)
-        _invoke("run", "-b", chosen, str(pyfrm), str(ini))
+        if chosen == "opencl":
+            # PyFR defaults to all device types. Pin the effective input without
+            # changing the user's file or the working directory for output plugins.
+            from pyfr.inifile import Inifile
+            with Path(ini).open(encoding="utf8") as stream:
+                config = Inifile.load(stream)
+            if config.get("backend-opencl", "device-type", "gpu").lower() != "gpu":
+                raise ValueError("OpenCL device-type must be gpu")
+            config.set("backend-opencl", "device-type", "gpu")
+            with tempfile.TemporaryDirectory() as work:
+                effective = Path(work) / "gpu.ini"
+                effective.write_text(config.tostr(), encoding="utf8")
+                _invoke("run", "-b", chosen, str(pyfrm), str(effective))
+        else:
+            _invoke("run", "-b", chosen, str(pyfrm), str(ini))
     finally:
         os.chdir(here)
     return {"backend": chosen, "seconds": round(time.monotonic() - t0, 2)}

@@ -1,4 +1,4 @@
-//! The loop as one line from the goal to the result. What fails goes back in an arch above it; the work itself hangs below it as cards (flow.rs).
+//! The loop as one line from the goal to the result. What fails goes back above it; the work itself hangs below it as cards (flow.rs).
 
 use rune::{Color, El, Icon, LineCap, LoopSpec, Path, ScrollSpec, Shape, TextStyle, Tx, canvas, col, el, icon, row, text};
 use rune_kit::{Canvas, ZoomPan, zoom_pan::ZoomPanView};
@@ -7,17 +7,18 @@ use serde_json::Value;
 use crate::App;
 use crate::api::{Attempt, Outcome, Row, Run, Stage, show};
 use crate::bots;
-use crate::flow::{self, CARD, Card, Flow, HEAD, LINE as Y, Mark, PER_LINE, ROW, W, Wire, named, place, sized, spent, stale, try_words};
+use crate::flow::{self, CARD, Card, Flow, HEAD, LINE as Y, Mark, NODE, PER_LINE, ROW, W, Wire, named, place, sized, spent, stale, try_words};
 use crate::look::*;
 use crate::ui::*;
 
-/// Where the goal trigger enters and the finish/stop terminal exits on the line.
+/// Where the line begins and ends.
 const GOAL: f32 = 46.0;
 const RESULT: f32 = W - GOAL;
-/// Spacious circular bot arenas so props, jumps, pinwheels and backflips breathe freely without feeling trapped.
-const DISC: f32 = 92.0;
-const GATE_W: f32 = 58.0;
-const GATE_H: f32 = 48.0;
+const GATE: f32 = 56.0;
+const WIDE: f32 = NODE[0];
+const HIGH: f32 = NODE[1];
+fn edge() -> Color { INK.alpha(0.18) }
+fn wire() -> Color { INK_4.alpha(0.8) }
 
 /// One way back in the loop, and whether work has taken it.
 #[derive(Debug, PartialEq)]
@@ -36,49 +37,51 @@ fn passed(run: &Run, stage: Stage) -> bool {
     last(run, stage).is_some_and(|i| run.attempts[i].status == "passed")
 }
 fn backs(run: &Run) -> Vec<Back> {
-    // Every stage can send work back to the design, so that is always drawn. Any other way appears once the work has taken it.
     let mut out = Vec::new();
     for from in Stage::ALL {
         for to in Stage::ALL.into_iter().filter(|to| *to as u8 <= from as u8) {
             let taken = |a: &Attempt| a.is(from) && a.sent(to);
             let count = run.attempts.iter().filter(|a| taken(a)).count();
-            if count == 0 && (to != Stage::Design || from == Stage::Design) {
+            if count == 0 {
                 continue;
             }
             let latest = run.attempts.iter().rposition(taken);
             let live = latest.is_some_and(|i| i + 2 == run.attempts.len()) && run.attempts.last().is_some_and(|a| a.status == "running" && a.is(to));
-            out.push(Back { from, to, count, live, fixed: count > 0 && passed(run, from) && last(run, from) > latest });
+            out.push(Back { from, to, count, live, fixed: passed(run, from) && last(run, from) > latest });
         }
     }
     out
 }
 
-/// An open arrowhead at `tip`, pointing along `way`.
-fn head(shape: Shape, [x, y]: [f32; 2], [dx, dy]: [f32; 2], width: f32, color: Color) -> Shape {
-    let side = |s: f32| [x - 5.0 * dx - 5.0 * s * dy, y - 5.0 * dy + 5.0 * s * dx];
-    shape.line(side(1.0), [x, y], width, LineCap::Round, color).line(side(-1.0), [x, y], width, LineCap::Round, color)
+/// The way back over one stage or more runs above the boxes: up, along and down. Each has a height of its own, so that no two lie on each other.
+/// Its points, and where its note sits.
+fn arch(from: Stage, to: Stage) -> (Vec<[f32; 2]>, [f32; 2]) {
+    const R: f32 = 14.0;
+    let (hops, top) = (from as u8 - to as u8, Y - HIGH / 2.0);
+    let side = 46.0 - 13.0 * f32::from(hops);
+    let (x1, x2) = (place(from) - side, place(to) + side);
+    let y = top + 2.0 - 28.0 * f32::from(match hops { 1 => 1, 3 => 4, _ => 2 + to as u8 });
+    let turn = |x: f32, from: f32| (0..=8).map(move |i| { let a = from + std::f32::consts::FRAC_PI_2 * i as f32 / 8.0; [x + R * a.cos(), y + R - R * a.sin()] });
+    let mut line = vec![[x1, top]];
+    line.extend(turn(x1 - R, 0.0));
+    line.extend(turn(x2 + R, std::f32::consts::FRAC_PI_2));
+    line.push([x2, top - 6.0]);
+    (line, [(x1 + x2) / 2.0, y])
 }
-
-/// The way back over one stage or more, as the four points of a curve, and where its note sits. A longer one goes around the shorter
-/// ones and never crosses them.
-fn arch(from: Stage, to: Stage) -> ([[f32; 2]; 4], [f32; 2]) {
-    let hops = (from as u8 - to as u8) as f32;
-    let (side, r, high) = (36.0 - 10.0 * hops, DISC / 2.0 + 1.0, 16.0 + 32.0 * hops);
-    let (x1, x2, y) = (place(from) - side, place(to) + side, Y - (r * r - side * side).sqrt());
-    ([[x1, y], [x1, y - high * 1.33], [x2, y - high * 1.33], [x2, y]], [(x1 + x2) / 2.0, y - high])
+fn bent([a, b, c, d]: [[f32; 2]; 4]) -> Vec<[f32; 2]> {
+    (0..=96).map(|i| { let t = i as f32 / 96.0; let u = 1.0 - t; [0, 1].map(|k| u * u * u * a[k] + 3.0 * u * u * t * b[k] + 3.0 * u * t * t * c[k] + t * t * t * d[k]) }).collect()
 }
-/// Pieces of a curve, `on` long with `off` between them, `ahead` along the way.
-fn dashes(mut shape: Shape, [a, b, c, d]: [[f32; 2]; 4], (on, off, ahead): (f32, f32, f32), width: f32, color: Color) -> Shape {
-    let at = |t: f32| { let u = 1.0 - t; [0, 1].map(|k| u * u * u * a[k] + 3.0 * u * u * t * b[k] + 3.0 * u * t * t * c[k] + t * t * t * d[k]) };
-    // Every point with how far along the curve it is.
-    let mut line = vec![(0.0, a)];
-    for i in 1..=96 {
-        let (p, (gone, q)) = (at(i as f32 / 96.0), line[i - 1]);
-        line.push((gone + (p[0] - q[0]).hypot(p[1] - q[1]), p));
+/// Pieces of a line, `on` long with `off` between them, `ahead` along the way.
+fn dashes(mut shape: Shape, points: &[[f32; 2]], (on, off, ahead): (f32, f32, f32), width: f32, color: Color) -> Shape {
+    // Every point with how far along the line it is.
+    let mut line = vec![(0.0, points[0])];
+    for p in &points[1..] {
+        let (gone, q) = line[line.len() - 1];
+        line.push((gone + (p[0] - q[0]).hypot(p[1] - q[1]), *p));
     }
-    let long = line[96].0;
+    let long = line[line.len() - 1].0;
     let spot = |s: f32| {
-        let i = line.partition_point(|(gone, _)| *gone < s).clamp(1, 96);
+        let i = line.partition_point(|(gone, _)| *gone < s).clamp(1, line.len() - 1);
         let ((from, p), (to, q)) = (line[i - 1], line[i]);
         let k = (s - from) / (to - from).max(1e-6);
         [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]
@@ -86,24 +89,23 @@ fn dashes(mut shape: Shape, [a, b, c, d]: [[f32; 2]; 4], (on, off, ahead): (f32,
     let mut start = ahead.rem_euclid(on + off) - on - off;
     while start < long {
         let (from, to) = (start.max(0.0), (start + on).min(long));
-        if to > from { shape = shape.stroke_with(vec![spot(from), spot((from + to) / 2.0), spot(to)], false, width, LineCap::Round, color); }
+        if to > from { shape = shape.stroke_with(vec![spot(from), spot((from + to) / 2.0), spot(to)], false, width, LineCap::Butt, color); }
         start += on + off;
     }
     shape
 }
 
-/// Name and state, under the line.
-fn caption(title: &str, note: String) -> El {
-    col().absolute(DISC / 2.0 - 65.0, DISC + 7.0).w(130.0).items_center().gap(2.0).child(strong(title, 14.0)).child(say(note, 12.0, INK_3).truncate().align(rune::Align::Center).w_full())
+/// At work: a light that runs around the box, as on a running n8n node.
+fn spinning([w, h]: [f32; 2], radius: f32, color: Color) -> El {
+    el().size(w, h).radius(radius).conic_gradient([0.5, 0.5], 0.0, [(0.0, color), (0.22, color), (0.38, color.alpha(0.3)), (0.68, color.alpha(0.3)), (0.9, color), (1.0, color)]).looping(LoopSpec::conic_angle(1.5))
+}
+/// Where the line enters or leaves a box.
+fn handle(x: f32, y: f32) -> El {
+    el().absolute(x - 5.5, y - 5.5).size(11.0, 11.0).radius(5.5).inert().fill(SURFACE_3).border(1.5, INK_4)
 }
 
-/// At work: a continuous glowing rim with a bright comet arc sweeping around it, as on a running n8n node.
-fn spinning(size: f32, color: Color) -> El {
-    el().size(size, size).radius(size / 2.0).conic_gradient([0.5, 0.5], 0.0, [(0.0, color), (0.22, color), (0.38, color.alpha(0.42)), (0.68, color.alpha(0.42)), (0.9, color), (1.0, color)]).looping(LoopSpec::conic_angle(1.5))
-}
-
-/// One worker on its disc. The rim is a gauge: how much of what it measured passes.
-fn station(s: &App, run: &Run, stage: Stage) -> El {
+/// One worker in its box. The border says how it went, and a light runs around it while it works. `held`: its work hangs below it.
+fn station(s: &App, run: &Run, stage: Stage, held: bool) -> El {
     let at = last(run, stage);
     let item = at.map(|i| &run.attempts[i]);
     let busy = item.is_some_and(|a| a.status == "running") && run.busy();
@@ -119,52 +121,36 @@ fn station(s: &App, run: &Run, stage: Stage) -> El {
         _ => stage.does().into(),
     };
     let ended = !busy && !old && ["passed", "failed"].contains(&status);
-    let rim = if busy {
-        spinning(DISC, stage_color(stage))
-    } else {
-        let rim = el().size(DISC, DISC).radius(DISC / 2.0);
-        let part = match item.map(share) { Some((good, all)) if all > 0 => good as f32 / all as f32, _ => f32::from(status == "passed") };
-        let bad = item.map_or(0.0, |a| a.rows.iter().filter(|r| r.outcome() == Outcome::Failed).count() as f32 / a.rows.len().max(1) as f32); // the rest could not be tested here
-        if ended { rim.conic_gradient([0.5, 0.5], 0.0, [(0.0, PASS), (part, PASS), (part, WARN), (1.0 - bad, WARN), (1.0 - bad, if bad > 0.0 { FAIL } else { WARN }), (1.0, if bad > 0.0 { FAIL } else { WARN })]) } else { rim.fill(LINE_STRONG) }
-    }.absolute(0.0, 0.0);
-    let said = if note.is_empty() { "at work" } else { &note };
-    let port_col = if busy { stage_color(stage) } else if ended && status == "passed" { PASS } else if ended { FAIL } else { INK_4.alpha(0.75) };
-    let mut disc = el().key(stage.label()).absolute(place(stage) - DISC / 2.0, Y - DISC / 2.0).size(DISC, DISC).label(format!("{}: {said}", stage.label()));
-    disc = disc.child(rim).child(el().absolute(4.0, 4.0).size(DISC - 8.0, DISC - 8.0).radius((DISC - 8.0) / 2.0).clip_rounded((DISC - 8.0) / 2.0).center().fill(if s.stage == Some(stage) { SURFACE_3 } else { SURFACE_1 })
-        .child(bots::bot(&format!("node-{}", stage.label()), stage, if old { bots::Mood::Idle } else { crate::chat::mood(run, stage) }, 48.0)))
-        .child(el().absolute(-4.0, DISC / 2.0 - 4.0).size(8.0, 8.0).radius(4.0).fill(port_col).border(1.5, GROUND))
-        .child(el().absolute(DISC - 4.0, DISC / 2.0 - 4.0).size(8.0, 8.0).radius(4.0).fill(port_col).border(1.5, GROUND));
-    if ended {
-        let (mark, color) = if status == "passed" { (&CHECK, PASS) } else { (&UNDO, FAIL) };
-        disc = disc.child(el().absolute(DISC - 22.0, DISC - 22.0).size(22.0, 22.0).child(land(el().size(22.0, 22.0).radius(11.0).center().fill(color).border(2.0, GROUND).child(icon(mark, 12.0).color(GROUND))).key(format!("ended-{at:?}"))));
-    }
+    // Some of what passed could not be tested here.
+    let (color, sign) = if status != "passed" { (FAIL, &UNDO) } else if item.map(share).is_some_and(|(good, all)| good < all) { (WARN, &HALF) } else { (PASS, &CHECK) };
     let count = run.attempts.iter().filter(|a| a.is(stage)).count();
-    if count > 1 {
-        disc = disc.child(el().absolute(DISC - 20.0, 2.0).h(20.0).px(6.0).center().radius(10.0).fill(SURFACE_3).border(2.0, GROUND).child(mono(count.to_string(), 11.0, INK_2)).help(format!("{count} rounds")));
+    let mut node = el().key(stage.label()).absolute(place(stage) - WIDE / 2.0, Y - HIGH / 2.0).size(WIDE, HIGH).label(format!("{}: {note}", stage.label()));
+    if s.stage == Some(stage) { node = node.child(el().absolute(-7.0, -7.0).size(WIDE + 14.0, HIGH + 14.0).radius(19.0).inert().fill(INK.alpha(0.1))); }
+    if busy { node = node.child(spinning([WIDE + 6.0, HIGH + 6.0], 15.0, stage_color(stage)).absolute(-3.0, -3.0)); }
+    let face = el().size(WIDE, HIGH).radius(12.0).clip_rounded(12.0).fill(SURFACE_2)
+        .child(el().absolute(0.0, 0.0).size(WIDE, 78.0).center().child(bots::bot(&format!("node-{}", stage.label()), stage, if old { bots::Mood::Idle } else { crate::chat::mood(run, stage) }, 50.0)))
+        .child(col().absolute(4.0, HIGH - 45.0).w(WIDE - 8.0).items_center().gap(1.0).child(strong(stage.label(), 14.0)).child(say(note, 11.5, INK_3).truncate().align(rune::Align::Center).w_full()));
+    node = node.child(if busy { face } else if ended { face.border(2.0, color) } else { face.border(1.5, edge()) });
+    let mark = row().absolute(WIDE - 48.0, 7.0).size(40.0, 15.0).gap(4.0).center_y().justify_end().children((count > 1).then(|| mono(count.to_string(), 11.0, if ended { color } else { INK_3 }).help(format!("{count} rounds"))))
+        .children(ended.then(|| land(icon(bold(sign), 14.0).color(color)).key(format!("ended-{at:?}"))));
+    node = node.child(mark).child(handle(0.0, HIGH / 2.0)).child(handle(WIDE, HIGH / 2.0));
+    if held {
+        let points = vec![[7.0, 1.0], [13.0, 7.0], [7.0, 13.0], [1.0, 7.0]];
+        node = node.child(canvas(Shape::new().fill_path(&Path::new().polygon(points.clone()), SURFACE_3).stroke_with(points, true, 1.5, LineCap::Round, INK_4)).absolute(WIDE / 2.0 - 7.0, HIGH - 7.0).size(14.0, 14.0).inert());
     }
-    disc.child(caption(stage.label(), note)).on_press(move |s: &mut App| { s.stage = Some(stage); s.open = at; })
+    node.on_press(move |s: &mut App| { s.stage = Some(stage); s.open = at; })
 }
 
 fn share(a: &Attempt) -> (usize, usize) {
     (a.rows.iter().filter(|r| r.outcome() == Outcome::Passed).count(), a.rows.len())
 }
 
-/// Sculptural n8n-style Start (Goal) and Finish/Stop terminal nodes at either end of the workflow line.
+/// What starts the line, round at its left and with a bolt before it, and what ends it.
 fn gate(title: &'static str, sub: &'static str, which: &'static Icon, accent: Color, active: bool, start: bool, x: f32) -> El {
-    let corners = if start { [24.0, 12.0, 12.0, 24.0] } else { [12.0, 24.0, 24.0, 12.0] };
-    let border = if active { accent.alpha(0.78) } else { INK_4.alpha(0.62) };
-    let core_bg = if active { accent.alpha(0.22) } else { SURFACE_3 };
-    let icon_col = if active { accent } else { INK_2 };
-    let port_x = if start { GATE_W - 4.0 } else { -4.0 };
-    // Align terminal caption baseline identically with the 92px stage arena titles!
-    let cap_top = GATE_H / 2.0 + DISC / 2.0 + 7.0;
-    let cap = col().absolute(GATE_W / 2.0 - 46.0, cap_top).w(92.0).items_center().gap(2.0)
-        .child(strong(title, 13.5))
-        .child(say(sub, 11.5, if active { accent } else { INK_3 }).truncate().align(rune::Align::Center).w_full());
-    el().key(title).absolute(x - GATE_W / 2.0, Y - GATE_H / 2.0).size(GATE_W, GATE_H).corners(corners).center().fill(SURFACE_2).border(1.5, border)
-        .child(el().size(30.0, 30.0).radius(15.0).center().fill(core_bg).child(icon(which, 16.0).color(icon_col)))
-        .child(el().absolute(port_x, GATE_H / 2.0 - 4.0).size(8.0, 8.0).radius(4.0).fill(if active { accent } else { INK_4 }).border(1.5, GROUND))
-        .child(cap)
+    let cap = col().absolute(GATE / 2.0 - 46.0, GATE + 10.0).w(92.0).items_center().gap(1.0).child(strong(title, 13.5)).child(say(sub, 11.5, if active { accent } else { INK_3 }).truncate().align(rune::Align::Center).w_full());
+    el().key(title).absolute(x - GATE / 2.0, Y - GATE / 2.0).size(GATE, GATE).corners(if start { [28.0, 12.0, 12.0, 28.0] } else { [12.0; 4] }).center().fill(SURFACE_2).border(if active { 2.0 } else { 1.5 }, if active { accent } else { edge() })
+        .child(icon(which, 22.0).color(if active { accent } else { INK_2 })).child(handle(if start { GATE } else { 0.0 }, GATE / 2.0))
+        .children(start.then(|| el().absolute(-17.0, GATE / 2.0 - 6.0).size(12.0, 12.0).child(icon(&BOLT, 12.0).color(COPPER)))).child(cap)
 }
 
 pub fn step_stage(kind: &Value) -> Stage {
@@ -187,8 +173,8 @@ fn ink(mark: Mark) -> Color {
 fn work(s: &App, run: &Run, card: &Card, wires: &[Wire], faded: bool) -> El {
     let (color, busy, waits) = (stage_color(card.stage), card.mark == Mark::Running, card.mark == Mark::Waiting);
     let sign = match card.mark { Mark::Passed => Some(&CHECK), Mark::Failed => Some(&X), Mark::Open => Some(&HALF), _ => None };
-    let state = if busy { Some(el().size(12.0, 12.0).child(spinning(12.0, color)).child(el().absolute(2.0, 2.0).size(8.0, 8.0).radius(4.0).fill(SURFACE_1))) } else { sign.map(|i| land(icon(bold(i), 13.0).color(ink(card.mark))).key(format!("{:?}", card.mark))) };
-    let mut out = col().key(card.key.clone()).absolute(card.x, card.y).size(CARD, card.h).radius(10.0).fill(SURFACE_1).border(1.0, if busy { color } else if waits { LINE } else { LINE_STRONG }).hover_border(if busy { color } else { INK_4 }).label(format!("{}: {:?}", card.title, card.mark))
+    let state = if busy { Some(el().size(12.0, 12.0).child(spinning([12.0, 12.0], 6.0, color)).child(el().absolute(2.0, 2.0).size(8.0, 8.0).radius(4.0).fill(SURFACE_2))) } else { sign.map(|i| land(icon(bold(i), 13.0).color(ink(card.mark))).key(format!("{:?}", card.mark))) };
+    let mut out = col().key(card.key.clone()).absolute(card.x, card.y).size(CARD, card.h).radius(8.0).fill(SURFACE_2).border(1.0, if busy { color } else if waits { LINE } else { LINE_STRONG }).hover_border(if busy { color } else { INK_4 }).label(format!("{}: {:?}", card.title, card.mark))
         .child(col().w_full().h(HEAD).px(10.0).gap(3.0).justify_center()
             .child(row().w_full().gap(6.0).center_y().child(text(card.title.clone()).font(TextStyle::new(12.0, 600.0)).color(if waits { INK_3 } else { INK }).truncate().grow(1.0).min_w(0.0)).children(state))
             .children((!card.tool.is_empty() || !card.time.is_empty()).then(|| row().w_full().gap(8.0).center_y().child(say(card.tool.clone(), 11.0, INK_4).truncate().grow(1.0).min_w(0.0)).child(mono(card.time.clone(), 11.0, if busy { color } else { INK_4 })))));
@@ -230,13 +216,15 @@ fn curve(w: &Wire) -> [[f32; 2]; 4] {
     [[x1, y1], [mid, y1], [mid, y2], [x2, y2]]
 }
 
-fn graph(s: &App, run: &Run, work_: &flow::Work) -> El {
+/// The drawing, and how much of its upper edge nothing is on.
+fn graph(s: &App, run: &Run, work_: &flow::Work) -> (El, f32) {
     let flow::Work { cards, wires, height } = work_;
     let done = run.status == "verified" || run.status == "partial";
     let (end_title, end_sub, end_icon, end_color, end_active) = match run.status.as_str() {
         "verified" => ("Verified", "Delivered", &CHECK, PASS, true),
         "partial" => ("Partly ok", "Review", &HALF, WARN, true),
         "stopped" => ("Stopped", "Halted", &STOP, FAIL, true),
+        _ if run.resumes_at.is_some() => ("Paused", "Goes on", &CLOCK, WARN, true),
         "failed" | "error" => ("Not met", "Stopped", &STOP, FAIL, true),
         _ => ("Finish", "Stop", &PACKAGE, INK_3, false),
     };
@@ -247,10 +235,8 @@ fn graph(s: &App, run: &Run, work_: &flow::Work) -> El {
     let mut live = Vec::new();
     for n in 0..5 {
         let into = Stage::ALL.get(n).copied();
-        // Flush conduit spanning port-to-port across every terminal and stage arena (no floating gaps).
-        let x1 = if n == 0 { GOAL + GATE_W / 2.0 } else { place(Stage::ALL[n - 1]) + DISC / 2.0 };
-        let wide = into.map_or(RESULT - GATE_W / 2.0, |stage| place(stage) - DISC / 2.0) - x1;
-        still = still.rounded_rect([x1, Y - 3.5, wide, 7.0], 3.5, SURFACE_2);
+        let x1 = if n == 0 { GOAL + GATE / 2.0 } else { place(Stage::ALL[n - 1]) + WIDE / 2.0 };
+        let wide = into.map_or(RESULT - GATE / 2.0, |stage| place(stage) - WIDE / 2.0) - x1;
         let on = match (n, into) {
             (0, _) => !run.attempts.is_empty(),
             (_, Some(into)) => { let before = Stage::ALL[n - 1]; passed(run, before) && last(run, into) > last(run, before) && !stale(run, into) }
@@ -259,41 +245,41 @@ fn graph(s: &App, run: &Run, work_: &flow::Work) -> El {
         match into.filter(|stage| running(*stage) && !came_back) {
             Some(stage) => {
                 let (before, color) = (if n == 0 { INK_3 } else { stage_color(Stage::ALL[n - 1]) }, stage_color(stage));
-                // Work arrives in flowing n8n packets along the flush conduit.
-                live.push(el().absolute(x1, Y - 3.5).size(wide, 7.0).radius(3.5).linear_gradient(1.571, [(0.0, before.alpha(0.4)), (1.0, color.alpha(0.45))]).child(bots::moving(wide, 7.0, move |shape, t| {
+                // Work arrives in small packets.
+                live.push(el().absolute(x1, Y - 1.0).size(wide, 2.0).linear_gradient(1.571, [(0.0, before), (1.0, color)]));
+                live.push(bots::moving(wide, 7.0, move |shape, t| {
                     (0..3).fold(shape, |shape, k| {
                         let way = (t / 1.5 + k as f32 / 3.0).fract();
                         let seen = (way / 0.15).min((1.0 - way) / 0.15).min(1.0);
-                        shape.rounded_rect([2.0 + (wide - 10.0) * way, 0.5, 6.0, 6.0], 3.0, color.alpha(seen))
+                        shape.rounded_rect([2.0 + (wide - 11.0) * way, 0.0, 7.0, 7.0], 3.5, color.alpha(seen))
                     })
-                })));
+                }).absolute(x1, Y - 3.5));
             }
-            None if on => still = still.rounded_rect([x1, Y - 2.0, wide, 4.0], 2.0, PASS),
-            None => {}
+            None => still = still.line([x1, Y], [x1 + wide, Y], 2.0, LineCap::Butt, if on { PASS } else { wire() }),
         }
     }
+    // What a stage works with hangs on it. The cards cover the line where they stand.
+    for stage in Stage::ALL {
+        if let Some(c) = cards.iter().rfind(|c| c.stage == stage) { still = dashes(still, &[[place(stage), Y + HIGH / 2.0 + 6.0], [place(stage), c.y]], (5.0, 5.0, 5.0), 1.5, wire()); }
+    }
+    let mut top = Y - HIGH / 2.0;
     let mut pills = Vec::new();
     for back in backs(run) {
-        let color = if back.live { WARN } else if back.fixed { PASS } else if back.count > 0 { FAIL } else { INK_4.alpha(0.52) };
-        // Fixing its own work: the note alone, on top of its disc.
-        let mut note = [place(back.from), Y - DISC / 2.0 - 4.0];
+        let color = if back.live { WARN } else if back.fixed { PASS } else { FAIL };
+        // Fixing its own work: the note alone, below its box.
+        let (mut note, mut room) = ([place(back.from), Y + HIGH / 2.0 + 19.0], 196.0f32);
         if back.from != back.to {
-            let (way, top) = arch(back.from, back.to);
-            note = top;
-            let [a, b, c, d] = way;
-            if back.live {
-                live.push(bots::moving(W, Y, move |shape, t| dashes(shape, way, (6.0, 6.0, t * 20.0), 2.0, color)).absolute(0.0, 0.0));
-            } else if back.count > 0 {
-                still = still.stroke_path(&Path::new().move_to(a).cubic_to(b, c, d), 2.0, LineCap::Round, color);
-            } else {
-                still = dashes(still, way, (1.0, 6.0, 0.0), 1.5, color);
-            }
-            if back.count > 0 { still = head(still, d, [0.0, 1.0], 2.0, color); }
+            let (way, middle) = arch(back.from, back.to);
+            (note, top) = (middle, top.min(middle[1]));
+            let [x, y] = way[way.len() - 1];
+            room = room.min(way[0][0] - x - 36.0);
+            still = still.fill_path(&Path::new().polygon([[x, y + 5.0], [x - 5.0, y - 3.0], [x + 5.0, y - 3.0]]), color);
+            if back.live { live.push(bots::moving(W, Y, move |shape, t| dashes(shape, &way, (6.0, 6.0, t * 20.0), 2.0, color)).absolute(0.0, 0.0)); } else { still = still.stroke_with(way, false, 2.0, LineCap::Butt, color); }
         }
         let sent = run.attempts.iter().rfind(|a| a.is(back.from) && a.sent(back.to));
         if let Some(first) = sent.and_then(|a| a.sent_to.iter().find(|(to, _)| Stage::named(to) == Some(back.to))).map(|(_, rows)| rows.first()) {
             let name = first.map(|r| show(&r.name)).filter(|n| !n.is_empty()).unwrap_or_else(|| "Sent back".into());
-            let mut pill = row().max_w(208.0).h(22.0).px(9.0).gap(4.0).center_y().radius(11.0).fill(GROUND).border(1.0, color).child(icon(if back.fixed { &CHECK } else { &UNDO }, 11.0).color(color))
+            let mut pill = row().max_w(room).h(22.0).px(8.0).gap(4.0).center_y().radius(6.0).fill(GROUND).border(1.0, color).child(icon(if back.fixed { &CHECK } else { &UNDO }, 11.0).color(color))
                 .child(text(name).font(TextStyle::new(12.0, 500.0)).color(color).truncate().shrink().min_w(0.0));
             if back.count > 1 { pill = pill.child(mono(format!("×{}", back.count), 11.0, color)); }
             if let Some(r) = first { pill = pill.help(r.why()); }
@@ -307,15 +293,16 @@ fn graph(s: &App, run: &Run, work_: &flow::Work) -> El {
     for w in wires.iter() {
         let color = if w.state == Flow::Live || mine(w) { stage_color(w.stage) } else if w.state == Flow::Done { INK_4 } else { LINE }.alpha(if s.over.is_empty() || mine(w) { 1.0 } else { 0.25 });
         let [a, b, c, d] = curve(w);
-        if w.state == Flow::Live { runs.push(([a, b, c, d], color)); } else { still = still.stroke_path(&Path::new().move_to(a).cubic_to(b, c, d), if mine(w) { 1.75 } else { 1.25 }, LineCap::Round, color); }
+        if w.state == Flow::Live { runs.push((bent([a, b, c, d]), color)); } else { still = still.stroke_path(&Path::new().move_to(a).cubic_to(b, c, d), if mine(w) { 1.75 } else { 1.25 }, LineCap::Round, color); }
     }
     if !runs.is_empty() {
-        live.push(bots::moving(W, *height, move |shape, t| runs.iter().fold(shape, |shape, (way, color)| dashes(shape, *way, (6.0, 6.0, t * 20.0), 1.5, *color))).absolute(0.0, 0.0));
+        live.push(bots::moving(W, *height, move |shape, t| runs.iter().fold(shape, |shape, (way, color)| dashes(shape, way, (6.0, 6.0, t * 20.0), 1.5, *color))).absolute(0.0, 0.0));
     }
-    el().child(canvas(still).absolute(0.0, 0.0).size(W, *height).inert()).children(live)
+    let all = el().child(canvas(still).absolute(0.0, 0.0).size(W, *height).inert()).children(live)
         .child(gate("Goal", "Start", &TARGET, DESIGN, !run.attempts.is_empty() || run.busy(), true, GOAL))
         .child(gate(end_title, end_sub, end_icon, end_color, end_active, false, RESULT))
-        .children(Stage::ALL.map(|stage| station(s, run, stage))).children(cards.iter().map(|c| work(s, run, c, wires, !near(&c.key)))).children(pills)
+        .children(Stage::ALL.map(|stage| station(s, run, stage, cards.iter().any(|c| c.stage == stage)))).children(cards.iter().map(|c| work(s, run, c, wires, !near(&c.key)))).children(pills);
+    (all, top - 20.0)
 }
 
 fn change(name: &str, pair: &Value) -> String {
@@ -436,11 +423,16 @@ pub fn from_the_top() -> ZoomPan {
 
 /// `brief`: one pane of the overview, without the history of the loop.
 pub fn workflow(s: &App, run: &Run, brief: bool) -> El {
-    // Fit the full Goal -> 4 spacious bots -> Stop/Finish width inside the pane with clean horizontal margins.
+    // As large as the pane is wide. A long column may be moved up rather than shrink everything to nothing.
     let (all, fit) = (flow::flow(run, flow::now()), ((s.pane[0] - 28.0) / W).max(0.35));
-    let drawn = graph(s, run, &all).size(W, all.height);
-    let pane = Canvas::new(|s: &mut App| &mut s.zoom, [W, all.height], drawn).key("loop").label("The loop").padding(12.0).min_scale(fit.min(((s.pane[1] - 16.0) / all.height).max(0.85 * fit)).clamp(0.3, 1.3)).max_scale(1.3).build(&s.zoom, s.pane);
-    let mut out = col().w_full().h_full().child(col().key("pane").w_full().grow(1.0).min_h(0.0).clip_soft(0.0).on_layout(|s: &mut App, [_, _, w, h]| s.pane = [w, h]).child(canvas(dots(s.pane)).absolute(0.0, 0.0).size(s.pane[0], s.pane[1]).inert()).child(pane));
+    let (drawn, top) = graph(s, run, &all);
+    let high = all.height - top;
+    let drawn = el().size(W, high).child(drawn.absolute(0.0, -top).size(W, all.height));
+    let pane = Canvas::new(|s: &mut App| &mut s.zoom, [W, high], drawn).key("loop").label("The loop").padding(12.0).min_scale(fit.min(((s.pane[1] - 16.0) / high).max(0.7 * fit)).clamp(0.3, 1.3)).max_scale(2.0).build(&s.zoom, s.pane);
+    let button = |which: &'static Icon, name: &str| el().key(name.to_owned()).size(28.0, 28.0).radius(6.0).center().label(name).help(name).fill(SURFACE_1).border(1.0, LINE_STRONG).hover_fill(SURFACE_3).child(icon(which, 14.0).color(INK_3));
+    let zoom = row().key("zoom").pin(Some(12.0), None, None, Some(12.0)).gap(6.0).child(button(&FIT, "Fit to view").on_press(|s: &mut App| s.zoom = from_the_top()))
+        .child(button(&PLUS, "Zoom in").on_press(|s: &mut App, tx: &mut Tx| s.zoom.zoom_by(1.25, tx))).child(button(&MINUS, "Zoom out").on_press(|s: &mut App, tx: &mut Tx| s.zoom.zoom_by(0.8, tx)));
+    let mut out = col().w_full().h_full().child(col().key("pane").w_full().grow(1.0).min_h(0.0).clip_soft(0.0).on_layout(|s: &mut App, [_, _, w, h]| s.pane = [w, h]).child(canvas(dots(s.pane)).absolute(0.0, 0.0).size(s.pane[0], s.pane[1]).inert()).child(pane).child(zoom));
     if let Some((a, stage)) = s.open.and_then(|i| run.attempts.get(i)).and_then(|a| Some((a, a.stage?))) {
         out = out.child(detail(a, stage));
     }
@@ -490,25 +482,27 @@ mod tests {
     }
 
     #[test]
-    fn every_way_back_ends_at_the_stage_that_fixes_and_longer_ones_go_around() {
+    fn every_way_back_ends_at_the_stage_that_fixes_and_no_two_run_at_the_same_height_where_they_meet() {
+        let mut seen: Vec<[f32; 3]> = Vec::new();
         for from in Stage::ALL {
             for to in Stage::ALL.into_iter().filter(|to| (*to as u8) < from as u8) {
-                let ([a, .., d], [_, top]) = arch(from, to);
-                for ([x, y], stage) in [(a, from), (d, to)] {
-                    assert!((x - place(stage)).hypot(y - Y) < DISC / 2.0 + 10.0, "{from:?} to {to:?}");
-                }
-                assert!(top > 10.0);
-                if from as u8 - to as u8 > 1 { assert!(top + 30.0 < arch(Stage::Simulate, Stage::Design).1[1]); }
+                let (way, [_, y]) = arch(from, to);
+                let (x1, x2) = (way[0][0], way[way.len() - 1][0]);
+                assert!((x1 - place(from)).abs() < 60.0 && (x2 - place(to)).abs() < 60.0 && y >= 20.0 && y < Y - HIGH / 2.0 - 20.0, "{from:?} to {to:?}");
+                assert!(seen.iter().all(|[a1, a2, at]| *at != y || *a1 < x2 || x1 < *a2));
+                seen.push([x1, x2, y]);
             }
         }
+        let (way, _) = arch(Stage::Simulate, Stage::Design);
+        assert!(way.windows(2).all(|p| (p[0][0] - p[1][0]).abs() < 0.01 || p[1][0] < p[0][0])); // it never doubles back
     }
 
     #[test]
-    fn unusual_ways_back_appear_only_when_taken() {
-        assert_eq!(backs(&run("{}")).len(), 3);
+    fn ways_back_appear_only_when_taken() {
+        assert!(backs(&run("{}")).is_empty());
         let odd = run(r#"{"loop":[{"stage":"audit","status":"failed","sent_to":{"simulate":[{"name":"x"}]}}]}"#);
         assert!(backs(&odd).iter().any(|b| b.from == Stage::Audit && b.to == Stage::Simulate && b.count == 1));
-        assert_eq!(backs(&odd).len(), 4);
+        assert_eq!(backs(&odd).len(), 1);
         let own = run(r#"{"loop":[{"stage":"simulate","status":"failed","sent_to":{"simulate":[{"name":"mesh"}]}},{"stage":"simulate","status":"running"}]}"#);
         assert!(backs(&own).iter().any(|b| b.from == Stage::Simulate && b.to == Stage::Simulate && b.live));
     }

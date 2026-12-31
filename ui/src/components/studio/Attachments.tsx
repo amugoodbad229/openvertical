@@ -60,9 +60,10 @@ export function Sent({ run }: { run: Run }) {
 }
 
 /** True while files are dragged over the window. They can be dropped anywhere in it. */
-export function useFileDrop(add: (files: Iterable<File>) => void) {
+export function useFileDrop(add: (files: Iterable<File>) => void, here = true) {
   const [over, setOver] = useState(false);
   useEffect(() => {
+    if (!here) return;
     let depth = 0;
     const files = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
     const enter = (e: DragEvent) => { if (files(e)) { depth++; setOver(true); } };
@@ -72,6 +73,6 @@ export function useFileDrop(add: (files: Iterable<File>) => void) {
     const on = { dragenter: enter, dragleave: leave, dragover: move, drop } as const;
     for (const [name, handler] of Object.entries(on)) window.addEventListener(name, handler as EventListener);
     return () => { for (const [name, handler] of Object.entries(on)) window.removeEventListener(name, handler as EventListener); };
-  }, [add]);
+  }, [add, here]);
   return over;
 }

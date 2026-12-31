@@ -60,6 +60,7 @@ fn look(status: &str) -> (Color, &'static Icon) {
         "asks" => (ASK, &QUESTION),
         "waiting" => (WARN, &HAND),
         "signed_out" => (WARN, &KEY),
+        "paused" => (WARN, &PAUSE),
         "failed" => (FAIL, &X),
         "error" => (FAIL, &ALERT),
         "answered" => (COPPER, &MESSAGE),
@@ -106,7 +107,7 @@ pub fn result_mark(status: &str, time: String) -> El {
 pub fn run_status(run: &Run) -> El {
     let stage = run.stage.as_deref().filter(|_| run.busy());
     let working = stage.and_then(Stage::named).map(|s| (stage_color(s), stage_icon(s))).or_else(|| (stage == Some("planning")).then_some((COPPER, &LIST)));
-    let status = if run.signed_out() { "signed_out" } else if run.asks && run.status == "waiting" { "asks" } else { run.status.as_str() };
+    let status = if run.signed_out() { "signed_out" } else if run.resumes_at.is_some() { "paused" } else if run.asks && run.status == "waiting" { "asks" } else { run.status.as_str() };
     let (color, mark) = working.unwrap_or_else(|| look(status));
     let since = run.stage_at.as_deref().filter(|_| run.status == "running").and_then(seconds);
     timed(pill(color, mark, run.status_label()), color, since.map_or_else(String::new, |from| crate::flow::lasted(crate::flow::now() - from)))

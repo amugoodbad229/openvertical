@@ -81,6 +81,8 @@ pub fn theme_for(id: &str) -> Theme {
         "solvers" => Theme { toy: Toy::Cradle, bar: BarStyle::Battery, tag: "Multi-physics core", accent: DESIGN },
         "motion" => Theme { toy: Toy::Walker, bar: BarStyle::Train, tag: "Physics robot gait", accent: SIMULATE },
         "bob" => Theme { toy: Toy::Raytrace, bar: BarStyle::Disco, tag: "GPU path-traced CAD & PCB", accent: WARN },
+        "infill" => Theme { toy: Toy::Mesh, bar: BarStyle::Bricks, tag: "Loads to infill density", accent: PASS },
+        "sprue" => Theme { toy: Toy::CadCube, bar: BarStyle::Bricks, tag: "3D print, CNC & laser", accent: PASS },
         _ => Theme { toy: Toy::Cradle, bar: BarStyle::Pacman, tag: "Engineering tool", accent: COPPER },
     }
 }
@@ -432,7 +434,7 @@ fn draw_toy(s: &mut Strip, toy: Toy, t: f32, p: f32) {
             }
         }
         Toy::Walker => {
-            // Articulated humanoid stick-robot walking across the floor (MimicNow).
+            // Articulated humanoid stick-robot walking across the floor (MimicDuo).
             s.line(0.0, 7.0, 43.0, 7.0, Dot::Dim);
             let x = 4.0 + ((t * 10.0) % 36.0);
             let stride = (t * 8.5).sin();

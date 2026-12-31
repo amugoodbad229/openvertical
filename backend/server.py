@@ -11,13 +11,13 @@ from pathlib import Path
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
 from backend.gpu_dispatcher import detect_gpu_hardware
-from backend import agents, goal_runs, hardware, motions, orchestrator, toolbox, updates, usage, validation_suite
+from backend import agents, cameras, goal_runs, hardware, motions, orchestrator, prints, toolbox, updates, usage, validation_suite
 from backend.providers import DEFAULT_PROVIDER_ID, list_providers, resolve_provider
 
 # An installed app may not write beside itself, so it says where to.
@@ -99,6 +99,81 @@ class RunFolderHandler(FileSystemEventHandler):
         self._schedule_sync(event.dest_path)
 
 
+class GoalRunHandler(FileSystemEventHandler):
+    """Real-time watcher for live CAD, PCB, and parallel simulation writes."""
+
+    LIVE_MODELS = {"cad.glb", "pcb.glb", "assembly.glb", "touch.glb"}
+
+    def __init__(self, loop: asyncio.AbstractEventLoop, root: Path, debounce_sec: float = 0.06):
+        self.loop = loop
+        self.root = root.resolve()
+        self.debounce_sec = debounce_sec
+        self._lock = threading.Lock()
+        self._pending: dict[str, tuple[str, int]] = {}
+        self._timer: threading.Timer | None = None
+
+    def _handle(self, raw_path: str):
+        try:
+            p = Path(raw_path).resolve()
+            rel = p.relative_to(self.root)
+        except Exception:
+            return
+        if len(rel.parts) < 2 or rel.parts[1] == "history" or p.name.startswith("."):
+            return
+        name = p.name.lower()
+        if not (name.endswith(".glb") or name in {"state.json", "activity.jsonl", "review.json"} or rel.parts[1] == "view"):
+            return
+        run_id = rel.parts[0]
+        rel_in_run = Path(*rel.parts[1:]).as_posix()
+        if len(rel.parts) == 2 and name in self.LIVE_MODELS and p.is_file():
+            try:
+                from backend.agent_kit import ovparts
+                ovparts.snapshot(p)
+            except Exception:
+                pass
+        try:
+            mtime = p.stat().st_mtime_ns // 10**6 if p.is_file() else 0
+        except OSError:
+            mtime = 0
+        with self._lock:
+            self._pending[run_id] = (rel_in_run, mtime)
+            if self._timer is not None:
+                self._timer.cancel()
+            self._timer = threading.Timer(self.debounce_sec, self._flush)
+            self._timer.daemon = True
+            self._timer.start()
+
+    def _flush(self):
+        with self._lock:
+            batch = dict(self._pending)
+            self._pending.clear()
+        for run_id, (rel_path, mtime) in batch.items():
+            asyncio.run_coroutine_threadsafe(
+                broadcast({"type": "goal_run_update", "run_id": run_id, "file": rel_path, "at": mtime}),
+                self.loop,
+            )
+
+    def on_created(self, event):
+        if not event.is_directory:
+            self._handle(event.src_path)
+
+    def on_modified(self, event):
+        if not event.is_directory:
+            self._handle(event.src_path)
+
+    def on_moved(self, event):
+        if not event.is_directory:
+            self._handle(event.dest_path)
+
+
+def _wake():
+    while not toolbox.STOP.wait(30):
+        try:
+            goal_runs.wake()
+        except Exception as trouble:  # one broken run must not keep the others asleep
+            print(f"A paused run was not continued: {trouble}", flush=True)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _MAIN_LOOP
@@ -106,8 +181,12 @@ async def lifespan(app: FastAPI):
     _MAIN_LOOP = loop
     observer = Observer()
     observer.schedule(RunFolderHandler(loop), str(RUNS_DIR), recursive=True)
+    goal_runs.OUTPUT.mkdir(parents=True, exist_ok=True)
+    observer.schedule(GoalRunHandler(loop, goal_runs.OUTPUT), str(goal_runs.OUTPUT), recursive=True)
     observer.start()
     toolbox.start()
+    threading.Thread(target=prints.refresh, daemon=True).start()
+    threading.Thread(target=_wake, daemon=True).start()
     try:
         yield
     finally:
@@ -130,7 +209,7 @@ async def local_writes_only(request: Request, call_next):
     return await call_next(request)
 
 
-app.add_middleware(CORSMiddleware, allow_origin_regex=LOCAL_ORIGIN, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origin_regex=LOCAL_ORIGIN, allow_methods=["*"], allow_headers=["*"], expose_headers=["X-Number"])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 app.mount("/artifacts", StaticFiles(directory=RUNS_DIR), name="artifacts")
 
@@ -185,7 +264,7 @@ def _attempt(action, *args, **kwargs):
 @app.post("/api/goal-runs", status_code=202)
 def api_goal_start(payload: dict):
     return _attempt(goal_runs.start, payload.get("goal"), payload.get("parent"),
-                    payload.get("agent"), payload.get("attachments"), payload.get("model"), payload.get("effort"), payload.get("modes"))
+                    payload.get("agent"), payload.get("attachments"), payload.get("model"), payload.get("effort"), payload.get("modes"), payload.get("page"))
 
 
 @app.post("/api/attachments", status_code=201)
@@ -207,7 +286,8 @@ def api_goal_approve(run_id: str, payload: dict):
 
 @app.post("/api/goal-runs/{run_id}/teach", status_code=202)
 def api_goal_teach(run_id: str, payload: dict):
-    return _attempt(goal_runs.teach, run_id, payload.get("ask"), payload.get("agent"), payload.get("model"), payload.get("effort"), payload.get("modes"))
+    return _attempt(goal_runs.teach, run_id, payload.get("ask"), payload.get("agent"), payload.get("model"), payload.get("effort"), payload.get("modes"),
+                    payload.get("page"))
 
 
 @app.post("/api/goal-runs/{run_id}/hush")
@@ -313,6 +393,110 @@ def api_goal_file(run_id: str, name: str):
     headers = {"Content-Security-Policy": "sandbox allow-scripts allow-downloads", "Cache-Control": "no-cache"}
     text = path.suffix.lower() in {".md", ".txt", ".log", ".py", ".json", ".csv", ".net", ".yaml", ".toml"}
     return FileResponse(path, headers=headers, media_type="text/plain; charset=utf-8" if text else None)
+
+
+@app.get("/api/printers")
+def api_printers():
+    """The 3D printers sprue knows, and what was chosen last."""
+    return _attempt(prints.printers)
+
+
+@app.post("/api/printers/link")
+def api_printer_link(payload: dict):
+    """Connects a printer. Its key stays on this computer and is never given out again."""
+    return _attempt(prints.link, payload)
+
+
+@app.post("/api/printers/unlink")
+def api_printer_unlink(payload: dict):
+    return _attempt(prints.unlink, payload)
+
+
+@app.get("/api/printers/state")
+def api_printer_state(printer: str):
+    return _attempt(prints.watch, printer)
+
+
+@app.post("/api/printers/stop")
+def api_printer_stop(payload: dict):
+    return _attempt(prints.halt, payload)
+
+
+@app.post("/api/goal-runs/{run_id}/print")
+def api_print_setup(run_id: str, payload: dict):
+    """A part of the run on the bed of a printer."""
+    return _attempt(prints.setup, run_id, payload)
+
+
+@app.post("/api/goal-runs/{run_id}/print/{key}", status_code=202)
+def api_print_slice(run_id: str, key: str, payload: dict):
+    return _attempt(prints.slice, run_id, key, payload)
+
+
+@app.post("/api/goal-runs/{run_id}/print/{key}/loads")
+def api_print_loads(run_id: str, key: str, payload: dict):
+    """Where the part is held and pushed, for infill that follows the load."""
+    return _attempt(prints.loads, run_id, key, payload)
+
+
+@app.post("/api/goal-runs/{run_id}/print/{key}/infill", status_code=202)
+def api_print_infill(run_id: str, key: str):
+    return _attempt(prints.optimize, run_id, key)
+
+
+@app.get("/api/goal-runs/{run_id}/print/{key}/infill")
+def api_print_infill_state(run_id: str, key: str):
+    return _attempt(prints.state, run_id, key, "infill")
+
+
+@app.get("/api/goal-runs/{run_id}/print/{key}")
+def api_print_state(run_id: str, key: str):
+    return _attempt(prints.state, run_id, key)
+
+
+@app.post("/api/goal-runs/{run_id}/print/{key}/send")
+def api_print_send(run_id: str, key: str):
+    """Starts the print on the connected printer."""
+    return _attempt(prints.send, run_id, key)
+
+
+@app.get("/api/goal-runs/{run_id}/print/{key}/{name}")
+def api_print_file(run_id: str, key: str, name: str):
+    try:
+        path, title = prints.file(run_id, key, name)
+    except KeyError:
+        return _no_run()
+    return FileResponse(path, filename=title, headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/cameras")
+def api_cameras():
+    """The cameras of a real robot and how they are doing. Asking switches none of them on."""
+    return cameras.state()
+
+
+@app.post("/api/cameras/watch")
+def api_cameras_watch():
+    return cameras.watch()
+
+
+@app.post("/api/cameras/record", status_code=202)
+def api_cameras_record(payload: dict):
+    return _attempt(cameras.record if payload.get("on") else cameras.finish)
+
+
+@app.post("/api/cameras/{place}")
+def api_camera_choose(place: str, payload: dict):
+    return _attempt(cameras.choose, place, payload)
+
+
+@app.get("/api/cameras/{place}/picture")
+def api_camera_picture(place: str, after: int = 0):
+    """Waits for the picture after `after`, so whoever asks again and again sees it live."""
+    found = _attempt(cameras.picture, place, after)
+    if isinstance(found, Response):
+        return found
+    return Response(found[1], media_type="image/jpeg", headers={"X-Number": str(found[0]), "Cache-Control": "no-store"}) if found else Response(status_code=204)
 
 
 @app.get("/api/motions")

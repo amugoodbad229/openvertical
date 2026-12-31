@@ -478,13 +478,24 @@ def _dict(value):
     return value if isinstance(value, dict) else {}
 
 
+def _limit(error, resets):
+    """Whether the subscription is used up, and when it is back (seconds since 1970) where the agent says so."""
+    if not re.search(r"hit your .{0,30}limit|usage limit|quota (reached|exceeded)|out of (quota|usage)", error, re.I):
+        return {"limit": False, "resets": None}
+    span = re.search(r"\bin ((?:\d+ ?(?:days?|d|hours?|h|minutes?|min|m)\b,? ?)+)", re.sub(r"(?<=[dhm])(?=\d)", " ", error))
+    if not resets and span:
+        resets = time.time() + sum(int(n) * {"d": 86400, "h": 3600, "m": 60}[unit] for n, unit in re.findall(r"(\d+) ?([dhm])", span[1]))
+    return {"limit": True, "resets": resets}
+
+
 class Stream:
     """Reads one agent turn: what it says and does, its session, and how it ended ({error, signed_out, cost})."""
 
     def __init__(self, name):
         self._read = getattr(self, f"_{name}")
         self.session, self.result = None, None
-        self._cost, self._text, self._error = 0, "", None
+        self._cost, self._text, self._error, self._resets = 0, "", None, None
+        self.used = {}  # Claude's counts so far, by message: what a turn that is cut off has cost
 
     def read(self, event):
         """The {tool, text, parallel} items in one event."""
@@ -495,14 +506,20 @@ class Stream:
             error = str(error).strip() or "The agent stopped without a result."
             signed_out = signed_out or bool(re.search(
                 r"\b401\b|failed to authenticate|not logged in|please run /login|unauthorized|authentication required|no api key", error, re.I))
-        self.result = {"error": error, "signed_out": signed_out, "cost": self._cost}
+        self.result = {"error": error, "signed_out": signed_out, "cost": self._cost, **_limit(error or "", self._resets)}
 
     def _claude(self, event):
         self.session = event.get("session_id") or self.session
+        window = _dict(event.get("rate_limit_info"))
+        if window.get("status") == "rejected":
+            self._resets = window.get("resetsAt")
         if event.get("type") == "result":
             self._cost = event.get("total_cost_usd") or 0
             return self._end(event.get("result") or "" if event.get("is_error") else None, event.get("api_error_status") == 401)
-        parts = _dict(event.get("message")).get("content")
+        message = _dict(event.get("message"))
+        if message.get("id") and message.get("usage"):
+            self.used[message["id"]] = (message.get("model") or "", message["usage"])
+        parts = message.get("content")
         # A refused login is told as text too; the run itself reports it.
         if event.get("type") != "assistant" or event.get("error") or not isinstance(parts, list):
             return None
@@ -522,7 +539,8 @@ class Stream:
         if item.get("type") == "agent_message":
             return [_say(item.get("text"))]
         if item.get("type") == "command_execution":
-            command = str(item.get("command") or "")
+            # The shell that Codex starts for it says nothing about the work: "C:\\...\\pwsh.exe" -Command '...'
+            command = re.sub(r"""^("[^"]*"|\S+)( -\w+)*? (-Command|-l?c|/c) (["']?)(.*?)\4$""", r"\5", str(item.get("command") or ""), flags=re.S | re.I)
             return [_say(_tool_text(command) or command, "Shell")]
         if item.get("type") == "file_change":
             return [_say(", ".join(str(c.get("path")) for c in item.get("changes") or [] if isinstance(c, dict)), "Edit")]

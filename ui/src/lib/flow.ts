@@ -3,8 +3,21 @@ import type { Attempt, Detail, Result, StageName } from "./api";
 
 /** The workflow as cards and wires: what every piece of work reads, what it computes with, and what came out. The desktop app draws the same (flow.rs). */
 export const W = 1040, CARD = 200, PLACE: Record<StageName, number> = { design: 176, simulate: 406, verify: 636, audit: 866 };
-/** How high the line of the loop lies, and where the cards begin. */
-export const LINE = 176, TOP = 284;
+/** How high the line of the loop lies, how large the box of a stage on it is, and where the cards that hang on it begin. */
+export const LINE = 196, NODE = [132, 120], TOP = LINE + NODE[1] / 2 + 36;
+const ORDER: StageName[] = ["design", "simulate", "verify", "audit"];
+/** The way back from one stage to an earlier one runs above the boxes: up, along and down. Each has a height of its own, so that no two lie on each other. */
+export function back(from: StageName, to: StageName) {
+  const f = ORDER.indexOf(from), t = ORDER.indexOf(to), hops = f - t, side = 46 - 13 * hops, top = LINE - NODE[1] / 2;
+  return { x1: PLACE[from] - side, x2: PLACE[to] + side, top, y: top + 2 - 28 * (hops === 1 ? 1 : hops === 3 ? 4 : 2 + t) };
+}
+/** Where the drawing lies in its pane: in the middle, or no further away than its edges where it is larger. */
+export function seat({ k, x, y }: { k: number; x: number; y: number }, room: number[], size: number[]) {
+  const along = (at: number, r: number, s: number) => (s <= r ? (r - s) / 2 : Math.min(8, Math.max(r - s - 8, at)));
+  return { k, x: along(x, room[0], size[0] * k), y: along(y, room[1], size[1] * k) };
+}
+/** What a card is called before anybody has planned it. */
+const USUAL = ["Design", "Simulation", "Measure again", "Second opinion"];
 export const HEAD = 46, ROW = 21;
 const FOOT = 8, GAP = 10, PER_LINE = 8;
 
@@ -115,7 +128,9 @@ export function flow(run: Pick<Detail, "loop" | "steps" | "params" | "checks" | 
     if (pairs.length) pairs.forEach(([i, k]) => join(card, i, check, k)); else join(card, -1, check, -1);
   }
   join(check, -1, review, -1);
-  return { cards, wires, height: Math.max(...cards.map((c) => c.y + c.h)) + 14 };
+  // A card with nothing on it yet says no more than the box it hangs on.
+  const told = cards.filter((c) => c.mark !== "waiting" || c.lines.length || c.tries.length || c.tool || !USUAL.includes(c.title)), kept = new Set(told.map((c) => c.key));
+  return { cards: told, wires: wires.filter((w) => w.ends.every((k) => kept.has(k))), height: Math.max(LINE + 76, ...told.map((c) => c.y + c.h)) + 14 };
 }
 
 export const sizes = (params: Record<string, unknown>) => Object.entries(params).map(([k, v]) => `${named(k).name} ${sized(k, v)}`).join(", ");

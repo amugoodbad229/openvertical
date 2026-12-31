@@ -79,6 +79,10 @@ def review_airfoil_state(state, mesh, mach):
     The fourth stored component is the total energy density with the
     freestream internal energy density subtracted. Units use rho_inf = a_inf = 1.
     """
+    require(mesh.ndim == 3 and mesh.shape[2] == 2 and min(mesh.shape[:2]) >= 2, "invalid grid shape")
+    ni, nj = mesh.shape[0] - 1, mesh.shape[1] - 1
+    require(state.shape in ((ni, nj, 5), (ni * nj, 5)), "state does not match grid")
+    state = state.reshape(ni * nj, 5)
     require(np.isfinite(state).all() and (state[:, 0] > 0).all(), "invalid final state")
     rho, mx, my, eg, _ = state.astype(np.float64).T
     gamma = 1.4

@@ -14,7 +14,7 @@ use crate::model::{Eye, Model};
 use crate::player;
 use crate::teardown::Way;
 use crate::ui::*;
-use crate::{App, Tab, canvas as graph, viewer};
+use crate::{App, Tab, canvas as graph, recording, viewer};
 
 #[derive(Default)]
 pub struct Results {
@@ -27,19 +27,28 @@ pub struct Results {
     /// How the model is laid out, and which step of the board is on screen.
     pub lay: viewer::Lay,
     pub board: viewer::Board,
+    pub prints: crate::prints::Room,
     file: Option<String>,
     whole: bool,
     /// What was asked for, so nothing is read twice. Holds the newest key for each address.
-    asked: HashMap<String, String>,
+    pub asked: HashMap<String, String>,
     pub model: Option<(String, Result<Arc<Model>, String>)>,
     pub images: HashMap<String, Result<Image, String>>,
-    decoding: Vec<Image>,
+    pub decoding: Vec<Image>,
     pub texts: HashMap<String, Arc<Vec<String>>>,
     pub eye: Eye,
     pub player: player::Player,
+    /// How a recording is looked at.
+    pub record: crate::recording::Room,
+    /// Which values are read in Data. It stays from run to run.
+    pub about: String,
+    /// Nothing in 3D is on screen, so nothing is drawn.
+    pub unseen: bool,
     /// Names of parts that are not drawn.
     pub hidden: HashSet<String>,
     pub wire: bool,
+    /// What stands around a picked part stays as it is, instead of turning to glass.
+    pub plain: bool,
     pub pane: [f32; 2],
     /// How much of the lessons can be seen at once.
     pub room: f32,
@@ -93,7 +102,7 @@ impl Results {
 
     /// Another run is being opened: nothing picked or loaded for this one applies.
     pub fn leave(&mut self) {
-        *self = Results { wait: self.wait, cache: self.cache.take(), pane: self.pane, width: self.width, axes: std::mem::take(&mut self.axes), ..Results::default() };
+        *self = Results { wait: self.wait, cache: self.cache.take(), pane: self.pane, width: self.width, axes: std::mem::take(&mut self.axes), about: std::mem::take(&mut self.about), ..Results::default() };
     }
 
     fn file<'a>(&'a self, run: &'a Run) -> Option<&'a str> {
@@ -136,34 +145,59 @@ pub fn solid(s: &mut App, url: String, mark: String) {
     if s.results.asked.get(&url) == Some(&mark) {
         return;
     }
+    // Only one model is kept, so an earlier one is read again when it comes back.
+    s.results.asked.retain(|k, _| !k.ends_with(".glb"));
     s.results.asked.insert(url.clone(), mark);
     let key = url.clone();
     load(s, move || api::get_bytes(&url).and_then(|b| crate::model::read(&b)).map(Arc::new), move |s, model| {
-        let same = s.results.model.as_ref().is_some_and(|(k, _)| *k == key);
+        if !s.results.asked.contains_key(&key) { return; }
+        let turned = s.results.model.as_ref().is_some_and(|(k, _)| crate::prints::same_scene(k, &key));
+        let same = turned || s.results.model.as_ref().is_some_and(|(k, _)| *k == key);
         if !same {
             s.results.hidden.clear();
             if !s.results.wait { s.results.lay.way = Way::default(); } // a picture was told how
             s.results.player = player::Player::default();
+            s.results.record.leave();
         }
+        if let (false, Ok(model)) = (same, &model) { s.results.hidden.extend(model.motion.iter().flat_map(|m| m.film.hidden.iter().cloned())); }
         s.results.pixels = None;
-        s.results.model = Some((key, model));
+        let was = if same { s.results.motion().map_or(0.0, |m| m.length) } else { f32::MAX };
+        let before = s.results.model.replace((key, model)).filter(|_| !turned && (same || s.results.lay.steps()));
         s.results.settle(!same);
+        if let Some((_, Ok(model))) = &s.results.model { s.results.lay.on.retain(|name| model.parts.iter().any(|p| p.name == *name)); }
+        s.results.lay.fresh.clear();
+        if let Some((_, Ok(before))) = before { viewer::news(s, &before); }
         if s.results.wait { s.results.player.stand(); }
+        // While it is recorded the newest is shown, and what comes in is played, until somebody looks at another moment.
+        let (live, length) = (player::live(s) && !s.results.wait, s.results.motion().map_or(0.0, |m| m.length));
+        if live { s.results.player.at = s.results.player.at.max(was).min(length); }
+        crate::recording::beat(s);
         s.results.paint(true);
-        if !same && s.results.motion().is_some() && !s.results.wait { player::play(s); }
+        let more = if live { !s.results.player.playing && s.results.player.at < length } else { !same };
+        if more && length > 0.0 && !s.results.wait { player::play(s); }
     });
 }
 
 /// Reads what the open screen needs and does not have yet.
 pub fn sync(s: &mut App) {
+    if s.learning {
+        let run = s.pupil();
+        let shown = run.lessons.iter().filter_map(|l| l.answer.as_deref()).flat_map(report_images).filter(|n| ends(n, &PICTURES)).map(|n| (link_target(&run.thread, &n), mark(run, &n), n)).collect();
+        fetch(s, shown, false);
+    }
     if s.motion.here { return crate::motion::sync(s); }
+    if s.aside() { return; }
     s.results.beside = s.tab == Tab::Overview;
+    let unseen = s.tab == Tab::Data;
+    if std::mem::replace(&mut s.results.unseen, unseen) && !unseen { s.results.paint(true); }
     crate::wall::sync(s);
     let Some(run) = &s.run else { return };
+    if crate::prints::shown(s, run) { return crate::prints::sync(s); }
     let id = run.id.clone();
     let mut wanted: Vec<(String, String)> = Vec::new(); // address, name
     match s.tab {
         Tab::Overview | Tab::Viewer => wanted.extend(viewer::shown(&s.results, run).filter(|n| !paged(n)).map(|n| (api::file_url(&id, &n, "files"), n))),
+        Tab::Data => wanted.extend(crate::recording::read(&s.results, run).map(|n| (api::file_url(&id, n, "files"), n.to_owned()))),
         Tab::Files => wanted.extend(s.results.file(run).filter(|n| !binary(n)).map(|n| {
             let kind = if run.changed.iter().any(|c| c == n) && !s.results.whole { "diff" } else { "files" };
             (api::file_url(&id, n, kind), n.to_owned())
@@ -171,10 +205,11 @@ pub fn sync(s: &mut App) {
         Tab::Report => wanted.extend(report_images(run.report.as_deref().unwrap_or_default()).into_iter().filter(|n| ends(n, &PICTURES)).map(|n| (link_target(&id, &n), n))),
         _ => {}
     }
-    if s.learning {
-        wanted.extend(run.lessons.iter().filter_map(|l| l.answer.as_deref()).flat_map(report_images).filter(|n| ends(n, &PICTURES)).map(|n| (link_target(&run.thread, &n), n)));
-    }
-    let wanted: Vec<_> = wanted.into_iter().map(|(url, name)| (url, mark(run, &name), name)).collect();
+    let wanted = wanted.into_iter().map(|(url, name)| (url, mark(run, &name), name)).collect();
+    fetch(s, wanted, s.tab == Tab::Files);
+}
+/// Loads files that are not here yet, or are here in an older version: address, version, name. `words`: pictures too are read as text.
+fn fetch(s: &mut App, wanted: Vec<(String, String, String)>, words: bool) {
     for (url, mark, name) in wanted {
         if ends(&name, &["glb"]) {
             solid(s, url, mark);
@@ -185,7 +220,7 @@ pub fn sync(s: &mut App) {
         }
         s.results.asked.insert(url.clone(), mark);
         let (from, key) = (url.clone(), url);
-        if ends(&name, &PICTURES) && s.tab != Tab::Files {
+        if ends(&name, &PICTURES) && !words {
             load(s, move || api::get_bytes(&from), move |s, bytes| {
                 let Some(cache) = &s.results.cache else { return };
                 // A drawing says how many millimetres it is, not how large it is looked at.
@@ -219,9 +254,9 @@ pub fn stage(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
             .child(text(name).font(TextStyle::new(12.0, if on { 500.0 } else { 400.0 })).color(if on { INK } else { INK_3 })).on_press(move |s: &mut App, tx: &mut rune::Tx| { s.tab = tab; s.zoom = Default::default(); sync(s); tx.scroll_to_x("history", f32::MAX); }));
     }
     let body = match s.tab {
-        Tab::Overview => overview(s, run),
+        Tab::Overview => overview(s, run, layer),
         Tab::Workflow => graph::workflow(s, run, false),
-        Tab::Viewer => viewer::viewer(s, run),
+        Tab::Viewer => viewer::viewer(s, run, layer),
         Tab::Data => data(s, run, layer),
         Tab::Checks => checks(run),
         Tab::Files => files(s, run),
@@ -235,12 +270,12 @@ fn measured(s: &mut App, [_, _, w, _]: [f32; 4]) {
 }
 
 /// The simulations, the checks and the workflow at once: nothing has to be opened to see how a run stands.
-fn overview(s: &App, run: &Run) -> El {
+fn overview(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
     let (seen, (rows, old)) = (viewer::any(run), crate::flow::standing(run));
     let shown = seen || !rows.is_empty();
     let mut top = row().key("seen").w_full().min_h(0.0);
     if seen { top = top.flex_basis(0.0).grow(1.15); }
-    if seen { top = top.child(col().key("views").grow(1.0).min_w(0.0).h_full().on_layout(measured).child(viewer::viewer(s, run))); }
+    if seen { top = top.child(col().key("views").grow(1.0).min_w(0.0).h_full().on_layout(measured).child(viewer::viewer(s, run, layer))); }
     if !rows.is_empty() {
         let mut list = col().key("results").h_full().px(14.0).py(4.0).scroll(ScrollSpec { stick_bottom: false }).label("Checks");
         let across = if seen { 1 } else { 3 };
@@ -293,7 +328,7 @@ pub fn limits(text: &str) -> Vec<f64> {
 }
 
 /// Round numbers spanning `low..high`, about `count` of them.
-fn ticks(low: f64, high: f64, count: f64) -> Vec<f64> {
+pub fn ticks(low: f64, high: f64, count: f64) -> Vec<f64> {
     let raw = (high - low) / count;
     if !raw.is_finite() || raw <= 0.0 {
         return Vec::new();
@@ -312,8 +347,8 @@ fn chart_width(width: f32) -> f32 {
     ((room + 12.0) / across).floor() - 12.0
 }
 
-fn scatter(s: &App, name: &str, points: Vec<Point>, x_label: &str, limit: &str, whole: bool) -> El {
-    let (w, h) = (chart_width(s.results.width) - 18.0, CHART);
+fn scatter(s: &App, width: f32, name: &str, points: Vec<Point>, x_label: &str, limit: &str, whole: bool) -> El {
+    let (w, h) = (chart_width(width) - 18.0, CHART);
     let (l, r, t, b) = (52.0, w - 12.0, 10.0, h - 34.0);
     let lines = limits(limit);
     let span = |values: &mut dyn Iterator<Item = f64>| {
@@ -378,7 +413,14 @@ fn numeric<'a>(rows: impl Iterator<Item = &'a serde_json::Map<String, Value>>) -
     keys
 }
 
+/// What this run measured over time, and how the runs of the goal stand against each other.
 fn data(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
+    let Some(name) = recording::read(&s.results, run) else { return compare(s, run, s.results.width, layer) };
+    let other = recording::compares(s).then(|| compare(s, run, s.results.width - recording::SIDE, layer));
+    recording::readings(s, run, &api::file_url(&run.id, name, "files"), other)
+}
+
+fn compare(s: &App, run: &Run, width: f32, layer: &mut Vec<El>) -> El {
     let mut out = col().key("data").w_full().h_full().padding(12.0).gap(12.0).scroll(ScrollSpec { stick_bottom: false });
     let mut keys = numeric(run.sweep.iter());
     // An axis that never changes shows nothing.
@@ -397,7 +439,7 @@ fn data(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
         out = out.child(row().gap(6.0).child(strong(format!("{} designs evaluated in this run", run.sweep.len()), 12.0)).child(say(if run.attempts.iter().any(|a| a.search.is_some()) { "sizes searched by the app" } else { "as reported by the agent" }, 12.0, INK_4)))
             .child(row().gap(16.0).child(picker(s, 2, "Y", &keys, y, layer)).child(picker(s, 1, "X", &keys, x, layer)));
         if !points.is_empty() {
-            out = out.child(scatter(s, &format!("{y} against {x}"), points, x, "", false));
+            out = out.child(scatter(s, width, &format!("{y} against {x}"), points, x, "", false));
         }
     }
     let mut axes = vec!["Run number".to_owned()];
@@ -424,7 +466,7 @@ fn data(s: &App, run: &Run, layer: &mut Vec<El>) -> El {
         return out.child(say("No results yet.", 12.0, INK_3));
     }
     let label = if axis == axes[0] { "Run" } else { &axis };
-    out.child(row().w_full().gap(12.0).flex_wrap().items_start().children(order.into_iter().filter_map(|name| charts.remove(&name).map(|(limit, points)| scatter(s, &name, points, label, &limit, axis == axes[0])))))
+    out.child(row().w_full().gap(12.0).flex_wrap().items_start().children(order.into_iter().filter_map(|name| charts.remove(&name).map(|(limit, points)| scatter(s, width, &name, points, label, &limit, axis == axes[0])))))
 }
 
 // ---------------------------------------------------------------- Checks, files, report
@@ -462,7 +504,7 @@ fn checks(run: &Run) -> El {
     out.children(run.findings.iter().map(|f| row().w_full().gap(8.0).items_start().child(say("•", 12.0, INK_3)).child(cell(f, INK_2).grow(1.0).min_w(0.0))))
 }
 
-fn save(s: &mut App, url: &str, name: &str, tx: &mut rune::Tx) {
+pub fn save(s: &mut App, url: &str, name: &str, tx: &mut rune::Tx) {
     let (url, name) = (url.to_owned(), name.rsplit('/').next().unwrap_or(name).to_owned());
     let options = rune::FileDialogOptions { file_name: Some(name), ..Default::default() };
     s.trouble = None;

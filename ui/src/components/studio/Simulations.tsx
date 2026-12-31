@@ -13,11 +13,13 @@ interface Tile { key: string; run: string; step: string; title: string; status: 
 
 const picture = (step: string) => (step ? `simulation_${step}.glb` : "simulation.glb");
 type Work = Pick<Detail, "steps" | "loop"> & { fields?: Record<string, number> };
+/** A step of the plan has words of its own for where it stands. */
+const STEP: Record<string, string> = { done: "passed", pending: "waiting" };
 /** What a run simulates: as planned, then as it is going, then whatever else has left a picture. */
 export function simulations(run: Work) {
   const parts = run.loop?.findLast((a) => a.stage === "simulate" && a.parts?.length)?.parts;
   const found: { step: string; title: string; status: string; at?: string; ended?: string }[] = parts?.map((p) => ({ ...p }))
-    ?? run.steps.filter((s) => s.kind === "simulate").map((s) => ({ step: str(s.id), title: str(s.title), status: s.status ?? "waiting" }));
+    ?? run.steps.filter((s) => s.kind === "simulate").map((s) => ({ step: str(s.id), title: str(s.title), status: STEP[s.status ?? "pending"] ?? s.status! }));
   for (const step of Object.keys(run.fields ?? {})) {
     // A single simulation writes simulation.glb, whatever its step is called.
     if (!step && found.length === 1) found[0].step = "";
@@ -189,6 +191,38 @@ function Window({ tile, checks, tools, wall, panes, look, time, clock, onSeek, p
 }) {
   const canvas = useRef<HTMLCanvasElement>(null), pane = useRef<Pane | null>(null);
   const [field, setField] = useState<Field | null>(null);
+  const original=useRef<Field | null>(null);
+  const [inspection,setInspection]=useState("");
+  const [modeKey,setModeKey]=useState("");
+  const [sliceLevel,setSliceLevel]=useState(50);
+  const [deform,setDeform]=useState(1);
+  const [volInfo,setVolInfo]=useState<{ peak:number; surfaceMax:number; unit:string; limit?:number; violations?:number; peak_m?:number[]; hasPrincipal:boolean; hasVectors:boolean; hasMotion:boolean } | null>(null);
+  const plane=useRef({key:"",level:50});
+  const anchor=useRef<number[] | null>(null);
+  const down=useRef<number[] | null>(null);
+  const applyMode=(nextKey:string, nextLevel:number, nextFactor:number)=>{
+    const base=original.current;
+    if(!tools||!base)return false;
+    const next=nextKey?tools.inspect(base,nextKey,nextLevel,nextFactor):base;
+    if(!next){setInspection("No data at this selection");return true;}
+    anchor.current=null;
+    plane.current={key:nextKey,level:nextLevel};
+    setModeKey(nextKey);setSliceLevel(nextLevel);setDeform(nextFactor);setField(next);onFact(next.fact);
+    setInspection([nextKey?next.fact.method:"",nextFactor!==1?"Deformation ×"+nextFactor:""].filter(Boolean).join(" · "));
+    return true;
+  };
+  const inspect=(command:string)=>{
+    const base=original.current;
+    if(!tools||!base)return false;
+    let {key,level}=plane.current;
+    let factor=deform;
+    if(command==="0"||command==="escape"){key="";level=50;factor=1;}
+    else if(command==="d" && base.moves.length)factor=deform===1?0:deform===0?10:deform===10?100:1;
+    else if(["[","]"].includes(command)&&["x","y","z","i"].includes(key))level=Math.max(1,Math.min(99,level+(command==="["?-5:5)));
+    else if(["x","y","z","i","c","e","p","v"].includes(command)&&base.volume)key=command;
+    else return false;
+    return applyMode(key,level,factor);
+  };
   const [bad, setBad] = useState(false);
   const last = useRef<[number, number] | null>(null);
   useEffect(() => {
@@ -210,7 +244,15 @@ function Window({ tile, checks, tools, wall, panes, look, time, clock, onSeek, p
     const controller = new AbortController();
     let gone = false;
     fetch(tile.url, { signal: controller.signal }).then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then(tools.read)
-      .then((f) => { if (!gone) { setField(f); setBad(false); onFact(f.fact); } }, () => { if (!gone) setBad(true); });
+      .then((f) => { if (!gone) {
+        original.current=f;
+        const {key,level}=plane.current;
+        const next=key&&f.volume?tools.inspect(f,key,level,deform)??f:f;
+        anchor.current=null;
+        if(next===f){plane.current={key:"",level:50};setModeKey("");setSliceLevel(50);setInspection("");}
+        setVolInfo(f.volume?{peak:f.volume.meta.peak,surfaceMax:f.fact.high,unit:f.fact.unit,limit:f.volume.meta.limit,violations:f.volume.meta.violations,peak_m:f.volume.meta.peak_m,hasPrincipal:!!f.volume.principal,hasVectors:!!f.volume.vectors,hasMotion:!!f.moves.length}:null);
+        setField(next); setBad(false); onFact(next.fact);
+      } }, () => { if (!gone) setBad(true); });
     return () => { gone = true; controller.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tools, tile.url]);
@@ -228,7 +270,13 @@ function Window({ tile, checks, tools, wall, panes, look, time, clock, onSeek, p
   const cardCondition = fact?.note && !isNoisyNote(fact.note) && fact.note.length <= 28 ? fact.note : "";
   const toolLabel = fact?.tool || (fact?.note && /xlb/i.test(fact.note) ? "Autodesk XLB (CUDA)" : fact?.note && /su2|adjoint/i.test(fact.note) ? "SU2 CFD" : fact?.note && /dsmc|foam/i.test(fact.note) ? "OpenFOAM" : "OpenVertical GPU Solver");
   const methodLabel = fact?.method || fact?.note || "";
-  useEffect(() => { if (field) pane.current?.show(field, [low, high], colors, less); }, [field, low, high, colors, less, tools]);
+  useEffect(() => {
+    if (pane.current) {
+      pane.current.highRes = large;
+      pane.current.touch();
+    }
+    if (field) pane.current?.show(field, [low, high], colors, less*deform);
+  }, [field, low, high, colors, less, tools, deform, large]);
   // What is taken by the wheel must not scroll the page as well.
   useEffect(() => {
     const el = canvas.current;
@@ -245,12 +293,16 @@ function Window({ tile, checks, tools, wall, panes, look, time, clock, onSeek, p
   const myChecks = large ? relatedChecks(checks, tile) : [];
   const triggerSnapshot = () => {
     if (!fact) return;
-    const sub = [qtyName + (fact.unit ? ` (${fact.unit})` : ""), stamp, fact.note].filter(Boolean).join(" · ");
-    const det = [toolLabel, methodLabel].filter(Boolean).join(" — ");
+    const frameTag = fact.times.length > 1 ? `Frame ${curFrame}/${fact.times.length}` : "";
+    const sub = [qtyName + (fact.unit ? ` (${fact.unit})` : ""), frameTag, curTimeSec ? `t = ${curTimeSec}` : stamp, inspection || fact.note].filter(Boolean).join(" · ");
+    const peakTag = volInfo ? `Solver peak ${num(volInfo.peak)} ${volInfo.unit}` + (volInfo.limit !== undefined ? ` (limit ${num(volInfo.limit)} ${volInfo.unit}, ${volInfo.violations ?? 0} violations)` : "") : "";
+    const det = [toolLabel, methodLabel, peakTag].filter(Boolean).join(" — ");
     void pane.current?.snapshot(wall.current, tile.title, low, high, colors, fullTicks, sub, det).then((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = `${tile.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "simulation"}.png`;
+      const frameSlug = fact.times.length > 1 ? `_f${curFrame}` : "";
+      const modeSlug = modeKey ? `_${modeKey}` : "";
+      a.href = url; a.download = `${(tile.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "simulation")}${modeSlug}${frameSlug}.png`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   };
@@ -291,16 +343,26 @@ function Window({ tile, checks, tools, wall, panes, look, time, clock, onSeek, p
       <div className={"flex min-h-0 flex-1 " + (large ? "flex-col lg:flex-row" : "flex-col")}>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className={"relative flex-1 " + (large ? "min-h-[260px]" : "min-h-0")}>
-            <canvas ref={canvas} role="img" aria-label={`${tile.title}. Drag to turn it, scroll to zoom, double-click to reset.`} className={"peer absolute inset-0 h-full w-full cursor-grab touch-none active:cursor-grabbing " + (field ? "" : "invisible")}
-              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); last.current = [e.clientX, e.clientY]; }}
+            <canvas ref={canvas} tabIndex={0} onKeyDown={e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&inspect(e.key.toLowerCase())){e.preventDefault();e.stopPropagation();}}} role="img" aria-label={`${tile.title}. Drag to turn it, scroll to zoom, double-click to reset.`} className={"peer absolute inset-0 h-full w-full cursor-grab touch-none active:cursor-grabbing " + (field ? "" : "invisible")}
+              onPointerDown={(e) => { e.currentTarget.focus({preventScroll:true}); e.currentTarget.setPointerCapture(e.pointerId); down.current=last.current = [e.clientX, e.clientY]; }}
               onPointerMove={(e) => {
                 if (!last.current) return;
                 const [x, y] = [e.clientX - last.current[0], e.clientY - last.current[1]];
                 last.current = [e.clientX, e.clientY];
                 onTurn(tile.key, (l) => ({ ...l, turn: l.turn - x * 0.009, tilt: Math.min(3, Math.max(-3, l.tilt + y * 0.009)) }), true);
               }}
-              onPointerUp={() => { last.current = null; }} onPointerCancel={() => { last.current = null; }}
+              onPointerUp={e=>{
+                last.current=null;
+                if(!down.current || Math.hypot(e.clientX-down.current[0],e.clientY-down.current[1])>=3)return;
+                const hit=pane.current?.probe(e.clientX,e.clientY);
+                if(!hit){anchor.current=null;setInspection(field===original.current?"":field?.fact.method??"");return;}
+                const p=hit.point.toArray(), a=anchor.current;
+                const mm=a?Math.hypot(...p.map((x,i)=>x-a[i]))*1000:null;
+                anchor.current=a?null:p;
+                setInspection(hit.value.toPrecision(7)+" "+(fact?.unit??"")+(mm===null?"":" · display distance "+mm.toFixed(4)+" mm"));
+              }} onPointerCancel={() => { last.current = null; }}
               onDoubleClick={() => tools && onTurn(tile.key, () => tools.LOOK)} />
+            {inspection && <div className="pointer-events-none absolute left-3 top-2.5 rounded-md bg-ground/90 px-2 py-1 text-xs text-ink">{inspection}</div>}
             {large && field && (
               <div className="pointer-events-none absolute bottom-2.5 right-3 rounded-md bg-ground/70 px-2 py-0.5 text-[10px] text-ink-4 backdrop-blur-sm">
                 Drag to orbit · Scroll to zoom · Double-click to reset
@@ -334,7 +396,69 @@ function Window({ tile, checks, tools, wall, panes, look, time, clock, onSeek, p
                 ))}
               </div>
               <p className="mt-2 text-xs text-ink-3">{qtyName}{fact.unit ? ` measured in ${fact.unit}` : " (dimensionless)"}</p>
+              {volInfo && (
+                <div className="mt-2.5 space-y-1.5 border-t border-line/70 pt-2.5 text-xs">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-ink-4">Raw Solver Peak</span>
+                    <span className="font-mono font-semibold text-ink">{volInfo.peak.toPrecision(6)} {volInfo.unit}</span>
+                  </div>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-ink-4">Nodal Surface Max</span>
+                    <span className="font-mono text-ink-2">{volInfo.surfaceMax.toPrecision(6)} {volInfo.unit}</span>
+                  </div>
+                  {volInfo.limit !== undefined && (
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-ink-4">Allowable Limit</span>
+                      <span className={"font-mono " + ((volInfo.violations ?? 0) > 0 ? "font-semibold text-fail" : "text-pass")}>
+                        {num(volInfo.limit)} {volInfo.unit} · {volInfo.violations ?? 0} violations
+                      </span>
+                    </div>
+                  )}
+                  {volInfo.peak_m && (
+                    <p className="font-mono text-[11px] text-ink-4">Peak at ({volInfo.peak_m.map((x) => (x * 1000).toFixed(2)).join(", ")}) mm</p>
+                  )}
+                </div>
+              )}
             </div>
+
+            {volInfo && (
+              <div className="space-y-2.5 rounded-xl border border-line bg-surface-1 p-3.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-4">Inspection Mode</p>
+                  {volInfo.hasMotion && (
+                    <button type="button" onClick={() => inspect("d")} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink">Deform ×{deform}</button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {([
+                    ["", "Smooth"],
+                    ["e", "Element"],
+                    ["c", "Critical"],
+                    ...(volInfo.hasPrincipal ? [["p", "Principal"]] : []),
+                    ...(volInfo.hasVectors ? [["v", "Vectors"]] : []),
+                    ["x", "X Slice"],
+                    ["y", "Y Slice"],
+                    ["z", "Z Slice"],
+                    ["i", "Isosurface"],
+                  ] as [string, string][]).map(([k, lbl]) => (
+                    <button key={k || "0"} type="button" aria-pressed={modeKey === k} onClick={() => applyMode(k, sliceLevel, deform)}
+                      className={"rounded-lg px-2.5 py-1 text-[11px] font-medium " + (modeKey === k ? "bg-ink text-ground" : "border border-line bg-surface-2 text-ink-2 hover:text-ink")}>
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+                {["x", "y", "z", "i"].includes(modeKey) && (
+                  <label className="block space-y-1 pt-1">
+                    <div className="flex items-center justify-between text-[11px] text-ink-3">
+                      <span>{modeKey === "i" ? "Isosurface threshold" : `${modeKey.toUpperCase()} cut position`}</span>
+                      <span className="font-mono tabular-nums">{sliceLevel}%</span>
+                    </div>
+                    <input type="range" min={1} max={99} step={1} value={sliceLevel} className="ov-range w-full"
+                      onChange={(e) => applyMode(modeKey, Number(e.target.value), deform)} />
+                  </label>
+                )}
+              </div>
+            )}
 
             <div className="space-y-2.5 rounded-xl border border-line bg-surface-1 p-3.5">
               <div>
@@ -357,9 +481,11 @@ function Window({ tile, checks, tools, wall, panes, look, time, clock, onSeek, p
             {fact.times.length > 1 && tools && (
               <div className="space-y-2 rounded-xl border border-line bg-surface-1 p-3.5">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-4">Transient Playback</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-4">Frame Replay</p>
                   <span className="font-mono text-xs tabular-nums text-ink-2">{clock.turned ? "3D Orbit View" : `${curFrame} / ${fact.times.length}`}</span>
                 </div>
+                <input type="range" min={0} max={1} step={0.0001} value={clock.at} aria-label="Replay frame scrubber" className="ov-range w-full"
+                  onChange={(e) => onSeek(Number(e.target.value), false)} />
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={() => onSeek(time.current.at, !clock.on)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-medium text-ground hover:bg-ink-2">
                     {clock.on ? <><Pause className="size-3.5" />Pause</> : <><Play className="size-3.5 fill-current" />Play</>}

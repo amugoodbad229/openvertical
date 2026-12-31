@@ -237,6 +237,9 @@ pub struct Question {
     pub options: Vec<String>,
 }
 
+/// Learn's own talk, for pages without a goal.
+pub const HOME: &str = "00000000000000000000000000000000";
+
 /// One question asked while learning, and its answer.
 #[derive(Clone, Default, Deserialize)]
 #[serde(default)]
@@ -351,6 +354,15 @@ pub struct Entry {
     pub by: By,
 }
 
+/// One recorded CAD/CAM/assembly build step for frame-by-frame replay.
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct BuildFrame {
+    pub file: String,
+    pub label: String,
+    pub at: u64,
+}
+
 #[derive(Clone, Default, Deserialize)]
 #[serde(default)]
 pub struct Run {
@@ -361,6 +373,8 @@ pub struct Run {
     pub by: By,
     pub fixes: u32,
     pub signed_out: Option<bool>,
+    /// The subscription is used up: the run goes on by itself then (seconds since 1970).
+    pub resumes_at: Option<f64>,
     pub exhausted: Option<bool>,
     pub infeasible: Option<String>,
     /// Set when the message was a question: this is the whole result.
@@ -401,6 +415,8 @@ pub struct Run {
     pub files: Vec<String>,
     /// When each model and drawing was last written, so what is on screen follows the work.
     pub versions: std::collections::HashMap<String, u64>,
+    /// Recorded CAD/CAM/assembly build keyframes for frame-by-frame replay.
+    pub build_history: std::collections::HashMap<String, Vec<BuildFrame>>,
     /// The picture of each simulation, by its step, and when it was last written.
     pub fields: std::collections::BTreeMap<String, u64>,
     pub changed: Vec<String>,
@@ -441,6 +457,9 @@ impl Run {
         }
         if self.signed_out() {
             return "Signed out".into();
+        }
+        if self.resumes_at.is_some() {
+            return "Paused".into();
         }
         let stage = self.stage.as_deref().unwrap_or(&self.status);
         Stage::named(stage).map_or_else(|| upper(stage), |s| s.doing().into())
@@ -557,6 +576,13 @@ fn read(request: Request) -> Result<Vec<u8>, String> {
     let said = serde_json::from_slice::<Value>(&body).ok();
     let said = said.as_ref().and_then(|v| v.get("message").or(v.get("detail"))).and_then(Value::as_str);
     Err(said.unwrap_or("The request failed.").to_owned())
+}
+
+/// The next picture of a camera after that number, and its own number. Nothing if there is none.
+pub fn camera(place: &str, after: u64) -> Option<(u64, Vec<u8>)> {
+    let response = client().send(&Request::get(format!("{}/api/cameras/{place}/picture?after={after}", base()))).ok()?;
+    let number = response.header("X-Number")?.parse().ok()?;
+    Some((number, response.read_to_end_limited(32 << 20).ok()?))
 }
 
 pub fn get<T: DeserializeOwned>(path: &str) -> Result<T, String> {

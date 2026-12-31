@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { extent } from "d3-array";
 import { scaleLinear } from "d3-scale";
-import { checkState, limits, num, str, type Detail, type Run } from "@/lib/api";
+import { Readings } from "@/components/studio/Recording";
+import { FILMS } from "@/components/studio/Viewer";
+import { checkState, fileUrl, limits, num, str, type Detail, type Run } from "@/lib/api";
 
 const W = 360, H = 240, L = 48, R = 12, T = 12, B = 34;
 const COLOR: Record<string, string> = { passed: "var(--color-pass)", failed: "var(--color-fail)", needs_physical_test: "var(--color-warn)" };
@@ -72,7 +74,15 @@ function Sweep({ rows, searched }: { rows: Record<string, unknown>[]; searched: 
   );
 }
 
+/** What this run measured over time, and how the runs of the goal stand against each other. */
 export function Data({ run, onSelect }: { run: Detail; onSelect: (run: Run) => void }) {
+  const films = FILMS.filter((name) => run.files.includes(name)).reverse(), [picked, setPicked] = useState(""), open = films.includes(picked) ? picked : films[0];
+  const compare = <Compare run={run} onSelect={onSelect} />, label = (name: string) => (name === "motion.glb" ? "Motion" : "Recording");
+  return open ? <Readings key={`${run.id} ${open}`} url={`${fileUrl(run.id, open)}?v=${run.versions?.[open] ?? 0}`} live={run.status === "running"} file={(name) => fileUrl(run.id, name)}
+    compare={compare} films={films.map(label)} title={label(open)} onFilm={(name) => setPicked(films.find((f) => label(f) === name)!)} /> : compare;
+}
+
+function Compare({ run, onSelect }: { run: Detail; onSelect: (run: Run) => void }) {
   const runs = run.runs;
   const params = [...new Set(runs.flatMap((r) => Object.keys(r.params).filter((k) => typeof r.params[k] === "number")))];
   const [picked, setAxis] = useState("run");

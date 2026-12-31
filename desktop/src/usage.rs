@@ -115,9 +115,12 @@ impl Room {
 
 pub fn enter(s: &mut App) {
     if s.motion.here { motion::leave(s); }
+    if s.cameras.here { crate::cameras::leave(s); }
     s.results.leave();
     s.usage.here = true;
     ask(s);
+    s.look();
+    crate::results::sync(s);
 }
 pub fn leave(s: &mut App) {
     s.usage = Room { beat: s.usage.beat + 1, ..Room::default() };

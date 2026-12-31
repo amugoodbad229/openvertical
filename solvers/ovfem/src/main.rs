@@ -15,6 +15,9 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use wgpu::util::DeviceExt;
 
+#[path = "../../hardware.rs"]
+mod hardware;
+
 const WG_SIZE: u32 = 256;
 
 struct Gpu {
@@ -27,30 +30,10 @@ struct Gpu {
 
 impl Gpu {
     fn init() -> Result<Self, String> {
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::DX12,
-            ..Default::default()
-        });
-        // Prefer discrete Vulkan/Metal GPU over integrated display GPU
-        let adapters: Vec<_> = instance.enumerate_adapters(wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::DX12);
-        let adapter = adapters
-            .into_iter()
-            .max_by_key(|a| {
-                let info = a.get_info();
-                let dev_score = match info.device_type {
-                    wgpu::DeviceType::DiscreteGpu => 100,
-                    wgpu::DeviceType::IntegratedGpu => 50,
-                    wgpu::DeviceType::VirtualGpu => 20,
-                    _ => 1,
-                };
-                let be_score = match info.backend {
-                    wgpu::Backend::Vulkan | wgpu::Backend::Metal => 10,
-                    wgpu::Backend::Dx12 => 5,
-                    _ => 1,
-                };
-                dev_score + be_score
-            })
-            .ok_or("No wgpu GPU adapter found")?;
+        let adapter = hardware::select("auto", 9, 16)?;
+        if adapter.limits().max_compute_workgroup_size_x < WG_SIZE {
+            return Err("ovfem requires a 256-thread compute group".into());
+        }
 
         let info = adapter.get_info();
         let limits = adapter.limits();
@@ -461,7 +444,7 @@ fn cmd_cg(dir: &Path) -> Result<(), String> {
 
     fs::write(dir.join("sol.bin"), bytemuck::cast_slice(&x_f64)).map_err(|e| e.to_string())?;
     let stats = CgStats {
-        ok: rel_res < meta.tol.max(1e-6),
+        ok: rel_res <= meta.tol,
         n,
         nnz: meta.nnz,
         iterations: total_iters,
