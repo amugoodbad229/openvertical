@@ -51,7 +51,9 @@ node scripts/smoke_workbench.mjs
 
 It checks the UI, API, WebSocket, four replay downloads and sampled frames, CAD/flow artifacts, and verification report. It does not start any solvers. If you cannot run the app, you can still download the public [mounting-tab](../runs/mounting_tab/README.md) and [grille](../runs/grille_study/README.md) files.
 
-Clean-checkout verification: the locked backend install, frontend install/build, and single-server smoke test passed on **Windows 11 x64** and **Ubuntu 24.04 x86-64 under WSL2**. The Windows development proxy also passed. macOS is documented but was not tested on a Mac; GPU and optional solver paths are not covered by the smoke test.
+Clean-checkout verification: the locked backend install, frontend install/build, and single-server smoke test passed on **Windows 11 x64** and **Ubuntu 24.04 x86-64 under WSL2**. The Windows development proxy also passed. GPU and optional solver paths are not covered by the smoke test.
+
+**Every push is tested on macOS (Apple M2 Pro), Windows and Linux** by [test.yml](../.github/workflows/test.yml). On the Mac that covers the service, the web page, the desktop app, `ovair`, `ovem` and `ovfem` on Metal against known answers, and `ovrans` on the processor. Not covered: `ovrans` on an Apple graphics card, the packaged Mac app, and speed and heat of a real Mac.
 
 **Developing the UI:** keep the backend running on port 8000 and run `npm --prefix ui run dev` in a second terminal. Visit **http://127.0.0.1:5173**. The dev server proxies API, artifacts and WebSocket requests. Run `node scripts/smoke_workbench.mjs http://127.0.0.1:5173` to check that path. Serve only on loopback; the local app is not a hardened public service.
 
@@ -144,7 +146,7 @@ Rune's `.deb` has no entries for its folders, and `dpkg` refuses it. Repack it b
 dpkg-deb -R target/bundle/openvertical_0.1.0_amd64.deb /tmp/ov && dpkg-deb --root-owner-group -b /tmp/ov target/bundle/openvertical_0.1.0_amd64.deb
 ```
 
-Each package has to be built on its own system: Windows gives a folder, a zip and a setup file, macOS an app and a disk image, Linux a folder, a tar.gz, a deb and an AppImage. Windows x64 and Linux x64 (Ubuntu 24.04 under WSL2) have been built and run. macOS has not, so its watcher is untested as well. Interactive plots and animations open inside the window on Windows and macOS, and in the browser on Linux.
+Each package has to be built on its own system: Windows gives a folder, a zip and a setup file, macOS an app and a disk image, Linux a folder, a tar.gz, a deb and an AppImage. Windows x64 and Linux x64 (Ubuntu 24.04 under WSL2) have been built and run. On macOS the app is built and its tests pass, but the package and its watcher are untested. Interactive plots and animations open inside the window on Windows and macOS, and in the browser on Linux.
 
 `OPENVERTICAL_URL` points the app at a service somewhere else.
 

@@ -813,7 +813,7 @@ impl Model {
             let tint = if shot.shines(&part.name) { add(mul(part.color, 0.4), mul(CONTOUR, 0.6)) } else { part.color };
             let corners = part.points[..part.made(at)].iter().zip(&part.normals).enumerate().map(|(i, (p, n))| {
                 let d = sub(place.map_or(*p, |m| point(m, *p)), center);
-                let n = &place.map_or(*n, |m| direction(m, *n));
+                let n = &place.map_or(*n, |m| unit_of(direction(m, *n))); // a place can also make it larger
                 // Both sides are lit; opaque interior faces step down slightly for depth separation.
                 let front = dot(*n, back) >= 0.0;
                 let n = if front { *n } else { mul(*n, -1.0) };

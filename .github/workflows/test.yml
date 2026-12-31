@@ -1,7 +1,7 @@
 name: test
 on:
   push:
-    branches: [main, mac-test]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-        with: {workspaces: desktop}
+        with: {cache-on-failure: true, workspaces: desktop}
       - working-directory: desktop
         run: cargo test --locked
 
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - uses: Swatinem/rust-cache@v2
-        with: {workspaces: "solvers/ovair\nsolvers/ovem\nsolvers/ovfem\nsolvers/ovflow"}
+        with: {cache-on-failure: true, workspaces: "solvers/ovair\nsolvers/ovem\nsolvers/ovfem\nsolvers/ovflow"}
       - name: Build
         run: for s in ovair ovem ovfem ovflow; do (cd solvers/$s && cargo build --release --locked) || exit 1; done
       - name: Which card
@@ -72,6 +72,9 @@ jobs:
       - name: Coils and waves on the card
         if: ${{ !cancelled() }}
         run: uv run --project backend python backend/tests/disciplines.py coils cavity
+      - name: Equations and heat on the card
+        if: ${{ !cancelled() }}
+        run: uv run --frozen --project envs/fem python -m unittest -v envs/fem/test_card.py
       - name: Structures, heat and contact
         if: ${{ !cancelled() }}
         run: uv run --project backend python backend/tests/disciplines.py statics vibration conduction transient_heat contact cables cloth
@@ -82,7 +85,7 @@ jobs:
         run: uv run --frozen pytest -q test_ovdual.py test_ovsample.py test_ovsplit.py test_ovadapt.py
       - uses: mamba-org/setup-micromamba@v2
         if: ${{ !cancelled() }}
-        with: {environment-name: pocl, create-args: pocl}
+        with: {environment-name: pocl, create-args: pocl khronos-opencl-icd-loader opencl-headers}
       - name: Flow solver on the processor
         if: ${{ !cancelled() }}
         working-directory: envs/ovrans
@@ -90,6 +93,12 @@ jobs:
         run: |
           P="$MAMBA_ROOT_PREFIX/envs/pocl"
           export OCL_ICD_VENDORS="$P/etc/OpenCL/vendors"
-          ls "$OCL_ICD_VENDORS"
-          uv run --frozen python -c "import pyopencl as cl; print([(p.version, [d.name for d in p.get_devices()]) for p in cl.get_platforms()])"
+          # The ready-made pyopencl for Macs only knows Apple's OpenCL, so it is built for the open loader here.
+          export UV_NO_BINARY_PACKAGE=pyopencl
+          export CMAKE_ARGS="-DOpenCL_INCLUDE_DIR=$P/include -DOpenCL_LIBRARY=$P/lib/libOpenCL.dylib"
+          ls "$OCL_ICD_VENDORS" $P/lib/libOpenCL* $P/lib/libpocl*
+          uv sync --frozen --no-cache --reinstall-package pyopencl
+          install_name_tool -add_rpath "$P/lib" .venv/lib/python3.13/site-packages/pyopencl/_cl*.so
+          codesign -f -s - .venv/lib/python3.13/site-packages/pyopencl/_cl*.so
+          uv run --frozen python -c "import pyopencl as cl, conftest; d = conftest.processor(cl); print(d.platform.name, d.version, d.name)"
           uv run --frozen pytest -q --durations=5 test_ovrans.py test_accuracy.py
